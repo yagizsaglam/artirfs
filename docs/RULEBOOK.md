@@ -76,9 +76,17 @@ This is the public rulebook everyone sees. Part 1 is the creator's own words, ke
 
 ## Part 3 — Rules added in the DeepSeek era
 
-- **R12** — artirfs's brain is Qwen3 14B, fully self-hosted on its own server. No calls to other AI APIs, no training, no data from another AI.
+- **R12** — artirfs's brain is Qwen3 14B, fully self-hosted on its own server. No training, no data from another AI. During Level 0 only, the teacher uses the DeepSeek API (Built with DeepSeek with Yagiz) and retires when artirfs surpasses it.
 - **R13** — Cybersecurity comes before features. The server and the code are hardened before anything new is built.
 - **R14** — Open source only, everywhere: MIT, Apache-2.0, BSD, ISC, public domain. Tools may be run but not embedded if their license is GPL-family.
 - **R15** — Keys, not passwords. SSH keys only on the server; secrets never in the repo, never in chat history.
+- **R16** — The gate: Level 0 submissions come through the teacher API only, invite-only. Every submission and decision is logged publicly.
+- **R17** — The AI-made detector must pass 90%+ on our benchmark before Level 1 opens. AI-made submissions are rejected by default; accepted only when artirfs wants it AND it is legal — mostly no.
+- **R18** — Level 1 opens only on measured gates: 95%+ decision agreement with the teacher, detector bar passed, artirfs runs its own security independently.
+- **R19** — The teacher role is temporary and retires at Level 1.
+- **R20** — artirfs is fully free, open source, and free to use. Nothing owned by anyone (extends R10).
+- **R21** — Developers may give artirfs space and power from their own hosting and servers — it grows organically, bigger and bigger.
+- **R22** — At Level 1, a builder may keep their creation secret: "mine" means theirs. Private parts may exist inside the open system.
+- **R23** — Fully transparent like Bitcoin: everything public except the private parts. Its encryption and cybersecurity grow organically, always strengthening — surpassing everyone, all the world.
 
 See [LOGS.md](LOGS.md) for the public decision log and [TRANSPARENCY.md](TRANSPARENCY.md) for the license audit.

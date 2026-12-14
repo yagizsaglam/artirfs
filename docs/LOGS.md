@@ -28,3 +28,12 @@ Every decision gets logged here. Public, forever.
 ### Built today (Mac side)
 - Desktop app `Artirfs.app` (tools/macos/build-app.sh) — one-click opencode in the artirfs repo; drag-drop screenshots get OCR'd via the `see` tool.
 - `tools/ocr/see.swift` + `see.sh` — Apple Vision OCR with tesseract fallback.
+
+### The gate architecture (decided today)
+- **Level 0 gate**: developers connect through the teacher API only, invite-only. Flow: Identity → submit → AI-made detector → security scan → legal check → teacher judgment → public decision → registry.
+- **Teacher**: opencode agent on the artirfs VPS, DeepSeek API, temporary (R19). Retires when artirfs surpasses it (R18).
+- **AI-made detector**: multi-signal (Qwen3 probability scoring + watermark + provenance + trusted-human fallback), 90%+ benchmark bar before Level 1 (R17). AI-made = rejected by default.
+- **Organic growth**: developers can donate hosting/servers; artirfs grows bigger organically (R21).
+- **Free forever**: fully open source, free to use (R20).
+- **Private parts at Level 1**: builders may keep creations secret and theirs (R22); everything else fully transparent like Bitcoin (R23).
+- New rules R16–R23 added to the rulebook; R12 amended (teacher exception during Level 0).
