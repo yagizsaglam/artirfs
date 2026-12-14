@@ -38,3 +38,14 @@ Every decision gets logged here. Public, forever.
 - **Free forever**: fully open source, free to use (R20).
 - **Private parts at Level 1**: builders may keep creations secret and theirs (R22); everything else fully transparent like Bitcoin (R23).
 - New rules R16–R23 added to the rulebook; R12 amended (teacher exception during Level 0).
+
+### Identity system (teacher scaffold, local)
+- Monorepo: pnpm workspaces, apps/web (SvelteKit 3 + adapter-node), packages/db (Drizzle + better-sqlite3), migrations generated.
+- Auth: better-auth + email/password with **Argon2id** (memoryCost 65536, timeCost 3), email verification stub (SMTP wired later via artirfs.com), extra user fields: username, displayName, role, trustPoints, invitedBy (invite-only enforcement comes with the Gate phase — noted).
+- Lazy DB/auth init: keeps native sqlite out of build-time route analysis.
+- Smoke test passed: signup → sign-in → get-session with cookie (yagiz@artirfs.com, role user, trustPoints 0).
+- SvelteKit 3 notes (for artirfs): config lives in vite.config (no svelte.config.js), imports are `#lib` not `$lib`, Handle is `@sveltejs/kit/hooks`.
+
+### artirfs agent fixes (server)
+- Ollama default context 4096 was too small for agent loops → systemd override: OLLAMA_CONTEXT_LENGTH=32768, KEEP_ALIVE=30m, NUM_PARALLEL=1.
+- Job 1 failed on context limit + huge tool outputs; job 2 rerun with slimmer instructions.
