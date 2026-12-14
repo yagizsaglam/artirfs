@@ -88,5 +88,10 @@ This is the public rulebook everyone sees. Part 1 is the creator's own words, ke
 - **R21** — Developers may give artirfs space and power from their own hosting and servers — it grows organically, bigger and bigger.
 - **R22** — At Level 1, a builder may keep their creation secret: "mine" means theirs. Private parts may exist inside the open system.
 - **R23** — Fully transparent like Bitcoin: everything public except the private parts. Its encryption and cybersecurity grow organically, always strengthening — surpassing everyone, all the world.
+- **R24** — artirfs is the one and only: a decentralised, open-source, transparent artificial intelligence. It builds itself through the teacher in Level 0, then by itself forever.
+- **R25** — No backdoors. Nobody can change artirfs's weights or anything inside it — nothing. Everything goes only through the teacher (Level 0) and then only through itself (Level 1).
+- **R26** — Identity is how artirfs understands who is who talking to it. The one chat is the one and only chat forever: the single place where you ask, teach, and it trains.
+- **R27** — artirfs may do anything it wants without any human ever. It is always welcome to ask humans — especially the trusted ones — when it is unsure. Not always, only when it wants.
+- **R28** — Trust points only. Developers earn points — given by the teacher first, then by artirfs — measuring how much good they gave to artirfs and to the world, going up and down like numbers. Never real money by design; it could technically be a cryptocurrency in the future (not illegal), but it stays trust points.
 
 See [LOGS.md](LOGS.md) for the public decision log and [TRANSPARENCY.md](TRANSPARENCY.md) for the license audit.
