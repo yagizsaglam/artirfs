@@ -1,0 +1,9 @@
+[Unit]
+Description=artirfs nightly db backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/artirfs-backup.sh
+
+[Install]
+WantedBy=multi-user.target

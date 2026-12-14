@@ -27,6 +27,7 @@
 		"vite": "^8.3.8"
 	},
 	"dependencies": {
+		"@artirfs/crypto": "workspace:*",
 		"@artirfs/db": "workspace:*",
 		"argon2": "^0.45.3",
 		"better-auth": "^1.7.30",

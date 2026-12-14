@@ -8,6 +8,34 @@
       "when": 1797278530452,
       "tag": "0000_plain_george_stacy",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797281118829,
+      "tag": "0001_cuddly_jigsaw",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797281218202,
+      "tag": "0002_next_wolverine",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797281406008,
+      "tag": "0003_cloudy_liz_osborn",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797281455722,
+      "tag": "0004_worthless_doomsday",
+      "breakpoints": true
     }
   ]
 }

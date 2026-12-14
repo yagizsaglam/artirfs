@@ -1,0 +1,17 @@
+[Unit]
+Description=artirfs web
+After=network.target
+
+[Service]
+User=artirfsweb
+Group=artirfsweb
+WorkingDirectory=/home/artirfs/artirfs/apps/web
+EnvironmentFile=/etc/artirfs.env
+ExecStart=/usr/bin/node build
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

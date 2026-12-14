@@ -1,0 +1,19 @@
+{
+	"name": "@artirfs/crypto",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"argon2": "^0.45.3",
+		"libsodium-wrappers-sumo": "^0.8.4"
+	},
+	"devDependencies": {
+		"vitest": "^3.2.4"
+	}
+}

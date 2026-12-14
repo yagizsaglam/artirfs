@@ -10,6 +10,7 @@ export const user = sqliteTable("user", {
 	displayName: text("display_name"),
 	role: text("role").notNull().default("user"),
 	invitedBy: text("invited_by"),
+	twoFactorEnabled: integer("two_factor_enabled", { mode: "boolean" }).notNull().default(false),
 	trustPoints: integer("trust_points").notNull().default(0),
 	createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 	updatedAt: integer("updated_at", { mode: "timestamp" }).notNull()
@@ -53,6 +54,40 @@ export const verification = sqliteTable("verification", {
 	expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
 	createdAt: integer("created_at", { mode: "timestamp" }),
 	updatedAt: integer("updated_at", { mode: "timestamp" })
+});
+
+export const twoFactor = sqliteTable("two_factor", {
+	id: text("id").primaryKey(),
+	secret: text("secret").notNull(),
+	backupCodes: text("backup_codes").notNull(),
+	userId: text("user_id")
+		.notNull()
+		.references(() => user.id, { onDelete: "cascade" }),
+	verified: integer("verified", { mode: "boolean" }).notNull().default(true),
+	failedVerificationCount: integer("failed_verification_count").notNull().default(0),
+	lockedUntil: integer("locked_until", { mode: "timestamp" })
+});
+
+export const vault = sqliteTable("vault", {
+	id: text("id").primaryKey(),
+	userId: text("user_id")
+		.notNull()
+		.unique()
+		.references(() => user.id, { onDelete: "cascade" }),
+	wrappedKey: text("wrapped_key").notNull(),
+	salt: text("salt").notNull(),
+	createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+	updatedAt: integer("updated_at", { mode: "timestamp" }).notNull()
+});
+
+export const vaultEntry = sqliteTable("vault_entry", {
+	id: text("id").primaryKey(),
+	vaultId: text("vault_id")
+		.notNull()
+		.references(() => vault.id, { onDelete: "cascade" }),
+	ciphertext: text("ciphertext").notNull(),
+	createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+	updatedAt: integer("updated_at", { mode: "timestamp" }).notNull()
 });
 
 export const invite = sqliteTable("invite", {
