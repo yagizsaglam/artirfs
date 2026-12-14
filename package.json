@@ -1,0 +1,7 @@
+{
+	"name": "artirfs",
+	"private": true,
+	"type": "module",
+	"packageManager": "pnpm@12.29.0",
+	"workspaces": ["apps/*", "packages/*"]
+}

@@ -23,7 +23,8 @@ Every decision gets logged here. Public, forever.
 - UFW active: OpenSSH only.
 - fail2ban: sshd jail, 3 tries → 1h ban.
 - unattended-upgrades enabled.
-- Ollama 0.40.22 installed; `qwen3:14b` pulled (CPU-only mode).
+- Ollama 0.40.22 installed. The Ollama registry was dead from this datacenter (stuck at 6% for 20+ min), so `Qwen3-14B-Q4_K_M.gguf` (9.0GB, official Qwen/Qwen3-14B-GGUF, Apache-2.0) was downloaded from HuggingFace at 93 MB/s and registered as `qwen3:14b` via Modelfile.
+- **First wake-up**: `qwen3:14b` answered "artirfs is awake" correctly (CPU-only, ~39s cold start including thinking). The brain works.
 
 ### Built today (Mac side)
 - Desktop app `Artirfs.app` (tools/macos/build-app.sh) — one-click opencode in the artirfs repo; drag-drop screenshots get OCR'd via the `see` tool.

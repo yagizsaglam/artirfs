@@ -8,3 +8,7 @@ dist/
 .DS_Store
 *.local
 *.log
+data/
+*.db
+*.db-wal
+*.db-shm
