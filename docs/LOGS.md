@@ -46,6 +46,12 @@ Every decision gets logged here. Public, forever.
 - Smoke test passed: signup → sign-in → get-session with cookie (yagiz@artirfs.com, role user, trustPoints 0).
 - SvelteKit 3 notes (for artirfs): config lives in vite.config (no svelte.config.js), imports are `#lib` not `$lib`, Handle is `@sveltejs/kit/hooks`.
 
+### Public chats (decided today)
+- Repo flipped to **public**. All chats with the teacher are published under `docs/chats/` — readable by anyone, forever.
+- `tools/chats/export.sh` — one command publishes every opencode session (JSON → Markdown, full tool outputs, secret scan before commit, redaction list).
+- artirfs's own transcripts are public too: `docs/chats/artirfs-jobs/` (the awake session + raw job logs).
+- Redactions: one desktop filename and the dev smoke-test password; everything else is full transparency.
+
 ### artirfs agent fixes (server)
 - Ollama default context 4096 was too small for agent loops → systemd override: OLLAMA_CONTEXT_LENGTH=32768, KEEP_ALIVE=30m, NUM_PARALLEL=1.
 - Job 1 failed on context limit + huge tool outputs; job 2 rerun with slimmer instructions.
