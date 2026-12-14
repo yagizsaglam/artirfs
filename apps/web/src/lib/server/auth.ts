@@ -1,4 +1,7 @@
 import { betterAuth } from "better-auth";
+import type { BetterAuthPlugin } from "better-auth";
+import { APIError } from "better-auth/api";
+import type { MiddlewareHandler } from "better-call";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { getDb } from "@artirfs/db";
 import * as schema from "@artirfs/db/schema";
@@ -7,6 +10,7 @@ import { z } from "zod";
 
 const envSchema = z.object({
 	BETTER_AUTH_SECRET: z.string().min(20),
+	ARTIRFS_INVITE_SIGNUP_SECRET: z.string().min(20),
 	ARTIRFS_DB_URL: z.string().optional()
 });
 
@@ -17,13 +21,50 @@ export function getEnv(): z.infer<typeof envSchema> {
 	return _env;
 }
 
+const inviteGuard = {
+	id: "invite-guard",
+	hooks: {
+		before: [
+			{
+				matcher: (ctx: { path?: string }) => ctx.path === "/sign-up/email",
+				handler: (async (ctx) => {
+					const headers = (ctx as unknown as { headers?: Headers }).headers;
+					const secret = headers?.get("x-artirfs-signup-secret");
+					if (secret !== getEnv().ARTIRFS_INVITE_SIGNUP_SECRET) {
+						throw new APIError("UNAUTHORIZED", {
+							message: "artirfs is invite-only. An invite code is required."
+						});
+					}
+				}) as MiddlewareHandler
+			}
+		]
+	}
+} satisfies BetterAuthPlugin;
+
 export function createAuth() {
 	return betterAuth({
 	secret: getEnv().BETTER_AUTH_SECRET,
+	plugins: [inviteGuard],
 	database: drizzleAdapter(getDb(), {
 		provider: "sqlite",
 		schema
 	}),
+	rateLimit: {
+		enabled: true,
+		window: 60,
+		max: 10,
+		customRules: {
+			"/sign-in/email": { window: 60, max: 5 },
+			"/sign-up/email": { window: 3600, max: 3 },
+			"/invite-signup": { window: 3600, max: 5 }
+		}
+	},
+	advanced: {
+		ipAddress: {
+			ipAddressHeaders: ["x-forwarded-for", "cf-connecting-ip"],
+			trustedProxies: ["127.0.0.1", "::1"]
+		}
+	},
 	emailAndPassword: {
 		enabled: true,
 		minPasswordLength: 10,

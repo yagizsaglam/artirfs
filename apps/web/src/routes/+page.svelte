@@ -7,6 +7,7 @@
 	let signupEmail = "";
 	let signupPassword = "";
 	let signupUsername = "";
+	let signupInvite = "";
 	let loginEmail = "";
 	let loginPassword = "";
 	let message = "";
@@ -18,17 +19,23 @@
 
 	async function signup() {
 		message = "";
-		const { error } = await client.signUp.email({
-			email: signupEmail,
-			password: signupPassword,
-			username: signupUsername,
-			name: signupUsername
+		const res = await fetch("/api/invite-signup", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				email: signupEmail,
+				password: signupPassword,
+				username: signupUsername,
+				name: signupUsername,
+				inviteCode: signupInvite
+			})
 		});
-		if (error) message = `signup: ${error.message ?? error.status}`;
+		const data = await res.json();
+		if (!res.ok) message = `signup: ${data.error ?? res.status}`;
 		else {
 			message = "signed up";
-			const { data } = await client.getSession();
-			user = data?.user ?? null;
+			const { data: session } = await client.getSession();
+			user = session?.user ?? null;
 		}
 	}
 
@@ -69,6 +76,7 @@
 		<h2>sign up (invite only)</h2>
 		<input bind:value={signupUsername} type="text" placeholder="username" />
 		<input bind:value={signupEmail} type="email" placeholder="email" />
+		<input bind:value={signupInvite} type="text" placeholder="invite code" />
 		<input bind:value={signupPassword} type="password" placeholder="password (min 10)" />
 		<button onclick={signup}>sign up</button>
 	{/if}

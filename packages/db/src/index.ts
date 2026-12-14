@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import type { Database as SqliteDatabase } from "better-sqlite3";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import * as schema from "./schema";
+import * as schema from "./schema.ts";
 
 const require = createRequire(import.meta.url);
 

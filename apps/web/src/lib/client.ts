@@ -6,4 +6,4 @@ export const client = createAuthClient({
 	plugins: [inferAdditionalFields<Auth>()]
 });
 
-export type SessionUser = NonNullable<Auth["$Infer"]["Session"]["user"]>;
+export type SessionUser = NonNullable<(typeof client)["$Infer"]["Session"]["user"]>;
