@@ -1,0 +1,30 @@
+# artirfs — Logs
+
+*Built with DeepSeek with Yagiz*
+
+Every decision gets logged here. Public, forever.
+
+## 2026-12-15 — Day 1
+
+### Decisions
+- artirfs restarts with DeepSeek (deepseek-v4-pro) with Yagiz, after the Claude era was deleted for legal purposes.
+- Stack chosen: SvelteKit + TypeScript + Tailwind, SQLite (better-sqlite3 + Drizzle), better-auth, libsodium, pnpm monorepo.
+- **artirfs's brain**: Qwen3 14B (Apache-2.0), self-hosted, CPU-only. No other AI APIs, no training, no data from other AIs. (R12)
+- **First skills**: cybersecurity + writing better code. (R13)
+- Agent harness: opencode agent (MIT), later replaceable by artirfs's own.
+- Hostinger KVM 8 (32GB RAM) = artirfs's server. facadetool.com lives on a different IP (72.60.176.113) and is not on this server.
+- artirfs.com DNS already points to the server IP 201.58.232.123.
+
+### Server setup log
+- Ubuntu 24.04.5, 8 vCPU, 31Gi RAM, 387G disk — fresh install verified.
+- 8GB swap added (Ollama safety).
+- User `artirfs` created (uid 1000, sudo NOPASSWD — single-service VPS, documented).
+- SSH: password login OFF (fixed cloud-init override), root key-only, keys from Mac (`macbook` + dedicated `artirfs_vps`).
+- UFW active: OpenSSH only.
+- fail2ban: sshd jail, 3 tries → 1h ban.
+- unattended-upgrades enabled.
+- Ollama 0.40.22 installed; `qwen3:14b` pulled (CPU-only mode).
+
+### Built today (Mac side)
+- Desktop app `Artirfs.app` (tools/macos/build-app.sh) — one-click opencode in the artirfs repo; drag-drop screenshots get OCR'd via the `see` tool.
+- `tools/ocr/see.swift` + `see.sh` — Apple Vision OCR with tesseract fallback.

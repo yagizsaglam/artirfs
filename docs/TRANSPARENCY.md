@@ -1,0 +1,44 @@
+# artirfs — Transparency (license audit)
+
+*Built with DeepSeek with Yagiz*
+
+Every piece of software artirfs uses, with its license. Updated whenever something new is added. Rule R10/R14: only open, free-to-use licenses. Tools may be *run* but not *embedded* if GPL-family.
+
+## Core stack
+
+| Piece | License | Used as |
+|---|---|---|
+| Qwen3 14B (Alibaba) | Apache-2.0 | artirfs's brain (model) |
+| Ollama | MIT | model runner |
+| opencode | MIT | agent harness (artirfs's hands) |
+| SvelteKit | MIT | web framework |
+| TypeScript | Apache-2.0 | language |
+| pnpm | MIT | package manager |
+| SQLite | public domain | database |
+| better-sqlite3 | MIT | SQLite driver |
+| Drizzle ORM | Apache-2.0 | schema/migrations |
+| better-auth | MIT | auth (passwords, passkeys later) |
+| libsodium / libsodium-wrappers | ISC | E2E encryption (X25519, XChaCha20-Poly1305) |
+| Argon2id (via argon2) | MIT / CC0 | password hashing |
+| zod | MIT | validation |
+| Tailwind CSS | MIT | UI |
+
+## Security & quality tools (run on the server)
+
+| Piece | License | Used as |
+|---|---|---|
+| trivy | Apache-2.0 | vulnerability scan |
+| gitleaks | MIT | secret scanning |
+| semgrep | LGPL-2.1 | static analysis (run as tool, not embedded) |
+| osv-scanner | Apache-2.0 | dependency audit |
+| lynis | GPL-3.0 | server audit (run only, not embedded) |
+| OWASP ZAP | Apache-2.0 | web app scan (once app exists) |
+| fail2ban | GPL-2.0 | SSH protection (run only) |
+| UFW | GPL-3.0 | firewall (run only) |
+| tesseract | Apache-2.0 | OCR fallback (Mac see tool) |
+| Apple Vision | Apple license | OCR (macOS built-in, on-device) |
+| eslint / prettier / vitest / svelte-check | MIT | code quality |
+
+## Rule R3 — no datasets
+
+No datasets from other AIs are used or accepted unless ownership and rights are proven by the uploader. artirfs's brain is Qwen3 running locally — nothing is fetched or trained from any other AI.
