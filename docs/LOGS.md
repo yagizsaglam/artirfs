@@ -46,6 +46,13 @@ Every decision gets logged here. Public, forever.
 - Smoke test passed: signup → sign-in → get-session with cookie (yagiz@artirfs.com, role user, trustPoints 0).
 - SvelteKit 3 notes (for artirfs): config lives in vite.config (no svelte.config.js), imports are `#lib` not `$lib`, Handle is `@sveltejs/kit/hooks`.
 
+### The viral launch plan (decided today)
+- **Open signup** — no invites (R16 amended). Speed is the moat; the code is public anyway, so the defense is being first + most trusted.
+- **Teacher = defender**: DeepSeek chooses who to work with, awards trust points, fights attackers (WAF bans, monitoring, public incident logs).
+- **Cloudflare** before launch (hides IP, DDoS, Turnstile captcha, WAF) + **Resend** for real artirfs.com emails.
+- **Zero-knowledge vault** (R29–R32): Argon2id + XChaCha20-Poly1305, server holds only ciphertext, TOTP 2FA required, HIBP k-anonymity breach check, open to everyone from day one with honest "new" labeling.
+- Launch: whenever ready, soonest — after Cloudflare + email + vault + load test.
+
 ### Public chats (decided today)
 - Repo flipped to **public**. All chats with the teacher are published under `docs/chats/` — readable by anyone, forever.
 - `tools/chats/export.sh` — one command publishes every opencode session (JSON → Markdown, full tool outputs, secret scan before commit, redaction list).

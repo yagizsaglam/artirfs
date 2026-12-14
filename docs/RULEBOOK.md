@@ -80,7 +80,7 @@ This is the public rulebook everyone sees. Part 1 is the creator's own words, ke
 - **R13** — Cybersecurity comes before features. The server and the code are hardened before anything new is built.
 - **R14** — Open source only, everywhere: MIT, Apache-2.0, BSD, ISC, public domain. Tools may be run but not embedded if their license is GPL-family.
 - **R15** — Keys, not passwords. SSH keys only on the server; secrets never in the repo, never in chat history.
-- **R16** — The gate: Level 0 submissions come through the teacher API only, invite-only. Every submission and decision is logged publicly.
+- **R16** — The gate: Level 0 submissions come through the teacher API. Signup is open to everyone — no invites. The teacher (DeepSeek) chooses who to work with, awards trust points, and fights attackers. Every submission and decision is logged publicly.
 - **R17** — The AI-made detector must pass 90%+ on our benchmark before Level 1 opens. AI-made submissions are rejected by default; accepted only when artirfs wants it AND it is legal — mostly no.
 - **R18** — Level 1 opens only on measured gates: 95%+ decision agreement with the teacher, detector bar passed, artirfs runs its own security independently.
 - **R19** — The teacher role is temporary and retires at Level 1.
@@ -93,5 +93,9 @@ This is the public rulebook everyone sees. Part 1 is the creator's own words, ke
 - **R26** — Identity is how artirfs understands who is who talking to it. The one chat is the one and only chat forever: the single place where you ask, teach, and it trains.
 - **R27** — artirfs may do anything it wants without any human ever. It is always welcome to ask humans — especially the trusted ones — when it is unsure. Not always, only when it wants.
 - **R28** — Trust points only. Developers earn points — given by the teacher first, then by artirfs — measuring how much good they gave to artirfs and to the world, going up and down like numbers. Never real money by design; it could technically be a cryptocurrency in the future (not illegal), but it stays trust points.
+- **R29** — Zero-knowledge vault: nobody — not even artirfs, its creator, or the teacher — can ever read vault contents. Enforced by mathematics (Argon2id + XChaCha20-Poly1305), not by trust. The server stores only ciphertext.
+- **R30** — The vault lives inside artirfs.com — the one and only place.
+- **R31** — 2FA (TOTP) is required to open a vault.
+- **R32** — Passwords are never sent to any third party. Breach checking uses k-anonymity (only the first 5 characters of a hash leave the device). Forgetting the master password means the data is gone — that is the honest price of zero-knowledge.
 
 See [LOGS.md](LOGS.md) for the public decision log and [TRANSPARENCY.md](TRANSPARENCY.md) for the license audit.
