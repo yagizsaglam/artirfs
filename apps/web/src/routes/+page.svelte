@@ -371,6 +371,8 @@
 		.talk {
 			position: fixed;
 			z-index: 1000;
+			left: 50%;
+			top: calc(50% + 64px);
 			display: flex;
 			align-items: center;
 			gap: 8px;

@@ -58,6 +58,12 @@ function checkFeature(feature, rules) {
 			list.push(`cross-border transfers to ${feature.transfersTo.join(", ")} — ${j.crossBorderRules}`);
 		}
 
+		if (feature.probesThirdParties && !feature.probesAuthorizedOnly) {
+			list.push(
+				`unauthorized probing of third-party systems is criminal in ${j.name} (computer misuse law) — see docs/compliance/cybercrime.md; only authorized scans may ship`
+			);
+		}
+
 		if (list.length > 0) {
 			warnings.push({ jurisdiction: `${j.id.toUpperCase()} (${j.name})`, warnings: list });
 		}

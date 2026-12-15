@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { desc, eq } from "drizzle-orm";
 import { json } from "@sveltejs/kit";
 import { getAuth } from "#lib/server/auth";
 import { getDb, schema } from "@artirfs/db";
@@ -7,6 +8,36 @@ import { z } from "zod";
 const ideaSchema = z.object({
 	message: z.string().min(1).max(2000)
 });
+
+async function teacherSession(request: Request) {
+	const auth = getAuth();
+	const session = await auth.api.getSession({ headers: request.headers });
+	if (!session) return null;
+	if (session.user.role !== "teacher") return null;
+	return session;
+}
+
+export const GET = async ({ request }) => {
+	const teacher = await teacherSession(request);
+	if (!teacher) return json({ error: "teacher only" }, { status: 403 });
+
+	const db = getDb();
+	const rows = await db
+		.select({
+			id: schema.idea.id,
+			message: schema.idea.message,
+			createdAt: schema.idea.createdAt,
+			reviewedAt: schema.idea.reviewedAt,
+			username: schema.user.username,
+			displayName: schema.user.displayName
+		})
+		.from(schema.idea)
+		.innerJoin(schema.user, eq(schema.idea.userId, schema.user.id))
+		.orderBy(desc(schema.idea.createdAt))
+		.limit(200);
+
+	return json(rows);
+};
 
 export const POST = async ({ request }) => {
 	const auth = getAuth();

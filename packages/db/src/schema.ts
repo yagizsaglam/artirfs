@@ -132,5 +132,6 @@ export const idea = sqliteTable("idea", {
 		.notNull()
 		.references(() => user.id, { onDelete: "cascade" }),
 	message: text("message").notNull(),
-	createdAt: integer("created_at", { mode: "timestamp" }).notNull()
+	createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+	reviewedAt: integer("reviewed_at", { mode: "timestamp" })
 });

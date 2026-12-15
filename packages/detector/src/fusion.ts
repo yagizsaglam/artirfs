@@ -28,14 +28,16 @@ export function fuse(statsScore: number, judge: JudgeResult | null): {
 	fusion: string;
 } {
 	if (judge) {
-		const aiScore = 0.55 * judge.score + 0.45 * statsScore;
+		const certainty = Math.min(1, 2 * Math.abs(judge.score - 0.5));
+		const jw = 0.55 * certainty;
+		const aiScore = jw * judge.score + (1 - jw) * statsScore;
 		const agreement = 1 - Math.abs(judge.score - statsScore);
-		const confidence = Math.min(0.95, Math.max(0.2, 0.35 + 0.6 * agreement));
+		const confidence = Math.min(0.95, Math.max(0.2, 0.3 + 0.5 * agreement + 0.15 * certainty));
 		return {
 			aiScore,
 			confidence,
 			modelGuess: judge.score >= 0.65 ? judge.family : null,
-			fusion: `0.55*judge(${judge.model}) + 0.45*stats; agreement ${agreement.toFixed(2)}`
+			fusion: `certainty-weighted: judge(${judge.model}) weight ${jw.toFixed(2)} (certainty ${certainty.toFixed(2)}), stats weight ${(1 - jw).toFixed(2)}; agreement ${agreement.toFixed(2)}`
 		};
 	}
 	return {

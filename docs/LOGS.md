@@ -153,3 +153,25 @@ Every decision gets logged here. Public, forever.
 - 2FA: TOTP enable now requires OTP verification (`skipVerificationOnEnable: false`) — no more instantly-active unverified 2FA. 2FA stays required to open a vault (R31); the home page now shows its state and links to the vault page to enable it.
 - Change-password section added to the home page for signed-in users.
 - Reminder logged: the creator's first account was created under the old 10-char/64MB policy; they should change the password once to move to the new parameters.
+
+## 2026-12-16 (part 4) — the paper, the mind, the sentinel, the lawbook grows
+
+### The whitepaper (docs/PAPER.md)
+- Satoshi-style paper, signed openly: Yağız İrfan Sağlam — "Satoshi disappeared. I will not." Covers the four collapses (provenance, identity, privacy, trust), the witness ledger, Identify, the vault, the lawbook, Sentinel, governance R1–R35, honest limits, and the state at publication. Sealed into the ledger as a release artifact with the next manifest.
+
+### The mind (artirfs reads itself, every night)
+- `packages/mind`: artirfs builds a digest of its own universal log (rules, logs, incidents, security, compliance, ledger, its previous reflections), thinks about it with Qwen3 (think:false), and writes a reflection — summary, keep, change (proposals only), contradictions, questions — saved to docs/reflections/ and signed into the ledger as a `reflect` entry. Daily cron 02:30. First reflection ran (seq 22): it proposed a bigger benchmark, a wider lawbook, and constant security-header testing. At Level 0 reflections change nothing by themselves; the teacher and creator decide. At Level 1 this loop becomes the self-edit path (R6/R9).
+
+### Sentinel v0.1 (the cybersecurity machine, legal core)
+- `tools/sentinel/sentinel.mjs scan [--record]`: own-surface checks (ledger verify, heartbeat, pnpm audit, git head) + OSV querybatch over our lockfile dependencies + GitHub Security Advisories world-watch; every scan can be signed into the ledger (`scan` kind). Weekly cron Sunday 03:30. First run: 0 problems, 0 OSV findings, 10 world advisories.
+- The legal boundary is now codified: docs/compliance/cybercrime.md (CFAA, UK CMA 1990, TR TCK 243–246, Budapest Convention) + the lawbook checker flags `probesThirdParties: true` as criminal in all 27 jurisdictions unless `probesAuthorizedOnly`. Third-party scanning happens only with authorization, signed into the ledger.
+
+### Ideas reach the teacher
+- Talk-bar ideas: new `reviewed_at` column, GET /api/ideas + mark-reviewed endpoint (teacher role only), /ideas page for the teacher. The creator's account holds the teacher role during Level 0.
+
+### Home page + identity
+- The Istanbul collage is the home page (see the design decision, ledger seq 23); auth moved to /auth; favicon replaced: first with the wordmark SVG, then — per the creator — with the official logo (artirfs-logo-siyah-4k.png, the same one the desktop app uses), generated into static/icons (32/192/180).
+
+### Detector fusion v0.2
+- First stats+judge bench was honest and worse than stats-only at threshold 0.5 (81.8% vs 90.9%): the judge drags scores toward 0.5. Fix: certainty-weighted fusion — the judge's weight scales with |score−0.5|, so an uncertain judge defers to the statistics. Re-benchmarked on the server: 86.4% @0.5 (was 81.8%), best threshold 0.41 → 90.9%. Full table in packages/detector/eval/RESULTS.md — stats carry the signal; the judge adds model-family guesses. The R17 proof is still RAID/HC3.
+- Home page: the talk bar no longer flashes to the top-left on first paint (CSS default position, JS then fine-tunes it).

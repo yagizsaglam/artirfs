@@ -9,11 +9,12 @@ const judge = (score: number, family = "gpt-like") => ({
 });
 
 describe("fuse", () => {
-	it("blends judge and stats 55/45", () => {
-		const r = fuse(0.4, judge(0.8));
-		expect(r.aiScore).toBeCloseTo(0.55 * 0.8 + 0.45 * 0.4, 5);
-		expect(r.confidence).toBeGreaterThan(0.2);
-		expect(r.confidence).toBeLessThanOrEqual(0.95);
+	it("weights the judge by its certainty", () => {
+		const certain = fuse(0.4, judge(1));
+		expect(certain.aiScore).toBeCloseTo(0.55 * 1 + 0.45 * 0.4, 5);
+		const uncertain = fuse(0.4, judge(0.5));
+		expect(uncertain.aiScore).toBeCloseTo(0.4, 5);
+		expect(certain.aiScore).toBeGreaterThan(uncertain.aiScore);
 	});
 
 	it("gives higher confidence when signals agree", () => {

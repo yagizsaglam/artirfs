@@ -1,0 +1,1 @@
+ALTER TABLE `idea` ADD `reviewed_at` integer;
