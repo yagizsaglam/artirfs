@@ -1,0 +1,19 @@
+{
+	"name": "@artirfs/detector",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"bin": {
+		"detector": "./src/cli.ts"
+	},
+	"scripts": {
+		"test": "vitest run",
+		"detector": "node src/cli.ts"
+	},
+	"devDependencies": {
+		"vitest": "^5.1.2"
+	}
+}
