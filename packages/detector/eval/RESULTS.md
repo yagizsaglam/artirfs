@@ -23,3 +23,8 @@ The judge's weight scales with `2·|score−0.5|` (its certainty); an uncertain 
 - The statistics carry the signal; the judge adds model-family guesses and a second opinion at a small accuracy cost at threshold 0.5.
 - 90.9% on 22 samples is a strong *signal*, not proof — grid-search calibration on the same set risks overfitting. The R17 bar (90%+) must be passed on RAID/HC3-class public benchmarks before Level 1 opens.
 - Next: RAID/HC3 subsets (R34, benchmark-only), and per-run confidence reporting in the registry UI.
+
+## External benchmark status (2026-12-16)
+
+- Attempted downloads: HC3-English is gated on Hugging Face (401, requires authentication) and not mirrored in the public GitHub repo; RAID is likewise large/gated. Fetching these needs an HF token, which belongs to the creator (R15 — never in the repo).
+- Plan: a `bench/fetch.mjs` that reads an HF token from the environment only, downloads a capped subset (e.g. 500 human + 500 ai), and runs the same bench command against it. Waiting on the creator's token.
