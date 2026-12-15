@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import { client } from "#lib/client";
+	import { passwordStrength } from "#lib/password";
 	import type { SessionUser } from "#lib/client";
 	import {
 		checkBreach,
@@ -68,13 +69,7 @@
 	});
 
 	function strength(pw: string): string {
-		let score = 0;
-		if (pw.length >= 10) score++;
-		if (pw.length >= 14) score++;
-		if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
-		if (/\d/.test(pw)) score++;
-		if (/[^a-zA-Z0-9]/.test(pw)) score++;
-		return ["very weak", "weak", "ok", "good", "strong"][Math.min(score, 4)];
+		return passwordStrength(pw).label;
 	}
 
 	async function checkPasswordBreach(pw: string) {
@@ -120,8 +115,8 @@
 			message = "passwords do not match";
 			return;
 		}
-		if (masterPassword.length < 10) {
-			message = "master password too short (min 10)";
+		if (masterPassword.length < 14) {
+			message = "master password too short (min 14)";
 			return;
 		}
 		const salt = randomBytes(16);
@@ -284,7 +279,7 @@
 			{/if}
 		{:else}
 			<h2>step 2 — create your vault</h2>
-			<input bind:value={masterPassword} type="password" placeholder="master password (min 10)" />
+			<input bind:value={masterPassword} type="password" placeholder="master password (min 14)" />
 			<p class="small">strength: {strength(masterPassword)}</p>
 			<input bind:value={masterPassword2} type="password" placeholder="repeat master password" />
 			<button onclick={createVault}>create vault</button>

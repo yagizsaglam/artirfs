@@ -146,3 +146,10 @@ Every decision gets logged here. Public, forever.
 ### R35 — the internet lawbook (new rule)
 - `docs/compliance/`: machine-readable `rules.json` with 26 core jurisdictions (consent ages, breach windows, localization duties, transfer rules, official source URLs each) + detailed pages for EU (GDPR+DSA), US (COPPA+CCPA), and TR (KVKK+5651 — creator's home jurisdiction, reviewed). The lawbook is engineering guidance, not legal advice; every correction is ledger-logged. Motivation: the Hostelworld breach letter (name+email+phone leaked) — artirfs's answer is data minimization: hold nothing you can't lose.
 - Compliance artifact built: `tools/legal/legal.mjs` — lints any feature description against rules.json (localization conflicts, cross-border transfers, minimization, minors, strictest breach window, honest pending-review count). First run: artifacts registry v0.1 → 3 warnings (TR/CN/RU localization notes), strictest breach window KR 24h. Phase 3: the long tail — every country, official sources first.
+
+### Auth hardening (creator's call: mathematically and logically secure)
+- Password policy: minimum 14 characters everywhere (signup, password change, vault master password), strength meter on the signup and change-password forms.
+- Login hashing upgraded: Argon2id memoryCost 64MB→128MB, timeCost 3→4. Old hashes still verify (Argon2 params are self-describing); new hashes are stronger. Each login now costs ~0.5–1s of hashing by design — brute force gets exponentially more expensive.
+- 2FA: TOTP enable now requires OTP verification (`skipVerificationOnEnable: false`) — no more instantly-active unverified 2FA. 2FA stays required to open a vault (R31); the home page now shows its state and links to the vault page to enable it.
+- Change-password section added to the home page for signed-in users.
+- Reminder logged: the creator's first account was created under the old 10-char/64MB policy; they should change the password once to move to the new parameters.

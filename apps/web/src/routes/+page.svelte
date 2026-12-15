@@ -2,6 +2,7 @@
 	import { onMount } from "svelte";
 	import { PUBLIC_TURNSTILE_SITE_KEY } from "$app/env/public";
 	import { client } from "#lib/client";
+	import { passwordStrength } from "#lib/password";
 	import type { SessionUser } from "#lib/client";
 
 	interface TurnstileWindow extends Window {
@@ -22,6 +23,11 @@
 	let captchaStatus: "loading" | "ready" | "error" | "expired" = "loading";
 	let widgetRendered = false;
 	let verifyEmail = "";
+	let currentPassword = "";
+	let newPassword = "";
+
+	$: signupStrength = passwordStrength(signupPassword);
+	$: newPasswordStrength = passwordStrength(newPassword);
 
 	const turnstileSiteKey = PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
@@ -148,6 +154,20 @@
 		user = null;
 		message = "signed out";
 	}
+
+	async function changePassword() {
+		message = "";
+		const { error } = await client.changePassword({
+			currentPassword,
+			newPassword
+		});
+		if (error) message = `password change: ${error.message ?? error.status}`;
+		else {
+			message = "password changed";
+			currentPassword = "";
+			newPassword = "";
+		}
+	}
 </script>
 
 <svelte:head>
@@ -167,6 +187,20 @@
 				email not verified yet — <button onclick={resendVerification}>resend verification email</button>
 			</p>
 		{/if}
+		{#if !user.twoFactorEnabled}
+			<p class="captcha-note">2FA is off — it is required to open a vault. Enable it on the <a href="/vault">vault page</a>.</p>
+		{:else}
+			<p class="captcha-note">2FA enabled ✓</p>
+		{/if}
+		<section class="account">
+			<h2>change password</h2>
+			<input bind:value={currentPassword} type="password" placeholder="current password" />
+			<input bind:value={newPassword} type="password" placeholder="new password (min 14)" />
+			{#if newPassword}
+				<p class="captcha-note">strength: {newPasswordStrength.label}</p>
+			{/if}
+			<button onclick={changePassword} disabled={newPassword.length < 14}>change password</button>
+		</section>
 		<button onclick={logout}>sign out</button>
 	{:else}
 		<h2>sign in</h2>
@@ -177,7 +211,10 @@
 		<h2>sign up</h2>
 		<input bind:value={signupUsername} type="text" placeholder="username" />
 		<input bind:value={signupEmail} type="email" placeholder="email" />
-		<input bind:value={signupPassword} type="password" placeholder="password (min 10)" />
+		<input bind:value={signupPassword} type="password" placeholder="password (min 14)" />
+		{#if signupPassword}
+			<p class="captcha-note">strength: {signupStrength.label}</p>
+		{/if}
 		{#if turnstileSiteKey}
 			<div id="artirfs-turnstile" data-sitekey={turnstileSiteKey}></div>
 			{#if captchaStatus === "loading"}
@@ -191,7 +228,7 @@
 				<p class="captcha-note">captcha expired — <button onclick={retryCaptcha}>solve again</button></p>
 			{/if}
 		{/if}
-		<button onclick={signup} disabled={turnstileSiteKey !== "" && !turnstileToken}>sign up</button>
+		<button onclick={signup} disabled={(turnstileSiteKey !== "" && !turnstileToken) || signupPassword.length < 14}>sign up</button>
 	{/if}
 
 	{#if message}<p class="msg">{message}</p>{/if}
@@ -241,5 +278,17 @@
 		padding: 0;
 		text-decoration: underline;
 		cursor: pointer;
+	}
+	.account {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		border: 1px solid #ddd;
+		border-radius: 6px;
+		padding: 0.75rem;
+	}
+	.account h2 {
+		font-size: 1rem;
+		margin: 0;
 	}
 </style>

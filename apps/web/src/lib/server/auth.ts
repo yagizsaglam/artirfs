@@ -24,7 +24,7 @@ export function getEnv(): z.infer<typeof envSchema> {
 
 function buildPlugins(): BetterAuthPlugin[] {
 	const env = getEnv();
-	const plugins: BetterAuthPlugin[] = [twoFactor({ skipVerificationOnEnable: true }), haveIBeenPwned() as BetterAuthPlugin];
+	const plugins: BetterAuthPlugin[] = [twoFactor({ skipVerificationOnEnable: false }), haveIBeenPwned() as BetterAuthPlugin];
 
 	if (env.TURNSTILE_SECRET_KEY) {
 		plugins.push(
@@ -65,13 +65,13 @@ export function createAuth() {
 		},
 		emailAndPassword: {
 			enabled: true,
-			minPasswordLength: 10,
+			minPasswordLength: 14,
 			password: {
 				hash: (password) =>
 					argon2.hash(password, {
 						type: argon2.argon2id,
-						memoryCost: 65536,
-						timeCost: 3,
+						memoryCost: 131072,
+						timeCost: 4,
 						parallelism: 1
 					}),
 				verify: ({ hash, password }) => argon2.verify(hash, password)
