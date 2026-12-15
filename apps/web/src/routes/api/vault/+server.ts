@@ -22,7 +22,12 @@ export const GET = async ({ request }) => {
 	});
 
 	if (!existing) return json({ exists: false });
-	return json({ exists: true, salt: existing.salt, createdAt: existing.createdAt });
+	return json({
+		exists: true,
+		salt: existing.salt,
+		wrappedKey: existing.wrappedKey,
+		createdAt: existing.createdAt
+	});
 };
 
 export const POST = async ({ request }) => {

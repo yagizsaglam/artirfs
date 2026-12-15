@@ -152,13 +152,18 @@
 		message = "";
 		const saltBytes = Uint8Array.from(atob(storedSalt), (c) => c.charCodeAt(0));
 		const masterKey = await deriveMasterKey(unlockPassword, saltBytes);
-		const res = await fetch("/api/vault");
-		const vault = await res.json();
+		const vaultRes = await fetch("/api/vault");
+		const vault = await vaultRes.json();
+		const key = await openVaultKey(vault.wrappedKey ?? "", masterKey);
+		if (!key) {
+			message = "wrong master password";
+			return;
+		}
 		const entriesRes = await fetch("/api/vault/entries");
 		const entriesData = await entriesRes.json();
 		entries = [];
 		for (const raw of entriesData.entries ?? []) {
-			const plain = await decryptEntry(raw.ciphertext, masterKey);
+			const plain = await decryptEntry(raw.ciphertext, key);
 			if (plain !== null) {
 				try {
 					const parsed = JSON.parse(plain);
@@ -166,18 +171,14 @@
 				} catch {
 					message = "corrupted entry skipped";
 				}
-			} else if (vault.exists) {
-				message = "wrong master password (or corrupted entry)";
+			} else {
+				message = "corrupted entry skipped";
 			}
 		}
-		if (vault.exists && entries.length === 0 && !message) {
-			message = "wrong master password";
-			return;
-		}
-		vaultKey = masterKey;
+		vaultKey = key;
 		unlocked = true;
 		unlockPassword = "";
-		message = "unlocked";
+		message = message || "unlocked";
 		startLockTimer();
 	}
 
@@ -196,11 +197,15 @@
 
 	function generate() {
 		const chars = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%^&*-_=+";
-		const bytes = randomBytes(20);
-		generated = Array.from(bytes)
-			.map((b) => chars[b % chars.length])
-			.join("")
-			.slice(0, 20);
+		const limit = 256 - (256 % chars.length);
+		const bytes = randomBytes(64);
+		const picked: string[] = [];
+		for (const b of bytes) {
+			if (b >= limit) continue;
+			picked.push(chars[b % chars.length]);
+			if (picked.length === 20) break;
+		}
+		generated = picked.join("");
 	}
 
 	async function copy(text: string) {

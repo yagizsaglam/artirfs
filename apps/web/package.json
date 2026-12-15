@@ -29,10 +29,12 @@
 	"dependencies": {
 		"@artirfs/crypto": "workspace:*",
 		"@artirfs/db": "workspace:*",
+		"@artirfs/detector": "workspace:*",
+		"@artirfs/ledger": "workspace:*",
 		"argon2": "^0.45.3",
 		"better-auth": "^1.7.30",
 		"better-sqlite3": "^12.11.1",
-		"drizzle-orm": "^0.44.7",
+		"drizzle-orm": "^0.45.4",
 		"zod": "^4.6.7"
 	}
 }

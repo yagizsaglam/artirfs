@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable("user", {
 	id: text("id").primaryKey(),
@@ -98,4 +98,30 @@ export const invite = sqliteTable("invite", {
 	createdBy: text("created_by").notNull().references(() => user.id),
 	createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 	expiresAt: integer("expires_at", { mode: "timestamp" }).notNull()
+});
+
+export const artifact = sqliteTable("artifact", {
+	id: text("id").primaryKey(),
+	sha256: text("sha256").notNull().unique(),
+	kind: text("kind").notNull(),
+	mime: text("mime").notNull(),
+	size: integer("size").notNull(),
+	uploaderId: text("uploader_id")
+		.notNull()
+		.references(() => user.id, { onDelete: "cascade" }),
+	claimedOrigin: text("claimed_origin").notNull().default("unknown"),
+	ledgerSeq: integer("ledger_seq").notNull(),
+	createdAt: integer("created_at", { mode: "timestamp" }).notNull()
+});
+
+export const artifactVerdict = sqliteTable("artifact_verdict", {
+	id: text("id").primaryKey(),
+	artifactId: text("artifact_id")
+		.notNull()
+		.references(() => artifact.id, { onDelete: "cascade" }),
+	detector: text("detector").notNull(),
+	aiScore: real("ai_score"),
+	modelGuess: text("model_guess"),
+	evidence: text("evidence"),
+	createdAt: integer("created_at", { mode: "timestamp" }).notNull()
 });
