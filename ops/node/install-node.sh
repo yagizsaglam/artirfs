@@ -117,6 +117,7 @@ SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 */5 * * * * artirfsweb cd /home/artirfs/artirfs && pnpm --filter @artirfs/ledger ledger sync --peers "$(cat /etc/artirfs/peers)" >> /var/log/artirfs-sync.log 2>&1
 0 * * * * artirfsweb cd /home/artirfs/artirfs && pnpm --filter @artirfs/ledger ledger heartbeat --name artirfs-vps --key keys/node.key >> /var/log/artirfs-heartbeat.log 2>&1
+30 2 * * * artirfsweb cd /home/artirfs/artirfs && node packages/mind/src/cli.ts reflect --key keys/node.key >> /var/log/artirfs-mind.log 2>&1
 CRON
 
 cat > /usr/local/sbin/artirfs-backup.sh <<'BACKUP'

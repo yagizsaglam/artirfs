@@ -294,6 +294,16 @@ importers:
         specifier: '>=4.1.12'
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
 
+  packages/mind:
+    dependencies:
+      '@artirfs/ledger':
+        specifier: workspace:*
+        version: link:../ledger
+    devDependencies:
+      vitest:
+        specifier: '>=4.1.12'
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
 packages:
 
   '@better-auth/core@1.7.30':

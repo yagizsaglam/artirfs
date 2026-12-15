@@ -1,0 +1,22 @@
+{
+	"name": "@artirfs/mind",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/digest.ts"
+	},
+	"bin": {
+		"mind": "./src/cli.ts"
+	},
+	"scripts": {
+		"test": "vitest run",
+		"mind": "node src/cli.ts"
+	},
+	"dependencies": {
+		"@artirfs/ledger": "workspace:*"
+	},
+	"devDependencies": {
+		"vitest": "^5.1.2"
+	}
+}
