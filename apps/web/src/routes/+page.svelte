@@ -1,99 +1,222 @@
 <script lang="ts">
 	import { onMount } from "svelte";
-	import { PUBLIC_TURNSTILE_SITE_KEY } from "$app/env/public";
 	import { client } from "#lib/client";
-	import { passwordStrength } from "#lib/password";
 	import type { SessionUser } from "#lib/client";
-
-	interface TurnstileWindow extends Window {
-		turnstile?: {
-			render: (sel: string, opts: Record<string, unknown>) => void;
-			reset?: () => void;
-		};
-	}
+	import { WORDMARK_PATH } from "#lib/wordmark";
+	import {
+		boxOf,
+		dims,
+		frameFor,
+		isTall,
+		itemsFor,
+		markWidth,
+		photoOrder,
+		srcOf,
+		walkOrder,
+		type Item
+	} from "#lib/collage";
 
 	let user: SessionUser | null = null;
-	let signupEmail = "";
-	let signupPassword = "";
-	let signupUsername = "";
-	let loginEmail = "";
-	let loginPassword = "";
-	let message = "";
-	let turnstileToken: string | null = null;
-	let captchaStatus: "loading" | "ready" | "error" | "expired" = "loading";
-	let widgetRendered = false;
-	let verifyEmail = "";
-	let currentPassword = "";
-	let newPassword = "";
+	let ideaText = "";
+	let talkMessage = "";
+	let talkLink = false;
+	let sending = false;
+	let stage: HTMLElement;
+	let markEl: HTMLElement;
+	let talkEl: HTMLElement;
+	let noteEl: HTMLElement;
 
-	$: signupStrength = passwordStrength(signupPassword);
-	$: newPasswordStrength = passwordStrength(newPassword);
+	let items: Item[] = [];
+	let fmt = false;
+	let photoSpan = 0.85;
+	const els = new Map<number, HTMLElement>();
+	let front = 1_000_000;
+	const reduced = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-	const turnstileSiteKey = PUBLIC_TURNSTILE_SITE_KEY ?? "";
+	const PHOTO_STEP = 0.08;
 
-	function watchCaptchaTimeout() {
-		setTimeout(() => {
-			if (captchaStatus === "loading" && !turnstileToken) {
-				console.warn("[artirfs] turnstile did not load in time", {
-					turnstile: Boolean((window as TurnstileWindow).turnstile),
-					widgetRendered
-				});
-				captchaStatus = "error";
-			}
-		}, 8000);
+	function viewport() {
+		const w = stage?.clientWidth || window.innerWidth;
+		const h = stage?.clientHeight || window.innerHeight;
+		return { w, h };
 	}
 
-	function tryRenderTurnstile() {
-		const ts = (window as TurnstileWindow).turnstile;
-		if (ts && !widgetRendered) {
-			widgetRendered = true;
-			try {
-				ts.render("#artirfs-turnstile", {
-					sitekey: turnstileSiteKey,
-					appearance: "always",
-					callback: (token: string) => {
-						turnstileToken = token;
-						captchaStatus = "ready";
-					},
-					"expired-callback": () => {
-						turnstileToken = null;
-						captchaStatus = "expired";
-					},
-					"error-callback": () => {
-						captchaStatus = "error";
-					}
+	function place(i: number) {
+		const it = items[i];
+		const el = els.get(i);
+		if (!el) return;
+		const tall = isTall();
+		const { w, h } = viewport();
+		const d = dims(tall, w, h);
+		const b = boxOf(it, d.f);
+		Object.assign(el.style, {
+			left: (d.ox + d.k * b.l).toFixed(2) + "px",
+			top: (d.oy + d.k * b.t).toFixed(2) + "px",
+			width: (d.k * b.w).toFixed(2) + "px",
+			height: (d.k * b.h).toFixed(2) + "px",
+			zIndex: String(Math.round(it.z) + (it.d ? 0 : 100_000))
+		});
+		const img = el.querySelector("img");
+		if (img) {
+			Object.assign(img.style, {
+				left: (d.k * (b.il - b.l)).toFixed(2) + "px",
+				top: (d.k * (b.it - b.t)).toFixed(2) + "px",
+				width: (d.k * b.FW).toFixed(2) + "px",
+				height: (d.k * b.FH).toFixed(2) + "px"
+			});
+		}
+	}
+
+	function sizeMark() {
+		const tall = isTall();
+		const { w, h } = viewport();
+		const d = dims(tall, w, h);
+		const mw = d.k * markWidth(tall);
+		const mh = (mw * 750) / 1906;
+		markEl.style.width = mw.toFixed(2) + "px";
+		markEl.style.left = (w / 2).toFixed(2) + "px";
+		markEl.style.top = (h / 2).toFixed(2) + "px";
+		talkEl.style.left = "50%";
+		talkEl.style.top = (h / 2 + mh / 2 + 36).toFixed(2) + "px";
+		if (noteEl) noteEl.style.top = (h / 2 + mh / 2 + 36 + 52).toFixed(2) + "px";
+	}
+
+	function render(animate: boolean) {
+		stage.innerHTML = "";
+		els.clear();
+		const byAngle = photoOrder(items);
+		const seq = walkOrder(byAngle);
+		const dAll = items.map((_, i) => i).filter((i) => items[i].d);
+		const fw = frameFor(isTall());
+		const cxm = fw.W / 2;
+		const cym = fw.H / 2;
+		const dSorted = [...dAll].sort(
+			(a, b) =>
+				Math.atan2(items[a].cy * fw.H - cym, items[a].cx * fw.W - cxm) -
+				Math.atan2(items[b].cy * fw.H - cym, items[b].cx * fw.W - cxm)
+		);
+		const dSeq = walkOrder(dSorted);
+		photoSpan = Math.max(0, byAngle.length - 1) * PHOTO_STEP + 0.85;
+
+		items.forEach((it, i) => {
+			const el = document.createElement("div");
+			el.className = it.d ? "it dr" : "it";
+			el.dataset.i = String(i);
+			el.style.setProperty(
+				"--d",
+				(it.d ? dSeq.indexOf(i) * 0.07 : seq.indexOf(i) * PHOTO_STEP).toFixed(3) + "s"
+			);
+			const clip = document.createElement("div");
+			clip.className = "clip";
+			const img = new Image();
+			img.alt = "";
+			img.decoding = "async";
+			img.draggable = false;
+			img.src = srcOf(it);
+			clip.appendChild(img);
+			el.appendChild(clip);
+			stage.appendChild(el);
+			els.set(i, el);
+			place(i);
+			if (!it.d) {
+				el.addEventListener("pointerenter", (e) => {
+					if (e.pointerType !== "mouse") return;
+					el.style.zIndex = String(++front);
+					el.classList.add("hot");
 				});
-			} catch {
-				captchaStatus = "error";
+				el.addEventListener("pointerleave", () => el.classList.remove("hot"));
 			}
+		});
+		sizeMark();
+		if (!animate) {
+			els.forEach((el) => {
+				el.style.animation = "none";
+				el.style.opacity = "1";
+			});
+		}
+	}
+
+	function start() {
+		render(true);
+		const t0 = performance.now();
+		const after = (ms: number, fn: () => void) =>
+			setTimeout(fn, Math.max(0, ms - (performance.now() - t0)));
+		const ready = (sel: string): Promise<unknown> =>
+			Promise.all(
+				[...stage.querySelectorAll(sel)].map((im) =>
+					im instanceof HTMLImageElement && im.decode
+						? im.decode().catch(() => {})
+						: Promise.resolve()
+				)
+			);
+		const cap = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+		let phAt = 0;
+		Promise.race([ready(".it:not(.dr) img"), cap(9000)]).then(() =>
+			after(550, () => {
+				document.body.classList.add("ready", "ph-on");
+				phAt = performance.now();
+				Promise.race([ready(".it.dr img"), cap(6000)]).then(() => {
+					const wait = Math.max(0, photoSpan * 1000 - 250 - (performance.now() - phAt));
+					setTimeout(() => document.body.classList.add("dr-on"), wait);
+				});
+			})
+		);
+	}
+
+	let rz: ReturnType<typeof setTimeout>;
+	function onResize() {
+		clearTimeout(rz);
+		rz = setTimeout(() => {
+			const tall = isTall();
+			if (tall !== fmt) {
+				fmt = tall;
+				items = itemsFor(tall);
+				render(false);
+				return;
+			}
+			items.forEach((_, i) => place(i));
+			sizeMark();
+		}, 120);
+	}
+
+	async function submitIdea(e: SubmitEvent) {
+		e.preventDefault();
+		const text = ideaText.trim();
+		if (!text || sending) return;
+		ideaText = "";
+		if (!user) {
+			talkMessage = "artirfs is at level 0 and starts talking at level 1.";
+			talkLink = true;
 			return;
 		}
-		if (captchaStatus === "loading") setTimeout(tryRenderTurnstile, 300);
-	}
-
-	function retryCaptcha() {
-		captchaStatus = "loading";
-		const ts = (window as TurnstileWindow).turnstile;
-		if (ts && widgetRendered) {
-			ts.reset?.();
-		} else {
-			if (!ts) {
-				const script = document.createElement("script");
-				script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-				script.async = true;
-				document.head.appendChild(script);
-			}
-			widgetRendered = false;
-			tryRenderTurnstile();
+		sending = true;
+		try {
+			const res = await fetch("/api/ideas", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ message: text })
+			});
+			talkMessage = res.ok
+				? "artirfs is at level 0 and starts talking at level 1. Your message is saved as an idea."
+				: "could not save the idea — please try again";
+			talkLink = false;
+		} catch {
+			talkMessage = "could not save the idea — please try again";
+			talkLink = false;
 		}
-		watchCaptchaTimeout();
+		sending = false;
 	}
 
 	onMount(() => {
-		if (turnstileSiteKey) {
-			tryRenderTurnstile();
-			watchCaptchaTimeout();
+		fmt = isTall();
+		items = itemsFor(fmt);
+		if (reduced) {
+			render(false);
+			markEl.classList.add("noanim");
+		} else {
+			start();
 		}
+		addEventListener("resize", onResize);
 		client
 			.getSession()
 			.then(({ data }) => {
@@ -102,193 +225,243 @@
 			.catch(() => {
 				user = null;
 			});
+		return () => removeEventListener("resize", onResize);
 	});
-
-	async function signup() {
-		message = "";
-		const { error } = await client.signUp.email(
-			{
-				email: signupEmail,
-				password: signupPassword,
-				username: signupUsername,
-				name: signupUsername
-			},
-			turnstileToken
-				? {
-						headers: { "x-captcha-response": turnstileToken }
-					}
-				: undefined
-		);
-		if (error) message = `signup: ${error.message ?? error.status}`;
-		else {
-			verifyEmail = signupEmail;
-			message = "signed up — verification email sent (check spam too)";
-			const { data } = await client.getSession();
-			user = data?.user ?? null;
-		}
-	}
-
-	async function resendVerification() {
-		message = "";
-		const { error } = await client.sendVerificationEmail({ email: verifyEmail });
-		if (error) message = `resend: ${error.message ?? error.status}`;
-		else message = `verification email re-sent to ${verifyEmail} — check spam too`;
-	}
-
-	async function login() {
-		message = "";
-		const { error } = await client.signIn.email({
-			email: loginEmail,
-			password: loginPassword
-		});
-		if (error) message = `login: ${error.message ?? error.status}`;
-		else {
-			message = "signed in";
-			const { data } = await client.getSession();
-			user = data?.user ?? null;
-		}
-	}
-
-	async function logout() {
-		await client.signOut();
-		user = null;
-		message = "signed out";
-	}
-
-	async function changePassword() {
-		message = "";
-		const { error } = await client.changePassword({
-			currentPassword,
-			newPassword
-		});
-		if (error) message = `password change: ${error.message ?? error.status}`;
-		else {
-			message = "password changed";
-			currentPassword = "";
-			newPassword = "";
-		}
-	}
 </script>
 
 <svelte:head>
-	{#if turnstileSiteKey}
-		<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-	{/if}
+	<style>
+		:root {
+			--paper: #f1f1ef;
+			--ink: #111111;
+		}
+		html,
+		body {
+			background: var(--paper);
+			height: 100%;
+			overflow: hidden;
+		}
+		#stage {
+			position: fixed;
+			inset: 0;
+			z-index: 1;
+			overflow: hidden;
+		}
+		.it {
+			position: absolute;
+			pointer-events: none;
+			user-select: none;
+			-webkit-user-select: none;
+			opacity: 0;
+		}
+		@media (hover: hover) and (pointer: fine) {
+			.it {
+				pointer-events: auto;
+				cursor: default;
+			}
+		}
+		.it .clip {
+			transition:
+				transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+				box-shadow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+			transform-origin: 50% 50%;
+			position: absolute;
+			inset: 0;
+			overflow: hidden;
+		}
+		.it.hot .clip {
+			transform: scale(1.1);
+			box-shadow: 0 26px 48px -26px rgba(0, 0, 0, 0.5);
+		}
+		.it.dr .clip {
+			background: none;
+			box-shadow: none !important;
+		}
+		.it.dr {
+			pointer-events: none !important;
+		}
+		.it img {
+			position: absolute;
+			display: block;
+			max-width: none;
+			-webkit-user-drag: none;
+		}
+		.ph-on .it:not(.dr) {
+			animation: develop 0.85s cubic-bezier(0.3, 0.6, 0.2, 1) forwards;
+			animation-delay: var(--d, 0s);
+		}
+		.dr-on .it.dr {
+			animation: ink 0.7s ease forwards;
+			animation-delay: var(--d, 0s);
+		}
+		@keyframes ink {
+			from {
+				opacity: 0;
+			}
+			to {
+				opacity: 1;
+			}
+		}
+		@keyframes develop {
+			0% {
+				opacity: 0;
+				filter: brightness(1.9) contrast(0.45) saturate(0) blur(5px);
+				transform: translateY(6px);
+			}
+			35% {
+				opacity: 1;
+			}
+			100% {
+				opacity: 1;
+				filter: none;
+				transform: none;
+			}
+		}
+		#mark {
+			position: fixed;
+			z-index: 950;
+			left: 50%;
+			top: 50%;
+			width: 200px;
+			aspect-ratio: 1906 / 750;
+			transform: translate(-50%, -50%);
+			pointer-events: none;
+			opacity: 0;
+			animation: write 0.75s cubic-bezier(0.3, 0.6, 0.2, 1) 0.1s forwards;
+		}
+		#mark.noanim {
+			opacity: 1;
+			animation: none;
+		}
+		@keyframes write {
+			0% {
+				opacity: 0;
+				filter: blur(7px);
+			}
+			40% {
+				opacity: 0.8;
+			}
+			100% {
+				opacity: 1;
+				filter: none;
+			}
+		}
+		#mark svg {
+			display: block;
+			width: 100%;
+			height: 100%;
+			fill: var(--ink);
+		}
+		.signin {
+			position: fixed;
+			z-index: 1000;
+			top: calc(env(safe-area-inset-top, 0px) + 18px);
+			right: max(16px, 3vw);
+			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+			font-size: 14px;
+			color: var(--ink);
+			text-decoration: none;
+			opacity: 0.75;
+		}
+		.signin:hover {
+			opacity: 1;
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+		.talk {
+			position: fixed;
+			z-index: 1000;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			width: min(380px, calc(100vw - 48px));
+			padding: 8px 10px 8px 18px;
+			border: 1px solid var(--ink);
+			border-radius: 999px;
+			background: var(--paper);
+			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+			transform: translateX(-50%);
+		}
+		.talk input {
+			flex: 1;
+			min-width: 0;
+			border: 0;
+			outline: none;
+			background: transparent;
+			font: inherit;
+			color: var(--ink);
+			padding: 0;
+		}
+		.talk button {
+			border: 0;
+			background: var(--ink);
+			color: var(--paper);
+			width: 30px;
+			height: 30px;
+			border-radius: 50%;
+			font-size: 15px;
+			cursor: pointer;
+			flex: none;
+		}
+		.talk-note {
+			position: fixed;
+			z-index: 1000;
+			left: 50%;
+			transform: translateX(-50%);
+			width: min(420px, calc(100vw - 48px));
+			text-align: center;
+			margin: 0;
+			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+			font-size: 13px;
+			color: var(--ink);
+			opacity: 0.8;
+		}
+		.talk-note a {
+			color: inherit;
+			text-decoration: underline;
+			text-underline-offset: 2px;
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.it {
+				opacity: 1;
+			}
+			.ph-on .it:not(.dr),
+			.dr-on .it.dr {
+				animation: none;
+			}
+			#mark {
+				opacity: 1;
+				animation: none;
+			}
+			* {
+				transition: none !important;
+			}
+		}
+	</style>
 </svelte:head>
 
 <main>
-	<h1>artirfs</h1>
-	<p class="note">Built with DeepSeek with Yagiz</p>
-
-	{#if user}
-		<p>logged in as <strong>{user.email}</strong>{user.username ? ` (@${user.username})` : ""}</p>
-		{#if !user.emailVerified}
-			<p class="captcha-note">
-				email not verified yet — <button onclick={resendVerification}>resend verification email</button>
-			</p>
-		{/if}
-		{#if !user.twoFactorEnabled}
-			<p class="captcha-note">2FA is off — it is required to open a vault. Enable it on the <a href="/vault">vault page</a>.</p>
-		{:else}
-			<p class="captcha-note">2FA enabled ✓</p>
-		{/if}
-		<section class="account">
-			<h2>change password</h2>
-			<input bind:value={currentPassword} type="password" placeholder="current password" />
-			<input bind:value={newPassword} type="password" placeholder="new password (min 14)" />
-			{#if newPassword}
-				<p class="captcha-note">strength: {newPasswordStrength.label}</p>
-			{/if}
-			<button onclick={changePassword} disabled={newPassword.length < 14}>change password</button>
-		</section>
-		<button onclick={logout}>sign out</button>
-	{:else}
-		<h2>sign in</h2>
-		<input bind:value={loginEmail} type="email" placeholder="email" />
-		<input bind:value={loginPassword} type="password" placeholder="password" />
-		<button onclick={login}>sign in</button>
-
-		<h2>sign up</h2>
-		<input bind:value={signupUsername} type="text" placeholder="username" />
-		<input bind:value={signupEmail} type="email" placeholder="email" />
-		<input bind:value={signupPassword} type="password" placeholder="password (min 14)" />
-		{#if signupPassword}
-			<p class="captcha-note">strength: {signupStrength.label}</p>
-		{/if}
-		{#if turnstileSiteKey}
-			<div id="artirfs-turnstile" data-sitekey={turnstileSiteKey}></div>
-			{#if captchaStatus === "loading"}
-				<p class="captcha-note">loading captcha…</p>
-			{:else if captchaStatus === "error"}
-				<p class="captcha-note">
-					captcha didn't load — check your ad-blocker (allow artirfs.com and challenges.cloudflare.com), then
-					<button onclick={retryCaptcha}>retry</button> or <a href="/">reload the page</a>
-				</p>
-			{:else if captchaStatus === "expired"}
-				<p class="captcha-note">captcha expired — <button onclick={retryCaptcha}>solve again</button></p>
-			{/if}
-		{/if}
-		<button onclick={signup} disabled={(turnstileSiteKey !== "" && !turnstileToken) || signupPassword.length < 14}>sign up</button>
+	<a class="signin" href="/auth">{user ? (user.username ?? user.email) : "sign in"}</a>
+	<div id="stage" aria-hidden="true" bind:this={stage}></div>
+	<div id="mark" role="img" aria-label="artirfs" bind:this={markEl}>
+		<svg viewBox="0 0 1906 750" aria-hidden="true">
+			<g transform="translate(0,750) scale(0.1,-0.1)"><path d={WORDMARK_PATH} /></g>
+		</svg>
+	</div>
+	<form class="talk" bind:this={talkEl} onsubmit={submitIdea}>
+		<input
+			bind:value={ideaText}
+			type="text"
+			placeholder="talk to artirfs"
+			autocomplete="off"
+			aria-label="talk to artirfs"
+		/>
+		<button type="submit" aria-label="send" disabled={sending}>→</button>
+	</form>
+	{#if talkMessage}
+		<p class="talk-note" bind:this={noteEl}>
+			{talkMessage}
+			{#if talkLink} <a href="/auth">sign in</a> to save your message as an idea.{/if}
+		</p>
 	{/if}
-
-	{#if message}<p class="msg">{message}</p>{/if}
 </main>
-
-<style>
-	main {
-		max-width: 24rem;
-		margin: 4rem auto;
-		font-family: ui-sans-serif, system-ui, sans-serif;
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-	h1 {
-		margin: 0;
-	}
-	.note {
-		color: #888;
-		margin: 0 0 1rem;
-	}
-	input {
-		padding: 0.5rem;
-		border: 1px solid #ccc;
-		border-radius: 4px;
-	}
-	button {
-		padding: 0.5rem;
-		border: none;
-		border-radius: 4px;
-		background: #111;
-		color: #fff;
-		cursor: pointer;
-	}
-	.msg {
-		color: #b00;
-	}
-	.captcha-note {
-		color: #777;
-		font-size: 0.85rem;
-		margin: 0;
-	}
-	.captcha-note button {
-		background: none;
-		color: #111;
-		border: none;
-		padding: 0;
-		text-decoration: underline;
-		cursor: pointer;
-	}
-	.account {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		border: 1px solid #ddd;
-		border-radius: 6px;
-		padding: 0.75rem;
-	}
-	.account h2 {
-		font-size: 1rem;
-		margin: 0;
-	}
-</style>

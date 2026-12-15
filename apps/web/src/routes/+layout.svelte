@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from "$app/state";
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
@@ -9,11 +10,13 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<nav>
-	<a href="/">artirfs</a>
-	<a href="/artifacts">artifacts</a>
-	<a href="/vault">vault</a>
-</nav>
+{#if page.url.pathname !== "/"}
+	<nav>
+		<a href="/">artirfs</a>
+		<a href="/artifacts">artifacts</a>
+		<a href="/vault">vault</a>
+	</nav>
+{/if}
 
 {@render children()}
 

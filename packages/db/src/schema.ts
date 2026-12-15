@@ -125,3 +125,12 @@ export const artifactVerdict = sqliteTable("artifact_verdict", {
 	evidence: text("evidence"),
 	createdAt: integer("created_at", { mode: "timestamp" }).notNull()
 });
+
+export const idea = sqliteTable("idea", {
+	id: text("id").primaryKey(),
+	userId: text("user_id")
+		.notNull()
+		.references(() => user.id, { onDelete: "cascade" }),
+	message: text("message").notNull(),
+	createdAt: integer("created_at", { mode: "timestamp" }).notNull()
+});

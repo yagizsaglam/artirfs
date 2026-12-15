@@ -13,3 +13,7 @@ data/
 *.db
 *.db-wal
 *.db-shm
+
+# home collage images — license decision pending (Yagiz), kept out of git
+apps/web/static/p/
+apps/web/static/d/
