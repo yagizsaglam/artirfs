@@ -1,5 +1,5 @@
 import _sodium from "libsodium-wrappers-sumo";
-import argon2 from "argon2";
+import { argon2id } from "hash-wasm";
 
 let sodium: typeof _sodium | null = null;
 
@@ -18,16 +18,15 @@ export function randomBytes(length: number): Uint8Array {
 }
 
 export async function deriveMasterKey(password: string, salt: Uint8Array): Promise<Uint8Array> {
-	const raw = await argon2.hash(password, {
-		type: argon2.argon2id,
-		memoryCost: 65536,
-		timeCost: 3,
+	return argon2id({
+		password,
+		salt,
 		parallelism: 1,
-		salt: Buffer.from(salt),
-		raw: true,
-		hashLength: 32
+		iterations: 3,
+		memorySize: 65536,
+		hashLength: 32,
+		outputType: "binary"
 	});
-	return new Uint8Array(raw);
 }
 
 export async function createVaultKey(): Promise<Uint8Array> {

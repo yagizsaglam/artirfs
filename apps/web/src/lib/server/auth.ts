@@ -24,7 +24,7 @@ export function getEnv(): z.infer<typeof envSchema> {
 
 function buildPlugins(): BetterAuthPlugin[] {
 	const env = getEnv();
-	const plugins: BetterAuthPlugin[] = [twoFactor({ skipVerificationOnEnable: true })];
+	const plugins: BetterAuthPlugin[] = [twoFactor({ skipVerificationOnEnable: true }), haveIBeenPwned() as BetterAuthPlugin];
 
 	if (env.TURNSTILE_SECRET_KEY) {
 		plugins.push(
@@ -33,10 +33,6 @@ function buildPlugins(): BetterAuthPlugin[] {
 				secretKey: env.TURNSTILE_SECRET_KEY
 			}) as BetterAuthPlugin
 		);
-	}
-
-	if (env.RESEND_API_KEY) {
-		plugins.push(haveIBeenPwned() as BetterAuthPlugin);
 	}
 
 	return plugins;
@@ -82,25 +78,34 @@ export function createAuth() {
 			}
 		},
 		emailVerification: {
+			sendOnSignUp: true,
+			requireEmailVerification: true,
 			sendVerificationEmail: async ({ user, url }) => {
 				const key = getEnv().RESEND_API_KEY;
 				if (!key) {
 					console.log(`[artirfs] verification for ${user.email}: ${url}`);
 					return;
 				}
-				await fetch("https://api.resend.com/emails", {
-					method: "POST",
-					headers: {
-						Authorization: `Bearer ${key}`,
-						"Content-Type": "application/json"
-					},
-					body: JSON.stringify({
-						from: "artirfs <no-reply@artirfs.com>",
-						to: user.email,
-						subject: "Verify your artirfs account",
-						text: `Welcome to artirfs. Verify your email: ${url}`
-					})
-				});
+				try {
+					const res = await fetch("https://api.resend.com/emails", {
+						method: "POST",
+						headers: {
+							Authorization: `Bearer ${key}`,
+							"Content-Type": "application/json"
+						},
+						body: JSON.stringify({
+							from: "artirfs <no-reply@artirfs.com>",
+							to: user.email,
+							subject: "Verify your artirfs account",
+							text: `Welcome to artirfs. Verify your email: ${url}`
+						})
+					});
+					if (!res.ok) {
+						console.error(`[artirfs] verification email failed for ${user.email}: http ${res.status} ${(await res.text()).slice(0, 300)}`);
+					}
+				} catch (err) {
+					console.error(`[artirfs] verification email error for ${user.email}: ${err}`);
+				}
 			},
 			autoSignInAfterVerification: true
 		},
