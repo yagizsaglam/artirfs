@@ -1,0 +1,23 @@
+{
+	"name": "@artirfs/ledger",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/core.js",
+		"./register": "./src/register.js"
+	},
+	"bin": {
+		"ledger": "./src/cli.js"
+	},
+	"scripts": {
+		"test": "vitest run",
+		"ledger": "node src/cli.js"
+	},
+	"dependencies": {
+		"libsodium-wrappers-sumo": "^0.8.4"
+	},
+	"devDependencies": {
+		"vitest": "^5.1.2"
+	}
+}

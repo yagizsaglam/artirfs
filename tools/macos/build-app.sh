@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 LOGO="${1:-$REPO_ROOT/artirfs-logo-siyah-4k.png}"
-OUT="$HOME/Desktop/Artirfs.app"
+OUT="$HOME/Desktop/artirfs.app"
 
 WORK="$(mktemp -d /tmp/artirfs-build.XXXXXX)"
 trap 'rm -rf "$WORK"' EXIT
@@ -25,7 +25,7 @@ cat > "$WORK/app/Contents/Info.plist" <<'PLIST'
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Artirfs</string>
+	<string>artirfs</string>
 	<key>CFBundleExecutable</key>
 	<string>launcher</string>
 	<key>CFBundleIconFile</key>
@@ -35,7 +35,7 @@ cat > "$WORK/app/Contents/Info.plist" <<'PLIST'
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Artirfs</string>
+	<string>artirfs</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -107,4 +107,4 @@ touch "$OUT"
 
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$OUT" >/dev/null 2>&1 || true
 
-echo "Artirfs app installed at $OUT"
+echo "artirfs app installed at $OUT"

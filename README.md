@@ -12,12 +12,15 @@ artirfs is an open, self-hosted system that owns itself. Level 0: the base syste
 ## Layout
 
 ```
-docs/            the public rulebook, logs, license audit
+docs/            the public rulebook, logs, witness ledger, license audit
 apps/web         the web app (SvelteKit)
+apps/ios         the iPhone app (SwiftUI, Keychain-held key)
 packages/db      database schema + migrations (SQLite)
 packages/crypto  libsodium encryption
+packages/ledger  the witness system: append-only log, N-of-M multisig, sealed manifests
 packages/artifacts artifact framework (later)
-tools/macos      Artirfs.app desktop launcher (one-click opencode)
+tools/gate       dual-model security gate (two models must agree)
+tools/macos      artirfs.app desktop launcher (one-click opencode)
 tools/ocr        see tool — image text extraction
 ```
 

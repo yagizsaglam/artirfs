@@ -1,0 +1,16 @@
+artirfs.com, www.artirfs.com {
+	encode gzip zstd
+
+	header {
+		-Server
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+	}
+
+	@health path /healthz
+	respond @health "{\"ok\":true}" 200
+
+	reverse_proxy 127.0.0.1:3000
+}
