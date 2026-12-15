@@ -1,0 +1,343 @@
+{
+	"version": 1,
+	"updated": "2026-12-16",
+	"note": "Core jurisdictions, Phase 1. Every entry links the official source. status: 'reviewed' = read against the official text by the teacher; 'summary' = summarized from the official text, deeper review pending. This file is engineering guidance, not legal advice.",
+	"jurisdictions": [
+		{
+			"id": "eu",
+			"name": "European Union",
+			"laws": ["GDPR (Regulation 2016/679)", "Digital Services Act (Regulation 2022/2065)"],
+			"officialSources": [
+				"https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+				"https://eur-lex.europa.eu/eli/reg/2022/2065/oj"
+			],
+			"consentAge": "13-16 depending on member state (GDPR Art. 8)",
+			"breachWindow": "72 hours to the supervisory authority (Art. 33)",
+			"dataLocalization": false,
+			"crossBorderRules": "Data may leave the EEA with safeguards (adequacy, SCCs); DSA applies to any platform serving EU users",
+			"keyNotes": "Right to erasure (Art. 17), data portability (Art. 20), purpose limitation, minimization, privacy by design",
+			"status": "reviewed"
+		},
+		{
+			"id": "uk",
+			"name": "United Kingdom",
+			"laws": ["UK GDPR", "Data Protection Act 2018", "Online Safety Act 2023"],
+			"officialSources": [
+				"https://www.legislation.gov.uk/ukpga/2018/12",
+				"https://www.legislation.gov.uk/ukpga/2023/50"
+			],
+			"consentAge": 13,
+			"breachWindow": "72 hours to the ICO",
+			"dataLocalization": false,
+			"crossBorderRules": "Adequacy decisions + UK IDTA for transfers",
+			"keyNotes": "Age Appropriate Design Code applies to services likely accessed by children",
+			"status": "summary"
+		},
+		{
+			"id": "us",
+			"name": "United States (federal + key states)",
+			"laws": ["COPPA", "CCPA/CPRA (California)", "state privacy laws (VA, CO, CT, UT, TX, OR, MT, DE, IA, TN, IN)"],
+			"officialSources": [
+				"https://www.ftc.gov/legal-library/browse/rules/childrens-online-privacy-protection-rule-coppa",
+				"https://leginfo.legislature.ca.gov/faces/codesTOCSelected.xhtml?tocCode=CIV"
+			],
+			"consentAge": "COPPA: under 13 needs verifiable parental consent; California: 13-16",
+			"breachWindow": "No fixed window; notify 'in the most expedient time possible' (CCPA 1798.82)",
+			"dataLocalization": false,
+			"crossBorderRules": "No general restriction; sectoral rules (e.g., CFIUS-adjacent) do not apply to a content platform",
+			"keyNotes": "COPPA forbids collecting personal data from children under 13 without parental consent; CCPA gives deletion and opt-out rights",
+			"status": "summary"
+		},
+		{
+			"id": "tr",
+			"name": "Türkiye",
+			"laws": ["KVKK (Law 6698)", "Law 7253 amending 5651 (social networks)"],
+			"officialSources": [
+				"https://www.mevzuat.gov.tr/mevzuatmetin/1.5.6698.pdf",
+				"https://www.mevzuat.gov.tr/mevzuatmetin/1.5.5651.pdf"
+			],
+			"consentAge": "No specific age in KVKK; general legal capacity rules apply",
+			"breachWindow": "As soon as possible; KVKK guidance: within 72 hours",
+			"dataLocalization": "Social network providers with >1M daily Turkish users must store Turkish users' data in Türkiye (Law 7253/5651 Art. 9)",
+			"crossBorderRules": "Explicit consent or KVKK Art. 9 safeguards for transfers abroad",
+			"keyNotes": "Social networks must appoint a representative in Türkiye and respond to content takedowns within 48h/24h",
+			"status": "reviewed"
+		},
+		{
+			"id": "br",
+			"name": "Brazil",
+			"laws": ["LGPD (Law 13.709/2018)"],
+			"officialSources": ["https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"],
+			"consentAge": "Children and adolescents (<18): parental consent for their data (Art. 14)",
+			"breachWindow": "Report to ANPD and data subjects within a reasonable period (ANPD guidance: 3 business days)",
+			"dataLocalization": false,
+			"crossBorderRules": "Transfers allowed with safeguards (standard clauses, adequacy)",
+			"keyNotes": "Rights: access, correction, anonymization, erasure, portability",
+			"status": "summary"
+		},
+		{
+			"id": "cn",
+			"name": "China",
+			"laws": ["PIPL", "Cybersecurity Law", "Data Security Law"],
+			"officialSources": ["http://www.npc.gov.cn/"],
+			"consentAge": "Minor data: parental consent (PIPL Art. 31)",
+			"breachWindow": "Notify users and report to CAC immediately; no fixed hours",
+			"dataLocalization": "Localization for critical information infrastructure and processing above CAC thresholds; cross-border transfer requires CAC security assessment/standard contract for certain processors",
+			"crossBorderRules": "Strict — assessment, standard contracts, or certification",
+			"keyNotes": "artirfs would need a China node or restrictions on processing mainland users' data",
+			"status": "summary"
+		},
+		{
+			"id": "in",
+			"name": "India",
+			"laws": ["DPDP Act 2023"],
+			"officialSources": ["https://www.meity.gov.in/"],
+			"consentAge": "Consent of parent/guardian for children (under 18)",
+			"breachWindow": "Notify the Data Protection Board and affected users (rules pending)",
+			"dataLocalization": false,
+			"crossBorderRules": "Central government may notify restricted countries",
+			"keyNotes": "Consent-based framework; right to erasure; significant data fiduciary duties",
+			"status": "summary"
+		},
+		{
+			"id": "jp",
+			"name": "Japan",
+			"laws": ["APPI (Act on the Protection of Personal Information)"],
+			"officialSources": ["https://www.ppc.go.jp/en/legal/"],
+			"consentAge": "No specific age; capacity rules apply",
+			"breachWindow": "Report to PPC and notify data subjects promptly",
+			"dataLocalization": false,
+			"crossBorderRules": "Consent or APPI-cross-border mechanisms; must disclose the destination country",
+			"keyNotes": "Strict rules on transferring data outside Japan without consent",
+			"status": "summary"
+		},
+		{
+			"id": "kr",
+			"name": "South Korea",
+			"laws": ["PIPA"],
+			"officialSources": ["https://www.pipc.go.kr/"],
+			"consentAge": "Parental consent for children under 14",
+			"breachWindow": "24 hours to PIPC; notify users",
+			"dataLocalization": false,
+			"crossBorderRules": "Consent-based with disclosure requirements",
+			"keyNotes": "One of the strictest breach deadlines (24h)",
+			"status": "summary"
+		},
+		{
+			"id": "sg",
+			"name": "Singapore",
+			"laws": ["PDPA 2012 (amended 2020)"],
+			"officialSources": ["https://www.pdpc.gov.sg/"],
+			"consentAge": "No specific age; consent required from individuals generally",
+			"breachWindow": "3 calendar days for assessable breaches",
+			"dataLocalization": false,
+			"crossBorderRules": "Transfer limitation obligations with contracts",
+			"keyNotes": "Accountability-based; mandatory breach notification regime",
+			"status": "summary"
+		},
+		{
+			"id": "au",
+			"name": "Australia",
+			"laws": ["Privacy Act 1988 (APPs)", "Online Safety Act 2021"],
+			"officialSources": ["https://www.oaic.gov.au/", "https://www.esafety.gov.au/"],
+			"consentAge": "No specific age; OAIC guidance on minors",
+			"breachWindow": "As soon as practicable; notify OAIC if likely serious harm",
+			"dataLocalization": false,
+			"crossBorderRules": "APP 8 requires reasonable steps before disclosure overseas",
+			"keyNotes": "eSafety Commissioner has takedown powers over cyber-abuse content",
+			"status": "summary"
+		},
+		{
+			"id": "ca",
+			"name": "Canada",
+			"laws": ["PIPEDA", "Quebec Law 25"],
+			"officialSources": ["https://laws-lois.justice.gc.ca/eng/acts/P-8.6/"],
+			"consentAge": "No specific age; meaningful consent standard",
+			"breachWindow": "Report to OPC as soon as feasible; notify individuals if real risk of significant harm",
+			"dataLocalization": false,
+			"crossBorderRules": "Accountability for data processed abroad",
+			"keyNotes": "Quebec Law 25 is GDPR-like (privacy by default, hefty fines)",
+			"status": "summary"
+		},
+		{
+			"id": "ch",
+			"name": "Switzerland",
+			"laws": ["FADP (revised 2023)"],
+			"officialSources": ["https://www.fedlex.admin.ch/"],
+			"consentAge": "No specific age; capacity rules apply",
+			"breachWindow": "Report to FDPIC as soon as possible",
+			"dataLocalization": false,
+			"crossBorderRules": "New FADP list of adequate countries + SCCs",
+			"keyNotes": "Criminal liability for individuals possible; strict transparency duties",
+			"status": "summary"
+		},
+		{
+			"id": "ru",
+			"name": "Russia",
+			"laws": ["Federal Law 152-FZ (Personal Data)", "242-FZ (localization)"],
+			"officialSources": ["http://pravo.gov.ru/"],
+			"consentAge": "No specific age; consent required for processing",
+			"breachWindow": "Notify Roskomnadzor within 24 hours (since 2022 amendments)",
+			"dataLocalization": "Yes — primary database of Russian citizens' personal data must be in Russia (242-FZ)",
+			"crossBorderRules": "Localization + Roskomnadzor notification",
+			"keyNotes": "artirfs would need a Russia node or exclude Russian users from data-processing features",
+			"status": "summary"
+		},
+		{
+			"id": "ae",
+			"name": "United Arab Emirates",
+			"laws": ["PDPL (Federal Decree-Law 45/2021)"],
+			"officialSources": ["https://u.ae/"],
+			"consentAge": "No specific age",
+			"breachWindow": "Notify the UAE Data Office immediately",
+			"dataLocalization": false,
+			"crossBorderRules": "Permitted with adequate protection or consent",
+			"keyNotes": "Extraterritorial scope; content laws apply separately",
+			"status": "summary"
+		},
+		{
+			"id": "sa",
+			"name": "Saudi Arabia",
+			"laws": ["PDPL (2021/2023)"],
+			"officialSources": ["https://sdaia.gov.sa/"],
+			"consentAge": "No specific age",
+			"breachWindow": "Notify the competent authority immediately",
+			"dataLocalization": false,
+			"crossBorderRules": "Restrictions on transfers outside the Kingdom",
+			"keyNotes": "Data subject rights + registration duties",
+			"status": "summary"
+		},
+		{
+			"id": "za",
+			"name": "South Africa",
+			"laws": ["POPIA (Act 4 of 2013)"],
+			"officialSources": ["https://inforegulator.org.za/"],
+			"consentAge": "No specific age; children's data is special personal information",
+			"breachWindow": "Notify the Information Regulator and data subjects as soon as reasonably possible",
+			"dataLocalization": false,
+			"crossBorderRules": "Section 72 transfer restrictions",
+			"keyNotes": "Prior authorization required for children's data in some cases",
+			"status": "summary"
+		},
+		{
+			"id": "ng",
+			"name": "Nigeria",
+			"laws": ["NDPA 2023"],
+			"officialSources": ["https://ndpc.gov.ng/"],
+			"consentAge": "Parental consent for children",
+			"breachWindow": "72 hours to the NDPC",
+			"dataLocalization": false,
+			"crossBorderRules": "Transfer mechanisms required",
+			"keyNotes": "GDPR-inspired; data protection officers for major processing",
+			"status": "summary"
+		},
+		{
+			"id": "ar",
+			"name": "Argentina",
+			"laws": ["PDP Law 25.326"],
+			"officialSources": ["https://www.argentina.gob.ar/aaip"],
+			"consentAge": "No specific age",
+			"breachWindow": "Report to AAIP; no fixed hours",
+			"dataLocalization": false,
+			"crossBorderRules": "Contractual clauses required for international transfers",
+			"keyNotes": "Habeas data constitutional right",
+			"status": "summary"
+		},
+		{
+			"id": "mx",
+			"name": "Mexico",
+			"laws": ["LFPDPPP"],
+			"officialSources": ["https://home.inai.org.mx/"],
+			"consentAge": "No specific age",
+			"breachWindow": "Notify affected individuals promptly; report to INAI for severe breaches",
+			"dataLocalization": false,
+			"crossBorderRules": "Notice to data subjects before international transfers",
+			"keyNotes": "Privacy notice (aviso de privacidad) is mandatory",
+			"status": "summary"
+		},
+		{
+			"id": "il",
+			"name": "Israel",
+			"laws": ["PPI Law 5741-1981 + regulations"],
+			"officialSources": ["https://www.gov.il/en/departments/pppa"],
+			"consentAge": "No specific age",
+			"breachWindow": "Report severe breaches to PPA",
+			"dataLocalization": false,
+			"crossBorderRules": "Restrictions on transfers from EU-adequacy list; Israel is EU-adequate",
+			"keyNotes": "Database registration requirement applies to some processors",
+			"status": "summary"
+		},
+		{
+			"id": "nz",
+			"name": "New Zealand",
+			"laws": ["Privacy Act 2020"],
+			"officialSources": ["https://www.privacy.org.nz/"],
+			"consentAge": "No specific age",
+			"breachWindow": "Notify the Privacy Commissioner and affected people as soon as practicable",
+			"dataLocalization": false,
+			"crossBorderRules": "IPPs apply to overseas disclosures; adequacy-style assessments",
+			"keyNotes": "Notifiable privacy breach regime",
+			"status": "summary"
+		},
+		{
+			"id": "id",
+			"name": "Indonesia",
+			"laws": ["UU PDP (Law 27/2022)"],
+			"officialSources": ["https://peraturan.bpk.go.id/"],
+			"consentAge": "Children's data needs parental consent",
+			"breachWindow": "3x24 hours written notice to the regulator (for serious breaches)",
+			"dataLocalization": false,
+			"crossBorderRules": "Permitted with requirements; government may restrict",
+			"keyNotes": "Criminal penalties possible",
+			"status": "summary"
+		},
+		{
+			"id": "th",
+			"name": "Thailand",
+			"laws": ["PDPA 2019"],
+			"officialSources": ["https://www.pdpc.or.th/"],
+			"consentAge": "Minors: parental consent",
+			"breachWindow": "72 hours to the PDPC",
+			"dataLocalization": false,
+			"crossBorderRules": "Adequacy or safeguards for transfers",
+			"keyNotes": "GDPR-inspired; heavy consent requirements",
+			"status": "summary"
+		},
+		{
+			"id": "pk",
+			"name": "Pakistan",
+			"laws": ["PECA 2016", "Digital Personal Data Protection Act 2025"],
+			"officialSources": ["https://moitt.gov.pk/"],
+			"consentAge": "Children's data protected (DPDPA 2025)",
+			"breachWindow": "Notify the Commission and users",
+			"dataLocalization": false,
+			"crossBorderRules": "Critical personal data transfer restrictions",
+			"keyNotes": "PECA content provisions: takedowns and blocking powers",
+			"status": "summary"
+		},
+		{
+			"id": "eg",
+			"name": "Egypt",
+			"laws": ["PDPL (Law 151/2020)"],
+			"officialSources": ["https://www.mcit.gov.eg/"],
+			"consentAge": "No specific age",
+			"breachWindow": "Notify the Data Protection Center within 72 hours",
+			"dataLocalization": false,
+			"crossBorderRules": "License/permission needed for cross-border transfers",
+			"keyNotes": "Data Protection Center has licensing powers",
+			"status": "summary"
+		},
+		{
+			"id": "ke",
+			"name": "Kenya",
+			"laws": ["Data Protection Act 2019"],
+			"officialSources": ["https://www.odpc.go.ke/"],
+			"consentAge": "Children's data: parental consent",
+			"breachWindow": "72 hours to the ODPC",
+			"dataLocalization": false,
+			"crossBorderRules": "Adequacy-based transfers",
+			"keyNotes": "One of Africa's strictest enforcement regimes",
+			"status": "summary"
+		}
+	]
+}

@@ -38,7 +38,14 @@ Every piece of software artirfs uses, with its license. Updated whenever somethi
 | tesseract | Apache-2.0 | OCR fallback (Mac see tool) |
 | Apple Vision | Apple license | OCR (macOS built-in, on-device) |
 | eslint / prettier / vitest / svelte-check | MIT | code quality |
+| k6 | AGPL-3.0 | load testing (run only, not embedded) |
 
 ## Rule R3 — no datasets
 
 No datasets from other AIs are used or accepted unless ownership and rights are proven by the uploader. artirfs's brain is Qwen3 running locally — nothing is fetched or trained from any other AI.
+
+**R34 narrows R3 for one purpose only**: open academic benchmark datasets (RAID — Stanford, MIT-style license; HC3 — CC-BY-SA; Ghostbuster — its open license) are allowed to benchmark the Identify detector. They are never fed to artirfs's brain, never used for training, and each one is listed here with its license before use. Logged decision: 2026-12-16 (see LOGS.md).
+
+## The lawbook (R35)
+
+Law texts are official works (public domain / government works) — artirfs mirrors their URLs and quotes them in docs/compliance/. Translations are marked unofficial until verified. The lawbook is engineering guidance, not legal advice.
