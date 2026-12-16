@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>artirfs design board</title>
+	<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+	<header class="topbar">
+		<div class="brand">
+			<strong>artirfs design board</strong>
+			<span class="sub">draw · postcard · explain — local only</span>
+		</div>
+		<div class="top-actions">
+			<button id="btn-import" type="button">load project</button>
+			<input id="file-import" type="file" accept="application/json,.json" hidden />
+			<button id="btn-json" type="button">export JSON</button>
+			<button id="btn-png" type="button">export PNG</button>
+			<button id="btn-md" type="button">export notes</button>
+			<button id="btn-clear-page" type="button" class="danger">clear page</button>
+		</div>
+	</header>
+
+	<div class="layout">
+		<aside class="sidebar">
+			<h2>pages</h2>
+			<div id="page-list" class="page-list"></div>
+			<h2>view</h2>
+			<div class="segmented" id="viewport-toggle">
+				<button type="button" data-viewport="desktop" class="on">desktop</button>
+				<button type="button" data-viewport="mobile">mobile</button>
+			</div>
+			<h2>postcards</h2>
+			<div id="postcard-list" class="postcard-list"></div>
+			<div class="hint">
+				<p><strong>pencil</strong>: draw freehand</p>
+				<p><strong>line</strong>: click start, click end (or drag)</p>
+				<p><strong>circle</strong>: drag around the area</p>
+				<p><strong>arrow</strong>: drag from source to target</p>
+				<p><strong>postcard</strong>: click anywhere on the page to pin a note</p>
+			</div>
+		</aside>
+
+		<main class="workspace">
+			<div class="toolbar">
+				<div class="tools" id="tool-buttons">
+					<button type="button" data-tool="pencil" class="on">pencil</button>
+					<button type="button" data-tool="line">line</button>
+					<button type="button" data-tool="circle">circle</button>
+					<button type="button" data-tool="arrow">arrow</button>
+					<button type="button" data-tool="postcard">postcard</button>
+				</div>
+				<div class="palette" id="palette">
+					<button type="button" data-color="#e11d48" style="--c:#e11d48" class="on" aria-label="red"></button>
+					<button type="button" data-color="#111111" style="--c:#111111" aria-label="black"></button>
+					<button type="button" data-color="#2563eb" style="--c:#2563eb" aria-label="blue"></button>
+					<button type="button" data-color="#059669" style="--c:#059669" aria-label="green"></button>
+					<button type="button" data-color="#d97706" style="--c:#d97706" aria-label="orange"></button>
+					<button type="button" data-color="#ffffff" style="--c:#ffffff" aria-label="white"></button>
+				</div>
+				<label class="stroke">size <input id="stroke-size" type="range" min="1" max="14" value="4" /></label>
+				<div class="zoom">
+					<button id="zoom-out" type="button">−</button>
+					<span id="zoom-label">100%</span>
+					<button id="zoom-in" type="button">+</button>
+					<button id="zoom-fit" type="button">fit</button>
+				</div>
+				<div class="history">
+					<button id="btn-undo" type="button">undo</button>
+					<button id="btn-redo" type="button">redo</button>
+				</div>
+				<div class="page-meta">
+					<strong id="page-title">home</strong>
+					<a id="live-link" href="https://artirfs.com/" target="_blank" rel="noreferrer">open live page ↗</a>
+				</div>
+			</div>
+
+			<div class="board-scroll" id="board-scroll">
+				<div class="board-stage" id="board-stage">
+					<div class="image-wrap" id="image-wrap">
+						<img id="page-image" alt="" draggable="false" />
+						<canvas id="draw-canvas"></canvas>
+						<div id="pins" class="pins"></div>
+					</div>
+				</div>
+			</div>
+		</main>
+	</div>
+
+	<div id="postcard-modal" class="modal hidden">
+		<div class="modal-card">
+			<header>
+				<h2 id="postcard-modal-title">postcard</h2>
+				<button type="button" id="postcard-cancel-x">close</button>
+			</header>
+			<label>
+				<span>title</span>
+				<input id="postcard-title" type="text" maxlength="120" placeholder="what is this about?" />
+			</label>
+			<label>
+				<span>note — explain what you want here, what to change, what to keep</span>
+				<textarea id="postcard-text" rows="8" placeholder="write in your own words…"></textarea>
+			</label>
+			<div class="modal-actions">
+				<button type="button" id="postcard-save" class="primary">save postcard</button>
+				<button type="button" id="postcard-delete" class="danger">delete</button>
+				<button type="button" id="postcard-cancel">cancel</button>
+			</div>
+		</div>
+	</div>
+
+	<div id="toast" class="toast hidden"></div>
+	<script src="./app.js"></script>
+</body>
+</html>

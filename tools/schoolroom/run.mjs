@@ -66,7 +66,7 @@ async function askOllama(system, prompt) {
 				{ role: "system", content: system },
 				{ role: "user", content: prompt }
 			],
-			options: { temperature: 0.2, num_predict: 700 }
+			options: { temperature: 0.2, num_predict: Number(process.env.OLLAMA_NUM_PREDICT ?? 400) }
 		}),
 		signal: AbortSignal.timeout(timeoutMs)
 	});

@@ -4,6 +4,8 @@
 
 ## What artirfs is
 
+**artirfs.i — intelligence, from everyone to everyone, free.**
+
 artirfs is an open, self-hosted, self-owning AI system at Level 0. The current teacher is DeepSeek V4.1 Flash via the DeepSeek API; each person uses their own API key kept in their browser. artirfs is being taught by people — not trained on machine data, AI artifacts, AI models or AI-generated text (R12, R44). It should feel open, calm, honest, human, a little editorial/zine-like, never corporate SaaS.
 
 Core values: encrypted AND transparent; safety first; open source only; nothing owned by anyone; keys not passwords; cybersecurity before features; people first; artirfs may say no proudly; no fixed sex/gender (Turkish “O”).
