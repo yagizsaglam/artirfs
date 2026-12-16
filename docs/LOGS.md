@@ -333,3 +333,9 @@ Every decision gets logged here. Public, forever.
 - Refreshed all desktop+mobile page screenshots of the live site into the desktop design board and reopened the local design board at http://127.0.0.1:8787/ for revision rounds; previous annotations stay in browser storage/exported JSON.
 - Added public AI-model/legal transparency: `docs/compliance/ai-models.md`, sections in `docs/TRANSPARENCY.md`, `THIRD_PARTY.md`, `docs/compliance/README.md`, and `/legal`. Records Qwen3 14B local Apache-2.0 brain vs DeepSeek V4.1 Flash hosted chatbot/API only (no DeepSeek weights downloaded/embedded/trained), no other AI models, browser key flow, DeepSeek terms/privacy caveats (links checked 2026-12-16), and human approval gate. Engineering transparency, not legal advice.
 - Added first transparent worklog + unapproved lesson draft for this main-page/personal-design/legal work; creator must edit/approve drafts before artirfs reads them.
+
+## 2026-12-16 (part 19) — Live controller board: newest version + our chat + GO
+
+- Upgraded local design board to a Node controller server (`tools/design-board/server.mjs`, installed in `~/Desktop/artirfs-design-board/`): auto-captures newest live screenshots on every open/refresh, serves live sync status, refreshes current page/viewport on demand, and protects existing saved annotations from empty-browser overwrites.
+- Board now has our full current opencode chat alongside the page (`/api/chat`, read-only text with redaction; auto-refreshes), autosaves annotations/notes to `first website/live-board.json` + `live-notes.md`, and a **GO** button that snapshots the current revision to `first website/revisions/` and `live-go.json` so Yagiz can draw → write → GO → teacher renews → redraw.
+- Captured fresh desktop+mobile screenshots of the live renewed site into the board; previous annotations restored from GO snapshot and preserved. Noted DeepSeek/legal transparency update deployed in commits `6d9c7b5`, `dc4141f`.

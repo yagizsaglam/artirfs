@@ -16,3 +16,9 @@ data/
 
 # photo originals stay local (1 GB); the site uses compressed derivatives in apps/web/static/p/
 Yagiz's shared photos - All free to use/
+# live local design board state (working copy; revision snapshots go to worklogs)
+first website/live-board.json
+first website/live-board.prev.json
+first website/live-notes.md
+first website/live-go.json
+first website/revisions/

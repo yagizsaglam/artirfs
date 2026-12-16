@@ -33,3 +33,9 @@
 - Creator must edit/approve the lesson draft before artirfs reads it.
 - DeepSeek terms note: their Open Platform terms warn against exposing API keys in browser/client code; artirfs's Level 0 browser-key flow (R45) should be reviewed before claiming terms compliance. Official terms links/dates are recorded in `docs/compliance/ai-models.md`; not legal advice.
 - Next revision round: Yagiz annotates in controller panel → export JSON/MD/PNG → implement → update screenshots/worklog/lesson draft → approve.
+
+## Controller/revision loop added
+
+- Yagiz asked to reopen the controller board showing the newest live version every time, add our chat to the page, and work in a fast loop: he draws/writes/explains, says GO, the teacher renews, he redraws and teaches again.
+- Added `tools/design-board/server.mjs`: local controller server on 127.0.0.1:8787 serving the board; `/api/status` (newest screenshot versions), `/api/refresh` (fresh capture from live artirfs.com, optionally page/viewport), `/api/chat` (current opencode session user/assistant text, redacted), `/api/state` (autosave live notes), `/api/go` (revision snapshot). Board shows chat panel, sync status, refresh button, GO button; startup auto-captures newest screenshots; live notes saved to `first website/live-board.json` and `live-notes.md`.
+- Reopened updated board for Yagiz; fresh screenshots captured; existing annotations restored from the GO snapshot (7 postcards, 23 shapes on home desktop). Empty-browser overwrite guard added so fresh tabs cannot wipe saved notes.

@@ -32,6 +32,11 @@
 	let editingKey = null;
 	let pendingPoint = null;
 	let toastTimer = null;
+	let syncTimer = null;
+	let pageVersions = {};
+	let currentImageVersion = null;
+	let chatLoading = false;
+	let chatLoaded = false;
 
 	const img = $("page-image");
 	const canvas = $("draw-canvas");
@@ -58,6 +63,90 @@
 			localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 		} catch {
 			/* file:// or blocked storage */
+		}
+		scheduleServerSync("user");
+	}
+
+	function scheduleServerSync(source = "user") {
+		if (syncTimer) clearTimeout(syncTimer);
+		syncTimer = setTimeout(() => {
+			void syncStateToServer(source);
+		}, 350);
+	}
+
+	async function syncStateToServer(source = "user") {
+		try {
+			const res = await fetch("/api/state", {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({
+					state,
+					currentPage: state.currentPage,
+					viewport: state.viewport,
+					source,
+					savedAt: new Date().toISOString()
+				})
+			});
+			if (res.ok) setSyncStatus(`notes live-saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
+			return res.ok;
+		} catch {
+			return false;
+		}
+	}
+
+	function hasAnnotations(snapshot) {
+		return Object.values(snapshot?.annotations || {}).some(
+			(anno) => (Array.isArray(anno?.postcards) && anno.postcards.length > 0) || (Array.isArray(anno?.shapes) && anno.shapes.length > 0)
+		);
+	}
+
+	async function restoreStateFromServer() {
+		if (hasAnnotations(state)) return false;
+		try {
+			const res = await fetch("/api/state", { cache: "no-store" });
+			if (!res.ok) return false;
+			const payload = await res.json();
+			const saved = payload?.state;
+			if (!saved || !saved.annotations || !hasAnnotations(saved)) return false;
+			state = {
+				version: 1,
+				currentPage: PAGES.some((p) => p.id === saved.currentPage) ? saved.currentPage : "home",
+				viewport: saved.viewport === "mobile" ? "mobile" : "desktop",
+				zoom: typeof saved.zoom === "number" ? saved.zoom : null,
+				annotations: saved.annotations
+			};
+			try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	function setSyncStatus(text) {
+		const el = $("sync-status");
+		if (el) el.textContent = text;
+	}
+
+	async function pollStatus() {
+		try {
+			const res = await fetch("/api/status", { cache: "no-store" });
+			if (!res.ok) return;
+			const data = await res.json();
+			pageVersions = data.pageVersions || {};
+			if (data.capturing) setSyncStatus("capturing newest live version…");
+			else if (data.captureError) setSyncStatus("capture warning — check last-capture.log");
+			else if (data.lastCapture) setSyncStatus(`newest version synced ${new Date(data.lastCapture).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
+			const key = `${state.viewport}-${state.currentPage}`;
+			const ver = pageVersions[key];
+			if (ver && ver !== currentImageVersion && currentImageVersion !== null) {
+				currentImageVersion = ver;
+				loadPage();
+				toast("newest live version loaded.");
+			} else if (ver && currentImageVersion === null) {
+				currentImageVersion = ver;
+			}
+		} catch {
+			setSyncStatus("board server offline");
 		}
 	}
 	function load() {
@@ -173,7 +262,10 @@
 		const live = $("live-link");
 		live.href = `https://artirfs.com${page.route}`;
 		renderPins();
-		const src = `./pages/${state.viewport}-${page.id}.png`;
+		const imgKey = `${state.viewport}-${page.id}`;
+		const ver = pageVersions[imgKey];
+		if (ver) currentImageVersion = ver;
+		const src = `./pages/${imgKey}.png?t=${ver ?? Date.now()}`;
 		img.onload = () => {
 			if (state.zoom === null) {
 				const fit = Math.floor(((boardScroll.clientWidth - 64) / img.naturalWidth) * 100);
@@ -579,8 +671,157 @@
 		}, "image/png");
 	}
 
+	let chatTimer = null;
+	let chatRefreshTimer = null;
+
+	function escapeChatText(text) {
+		const div = document.createElement("div");
+		div.textContent = text;
+		return div.innerHTML;
+	}
+
+	function formatChatTime(ms) {
+		if (!ms) return "";
+		try {
+			return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+		} catch {
+			return "";
+		}
+	}
+
+	async function loadChat(force = false) {
+		if (chatLoading) return;
+		if (chatLoaded && !force) return;
+		chatLoading = true;
+		const box = $("chat-messages");
+		try {
+			const res = await fetch("/api/chat", { cache: "no-store" });
+			const data = await res.json();
+			if (!res.ok || !data.ok) throw new Error(data.error || "could not load chat");
+			const messages = data.messages || [];
+			const wasAtBottom = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 120 : true;
+			if (box) {
+				box.innerHTML = "";
+				for (const msg of messages) {
+					const div = document.createElement("div");
+					div.className = `chat-msg ${msg.role}`;
+					const meta = document.createElement("span");
+					meta.className = "msg-meta";
+					meta.textContent = msg.role === "user" ? "Yagiz" : "artirfs teacher";
+					const time = document.createElement("span");
+					time.className = "chat-time";
+					time.textContent = formatChatTime(msg.time);
+					meta.appendChild(time);
+					const text = document.createElement("span");
+					text.className = "msg-text";
+					text.textContent = msg.text;
+					div.appendChild(meta);
+					div.appendChild(text);
+					box.appendChild(div);
+				}
+				if (wasAtBottom) box.scrollTop = box.scrollHeight;
+			}
+			$("chat-meta").textContent = `${data.session?.title || "current chat"} · ${messages.length} messages`;
+			chatLoaded = true;
+		} catch (err) {
+			if (box && !chatLoaded) box.innerHTML = `<p class="hint">${escapeChatText(err instanceof Error ? err.message : "chat unavailable")}</p>`;
+		} finally {
+			chatLoading = false;
+		}
+	}
+
+	async function refreshChatNow() {
+		chatLoaded = false;
+		await loadChat(true);
+		$("btn-chat-refresh").classList.remove("busy");
+	}
+
+	$("btn-refresh").onclick = async () => {
+		const btn = $("btn-refresh");
+		btn.classList.add("busy");
+		try {
+			const res = await fetch("/api/refresh", {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({ page: state.currentPage, viewport: state.viewport })
+			});
+			const data = await res.json();
+			toast(data.busy ? "already syncing newest live version…" : "syncing newest live version from artirfs.com…");
+			setTimeout(() => btn.classList.remove("busy"), 1800);
+			void pollStatus();
+		} catch {
+			toast("could not ask board server to refresh — run start.command");
+			btn.classList.remove("busy");
+		}
+	};
+
+	$("btn-go").onclick = async () => {
+		const btn = $("btn-go");
+		btn.classList.add("busy");
+		try {
+			if (syncTimer) {
+				clearTimeout(syncTimer);
+				syncTimer = null;
+			}
+			const res = await fetch("/api/go", {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({
+					state,
+					currentPage: state.currentPage,
+					viewport: state.viewport,
+					requestedAt: new Date().toISOString()
+				})
+			});
+			const data = await res.json();
+			if (!res.ok || !data.ok) throw new Error(data.error || "could not send go");
+			toast(`GO saved ${new Date(data.requestedAt || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} — artirfs can read newest page + notes + chat`);
+			setSyncStatus(`GO ${new Date(data.requestedAt || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} — waiting for artirfs to renew`);
+		} catch (err) {
+			toast(err instanceof Error ? err.message : "could not send go");
+		} finally {
+			btn.classList.remove("busy");
+		}
+	};
+
+	$("btn-chat-toggle").onclick = () => {
+		const layout = document.querySelector(".layout");
+		const panel = $("chat-panel");
+		if (window.innerWidth <= 1100) {
+			panel.classList.toggle("open");
+			if (panel.classList.contains("open")) void loadChat(true);
+		} else {
+			layout.classList.toggle("chat-collapsed");
+		}
+	};
+
+	$("btn-chat-refresh").onclick = () => {
+		$("btn-chat-refresh").classList.add("busy");
+		refreshChatNow();
+	};
+
 	load();
-	renderSidebar();
-	loadPage();
-	updateHistoryButtons();
+	(async () => {
+		await restoreStateFromServer();
+		renderSidebar();
+		updateHistoryButtons();
+		loadPage();
+		scheduleServerSync("init");
+	})();
+	void pollStatus();
+	void loadChat(true);
+	setInterval(() => {
+		if (!document.hidden) void pollStatus();
+	}, 1500);
+	setInterval(() => {
+		if (!document.hidden) {
+			chatLoaded = false;
+			void loadChat(true);
+		}
+	}, 8000);
+	window.addEventListener("focus", () => {
+		void pollStatus();
+		chatLoaded = false;
+		void loadChat(true);
+	});
 })();
