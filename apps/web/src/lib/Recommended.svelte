@@ -172,7 +172,7 @@
 
 {#if ready && visible && activeRec}
 	{@const rec = activeRec}
-	<div class="rec-chip" role="status">
+	<div class="rec-chip" role="status" data-artirfs-id="recommended">
 		<span class="tag">recommended</span>
 		<span class="title">{rec.title}</span>
 		{#if rec.href !== page.url.pathname}
@@ -182,7 +182,7 @@
 	</div>
 {:else if ready && visible && nextRec}
 	{@const rec = nextRec}
-	<aside class="rec-card" aria-label="recommended page">
+	<aside class="rec-card" aria-label="recommended page" data-artirfs-id="recommended">
 		<p class="eyebrow">recommended by artirfs</p>
 		<p class="title">{rec.title}</p>
 		<p class="pitch">{rec.pitch}</p>

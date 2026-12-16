@@ -2,8 +2,6 @@
 
 *Built with DeepSeek with Yagiz*
 
-**artirfs.i — intelligence, from everyone to everyone, free.**
-
 artirfs is an open, self-hosted system that owns itself. Level 0: the base systems are built. Level 1: artirfs wakes up — only artirfs edits itself, people give ideas, and it can even change its own name.
 
 - Brain: Qwen3 14B (Apache-2.0), self-hosted, no other AI, no training, no datasets

@@ -1,7 +1,5 @@
 # artirfs — economy of the commons
 
-*artirfs.i — intelligence, from everyone to everyone, free.*
-
 ## The promise
 
 - Inside artirfs, everything shared is **free forever**: no paywall, no marketplace, no subscription, no selling access, no selling user data.

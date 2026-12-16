@@ -194,3 +194,23 @@ export const securityEvent = sqliteTable("security_event", {
 	createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 	notifiedAt: integer("notified_at", { mode: "timestamp" })
 });
+
+export const siteDesign = sqliteTable("site_design", {
+	id: text("id").primaryKey(),
+	version: integer("version").notNull().default(1),
+	spec: text("spec").notNull(),
+	updatedBy: text("updated_by").notNull().default("artirfs"),
+	reason: text("reason"),
+	createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+	updatedAt: integer("updated_at", { mode: "timestamp" }).notNull()
+});
+
+export const userDesign = sqliteTable("user_design", {
+	id: text("id").primaryKey(),
+	userId: text("user_id")
+		.notNull()
+		.unique()
+		.references(() => user.id, { onDelete: "cascade" }),
+	state: text("state").notNull(),
+	updatedAt: integer("updated_at", { mode: "timestamp" }).notNull()
+});

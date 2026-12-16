@@ -112,7 +112,7 @@
 	});
 </script>
 
-<div class="ask-wrap">
+<div class="ask-wrap" data-artirfs-id="ask-creator">
 	{#if open}
 		<button type="button" class="ask-veil" aria-label="close ideas to creator" onclick={() => (open = false)}></button>
 		<dialog open class="ask-panel" aria-label="ideas to creator">

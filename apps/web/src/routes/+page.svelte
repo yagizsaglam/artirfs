@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { onMount, tick } from "svelte";
 	import { client } from "#lib/client";
 	import type { SessionUser } from "#lib/client";
 	import { WORDMARK_PATH } from "#lib/wordmark";
@@ -18,19 +18,46 @@
 		type PoolPhoto
 	} from "#lib/collage";
 	import { PHOTO_POOL } from "#lib/photo-pool";
-	import PhotosPanel from "#lib/PhotosPanel.svelte";
 	import { PHOTOS_CHANGED, PHOTOS_PING_KEY, listPhotos } from "#lib/local-photos";
+
+	type RoomItem = {
+		id: string;
+		kind: "profile" | "chat" | "memory" | "artifact";
+		title: string;
+		subtitle: string;
+		href?: string;
+		x: number;
+		y: number;
+		rot: number;
+		z: number;
+		useCount: number;
+	};
+	type RoomPrefs = {
+		counts: Record<string, number>;
+		positions: Record<string, { x: number; y: number; rot: number; z: number }>;
+	};
 
 	let user: SessionUser | null = null;
 	let ideaText = "";
 	let talkMessage = "";
-	let talkLink = false;
 	let sending = false;
+	let talkFocused = false;
 	let stage: HTMLElement;
 	let markEl: HTMLElement;
 	let talkEl: HTMLElement;
 	let noteEl: HTMLElement;
-	let showPhotos = false;
+
+	let roomOpen = false;
+	let cornerOpen = false;
+	let roomLoading = false;
+	let roomItems: RoomItem[] = [];
+	let roomPrefs: RoomPrefs = { counts: {}, positions: {} };
+	let roomFront = 100;
+	let dragState: { id: string; startX: number; startY: number; origX: number; origY: number; moved: boolean } | null = null;
+
+	let shakeEnergy = 0;
+	let shakeRunning = false;
+	let shakeFrame = 0;
 
 	let items: Item[] = [];
 	let fmt = false;
@@ -172,7 +199,23 @@
 			el.appendChild(clip);
 			stage.appendChild(el);
 			els.set(i, el);
+			el.dataset.phase = String(i * 1.618 + 0.7);
 			place(i);
+			if (animate) {
+				const rect = el.getBoundingClientRect();
+				const tx = (window.innerWidth / 2 - (rect.left + rect.width / 2)).toFixed(1);
+				const ty = (window.innerHeight / 2 - (rect.top + rect.height / 2)).toFixed(1);
+				el.style.setProperty("--tx", `${tx}px`);
+				el.style.setProperty("--ty", `${ty}px`);
+				el.style.setProperty("--rot", `${(((i * 37) % 9) - 4) * 1.15}deg`);
+				el.classList.add("fly");
+				el.addEventListener("animationend", () => {
+					el.classList.remove("fly");
+					el.style.removeProperty("--tx");
+					el.style.removeProperty("--ty");
+					el.style.removeProperty("--rot");
+				}, { once: true });
+			}
 			if (!it.d) {
 				el.addEventListener("pointerenter", (e) => {
 					if (e.pointerType !== "mouse") return;
@@ -235,6 +278,342 @@
 		}, 120);
 	}
 
+	function onKeyDown(e: KeyboardEvent) {
+		if (e.key === "Escape" && (roomOpen || cornerOpen)) closeRoom();
+	}
+
+	function onPointerMove(e: PointerEvent) {
+		if (reduced || roomOpen || cornerOpen) return;
+		const movement = Math.hypot(e.movementX || 0, e.movementY || 0);
+		shakeEnergy = Math.min(1, shakeEnergy + 0.18 + movement * 0.012);
+		if (!shakeRunning) {
+			shakeRunning = true;
+			shakeFrame = requestAnimationFrame(shakeTick);
+		}
+	}
+
+	function shakeTick() {
+		if (reduced || roomOpen || cornerOpen || shakeEnergy < 0.01) {
+			shakeEnergy = 0;
+			shakeRunning = false;
+			els.forEach((el) => {
+				el.style.setProperty("--shx", "0px");
+				el.style.setProperty("--shy", "0px");
+				el.style.setProperty("--shr", "0deg");
+			});
+			return;
+		}
+		const t = performance.now();
+		const amp = 2.6 * shakeEnergy;
+		els.forEach((el) => {
+			const phase = Number(el.dataset.phase ?? 0);
+			el.style.setProperty("--shx", (Math.sin(t * 0.014 + phase) * amp).toFixed(2) + "px");
+			el.style.setProperty("--shy", (Math.cos(t * 0.017 + phase * 1.3) * amp).toFixed(2) + "px");
+			el.style.setProperty("--shr", (Math.sin(t * 0.011 + phase * 0.7) * 0.32 * shakeEnergy).toFixed(3) + "deg");
+		});
+		shakeEnergy *= 0.965;
+		shakeFrame = requestAnimationFrame(shakeTick);
+	}
+
+	function roomKey(): string {
+		return `artirfs.home.room.${user?.id ?? "guest"}`;
+	}
+
+	function loadRoomPrefs() {
+		roomPrefs = { counts: {}, positions: {} };
+		try {
+			const raw = localStorage.getItem(roomKey());
+			if (!raw) return;
+			const parsed = JSON.parse(raw);
+			if (parsed && typeof parsed === "object") {
+				roomPrefs = {
+					counts: parsed.counts && typeof parsed.counts === "object" ? parsed.counts : {},
+					positions: parsed.positions && typeof parsed.positions === "object" ? parsed.positions : {}
+				};
+			}
+		} catch {
+			/* storage blocked */
+		}
+	}
+
+	function saveRoomPrefs() {
+		try {
+			localStorage.setItem(roomKey(), JSON.stringify(roomPrefs));
+		} catch {
+			/* storage blocked */
+		}
+	}
+
+	function hashString(text: string): number {
+		let h = 2166136261;
+		for (let i = 0; i < text.length; i++) {
+			h ^= text.charCodeAt(i);
+			h = Math.imul(h, 16777619);
+		}
+		return Math.abs(h);
+	}
+
+	function defaultRoomPosition(id: string, index: number) {
+		const h = hashString(id);
+		const cols = 3;
+		const col = index % cols;
+		const row = Math.floor(index / cols) % 2;
+		const x = 16 + col * 27 + ((h % 13) - 6) * 0.9;
+		const y = (row ? 56 : 25) + ((Math.floor(h / 17) % 13) - 6) * 0.9;
+		return {
+			x: Math.max(8, Math.min(92, x)),
+			y: Math.max(18, Math.min(86, y)),
+			rot: ((h % 15) - 7) * 0.9
+		};
+	}
+
+	function readLocalRoomData(): { sessions: { id: string; title: string; messages: { role: string; content: string }[] }[]; memory: { id: string; kind: string; label?: string; text: string }[] } {
+		let sessions: { id: string; title: string; messages: { role: string; content: string }[] }[] = [];
+		let memory: { id: string; kind: string; label?: string; text: string }[] = [];
+		try {
+			const raw = localStorage.getItem("artirfs.chat.sessions.v1");
+			if (raw) {
+				const parsed = JSON.parse(raw);
+				if (Array.isArray(parsed?.sessions)) {
+					sessions = parsed.sessions.filter((s: unknown): s is { id: string; title: string; messages: { role: string; content: string }[] } =>
+						!!s && typeof s === "object" && typeof (s as { id?: unknown }).id === "string" && Array.isArray((s as { messages?: unknown }).messages)
+					);
+				}
+				if (Array.isArray(parsed?.memory?.items)) memory = parsed.memory.items.filter((m: unknown): m is { id: string; kind: string; label?: string; text: string } => !!m && typeof m === "object" && typeof (m as { text?: unknown }).text === "string");
+			}
+		} catch {
+			/* storage blocked */
+		}
+		return { sessions, memory };
+	}
+
+	async function buildRoomItems() {
+		const base = new Map<string, Omit<RoomItem, "x" | "y" | "rot" | "z" | "useCount">>();
+		const local = readLocalRoomData();
+		for (const s of local.sessions.slice(0, 12)) {
+			const last = s.messages[s.messages.length - 1]?.content ?? "";
+			base.set(`chat:${s.id}`, {
+				id: `chat:${s.id}`,
+				kind: "chat",
+				title: s.title || "chat",
+				subtitle: `${s.messages.length} messages${last ? " · " + last.replace(/\s+/g, " ").slice(0, 90) : ""}`,
+				href: "/chat"
+			});
+		}
+		for (const m of local.memory.slice(0, 8)) {
+			base.set(`memory:${m.id}`, {
+				id: `memory:${m.id}`,
+				kind: "memory",
+				title: m.label || "memory note",
+				subtitle: m.text.replace(/\s+/g, " ").slice(0, 120),
+				href: "/chat"
+			});
+		}
+		if (user) {
+			let profile: { displayName?: string; username?: string | null; userCode?: string; trustPoints?: number } | null = null;
+			try {
+				const res = await fetch("/api/profile");
+				if (res.ok) profile = await res.json();
+			} catch {
+				/* ignore */
+			}
+			base.set(`profile:${user.id}`, {
+				id: `profile:${user.id}`,
+				kind: "profile",
+				title: profile?.displayName || profile?.username || user.name || "you",
+				subtitle: `${profile?.userCode ?? (profile?.username ? "@" + profile.username : "your room")} · trust points ${profile?.trustPoints ?? 0}`,
+				href: "/auth"
+			});
+			try {
+				const res = await fetch("/api/artifacts");
+				if (res.ok) {
+					const artifacts = (await res.json()) as { id: string; kind: string; claimedOrigin: string; username?: string | null; displayName?: string | null }[];
+					const uname = profile?.username ?? user.username ?? null;
+					const dname = profile?.displayName ?? user.displayName ?? null;
+					for (const a of artifacts) {
+						if ((uname && a.username === uname) || (dname && a.displayName === dname)) {
+							base.set(`artifact:${a.id}`, {
+								id: `artifact:${a.id}`,
+								kind: "artifact",
+								title: `${a.kind} artifact`,
+								subtitle: `claim: ${a.claimedOrigin}`,
+								href: "/artifacts"
+							});
+						}
+					}
+				}
+			} catch {
+				/* ignore */
+			}
+		}
+		const loaded = (() => {
+			try {
+				const raw = localStorage.getItem(roomKey());
+				return raw ? JSON.parse(raw) : null;
+			} catch {
+				return null;
+			}
+		})();
+		const counts = loaded?.counts && typeof loaded.counts === "object" ? loaded.counts : {};
+		const positions = loaded?.positions && typeof loaded.positions === "object" ? loaded.positions : {};
+		roomPrefs = { counts, positions };
+		const items = [...base.values()].sort((a, b) => {
+			const ca = roomPrefs.counts[a.id] ?? 0;
+			const cb = roomPrefs.counts[b.id] ?? 0;
+			return cb - ca || a.title.localeCompare(b.title);
+		});
+		roomItems = items.map((it, index) => {
+			const saved = roomPrefs.positions[it.id];
+			const def = defaultRoomPosition(it.id, index);
+			const useCount = roomPrefs.counts[it.id] ?? 0;
+			return {
+				...it,
+				x: typeof saved?.x === "number" ? saved.x : def.x,
+				y: typeof saved?.y === "number" ? saved.y : def.y,
+				rot: typeof saved?.rot === "number" ? saved.rot : def.rot,
+				z: typeof saved?.z === "number" ? saved.z : 10 + index + useCount * 5,
+				useCount
+			};
+		});
+		roomFront = 100 + roomItems.length + Math.max(0, ...Object.values(roomPrefs.counts));
+	}
+
+	async function openRoom() {
+		if (!user) {
+			toggleCorner();
+			return;
+		}
+		if (roomOpen) return;
+		roomOpen = true;
+		cornerOpen = false;
+		stage?.classList.remove("corner-out");
+		roomLoading = true;
+		loadRoomPrefs();
+		await tick();
+		computeRoomPhotoTargets();
+		stage?.classList.add("room-out");
+		await buildRoomItems();
+		roomLoading = false;
+	}
+
+	function toggleCorner() {
+		if (roomOpen || !stage) return;
+		cornerOpen = !cornerOpen;
+		if (cornerOpen) {
+			computeRoomPhotoTargets();
+			stage.classList.add("corner-out");
+		} else {
+			stage.classList.remove("corner-out");
+			clearRoomPhotoTargets();
+		}
+	}
+
+	function clearRoomPhotoTargets() {
+		els.forEach((el) => {
+			el.style.removeProperty("--room-tx");
+			el.style.removeProperty("--room-ty");
+			el.style.removeProperty("--room-rot");
+		});
+	}
+
+	function closeRoom() {
+		if (!roomOpen && !cornerOpen) return;
+		roomOpen = false;
+		cornerOpen = false;
+		stage?.classList.remove("room-out", "corner-out");
+		clearRoomPhotoTargets();
+	}
+
+	function computeRoomPhotoTargets() {
+		if (!stage) return;
+		const vw = window.innerWidth;
+		const vh = window.innerHeight;
+		let index = 0;
+		els.forEach((el) => {
+			const rect = el.getBoundingClientRect();
+			const cx = rect.left + rect.width / 2;
+			const cy = rect.top + rect.height / 2;
+			const corners = [
+				{ x: 0, y: 0 },
+				{ x: vw, y: 0 },
+				{ x: 0, y: vh },
+				{ x: vw, y: vh }
+			];
+			let best = corners[0];
+			let bestD = Infinity;
+			for (const c of corners) {
+				const d = Math.hypot(c.x - cx, c.y - cy);
+				if (d < bestD) {
+					bestD = d;
+					best = c;
+				}
+			}
+			const inward = 0.28 + (index % 3) * 0.06;
+			const targetX = best.x + (best.x === 0 ? 1 : -1) * rect.width * inward;
+			const targetY = best.y + (best.y === 0 ? 1 : -1) * rect.height * inward;
+			const rot = (best.x === 0 ? -1 : 1) * (best.y === 0 ? -1 : 1) * (18 + (index % 4) * 8);
+			el.style.setProperty("--room-tx", `${(targetX - cx).toFixed(1)}px`);
+			el.style.setProperty("--room-ty", `${(targetY - cy).toFixed(1)}px`);
+			el.style.setProperty("--room-rot", `${rot}deg`);
+			index++;
+		});
+	}
+
+	function roomCardStyle(item: RoomItem): string {
+		const scale = 1 + Math.min(0.16, Math.log10(item.useCount + 1) * 0.12);
+		return `left:${item.x}%;top:${item.y}%;z-index:${item.z};--rot:${item.rot}deg;--scale:${scale.toFixed(3)}`;
+	}
+
+	function dragStart(e: PointerEvent, item: RoomItem) {
+		e.stopPropagation();
+		const el = e.currentTarget as HTMLElement;
+		try {
+			el.setPointerCapture(e.pointerId);
+		} catch {
+			/* ignore */
+		}
+		item.z = ++roomFront;
+		roomItems = [...roomItems];
+		dragState = {
+			id: item.id,
+			startX: e.clientX,
+			startY: e.clientY,
+			origX: item.x,
+			origY: item.y,
+			moved: false
+		};
+	}
+
+	function dragMove(e: PointerEvent, item: RoomItem) {
+		if (!dragState || dragState.id !== item.id) return;
+		const space = (e.currentTarget as HTMLElement).closest(".room-space") as HTMLElement | null;
+		if (!space) return;
+		const rect = space.getBoundingClientRect();
+		const dx = ((e.clientX - dragState.startX) / Math.max(1, rect.width)) * 100;
+		const dy = ((e.clientY - dragState.startY) / Math.max(1, rect.height)) * 100;
+		if (Math.abs(dx) + Math.abs(dy) > 0.4) dragState.moved = true;
+		item.x = Math.max(4, Math.min(96, dragState.origX + dx));
+		item.y = Math.max(8, Math.min(92, dragState.origY + dy));
+		roomItems = [...roomItems];
+	}
+
+	function dragEnd(e: PointerEvent, item: RoomItem) {
+		if (!dragState || dragState.id !== item.id) return;
+		const moved = dragState.moved;
+		dragState = null;
+		if (moved) {
+			roomPrefs.positions[item.id] = { x: item.x, y: item.y, rot: item.rot, z: item.z };
+			saveRoomPrefs();
+			return;
+		}
+		item.useCount = (roomPrefs.counts[item.id] ?? item.useCount) + 1;
+		roomPrefs.counts[item.id] = item.useCount;
+		roomPrefs.positions[item.id] = { x: item.x, y: item.y, rot: item.rot, z: item.z };
+		saveRoomPrefs();
+		roomItems = [...roomItems];
+		if (item.href) window.location.href = item.href;
+	}
+
 	async function submitIdea(e: SubmitEvent) {
 		e.preventDefault();
 		const text = ideaText.trim();
@@ -242,7 +621,6 @@
 		ideaText = "";
 		if (!user) {
 			talkMessage = "artirfs is at level 0 and starts talking at level 1.";
-			talkLink = true;
 			return;
 		}
 		sending = true;
@@ -255,10 +633,8 @@
 			talkMessage = res.ok
 				? "artirfs is at level 0 and starts talking at level 1. Your message is saved as an idea."
 				: "could not save the idea — please try again";
-			talkLink = false;
 		} catch {
 			talkMessage = "could not save the idea — please try again";
-			talkLink = false;
 		}
 		sending = false;
 	}
@@ -279,6 +655,8 @@
 			}
 		})();
 		addEventListener("resize", onResize);
+		addEventListener("pointermove", onPointerMove, { passive: true });
+		addEventListener("keydown", onKeyDown);
 		addEventListener(PHOTOS_CHANGED, onPhotosChanged);
 		addEventListener("storage", onStorage);
 		client
@@ -292,8 +670,11 @@
 		return () => {
 			dead = true;
 			removeEventListener("resize", onResize);
+			removeEventListener("pointermove", onPointerMove);
+			removeEventListener("keydown", onKeyDown);
 			removeEventListener(PHOTOS_CHANGED, onPhotosChanged);
 			removeEventListener("storage", onStorage);
+			if (shakeFrame) cancelAnimationFrame(shakeFrame);
 			localPics.forEach((pic) => URL.revokeObjectURL(pic.url));
 		};
 	});
@@ -322,7 +703,9 @@
 			pointer-events: none;
 			user-select: none;
 			-webkit-user-select: none;
-			opacity: 0;
+			opacity: 1;
+			transform: translate3d(var(--shx, 0px), var(--shy, 0px), 0) rotate(var(--shr, 0deg));
+			will-change: transform;
 		}
 		@media (hover: hover) and (pointer: fine) {
 			.it {
@@ -356,35 +739,40 @@
 			max-width: none;
 			-webkit-user-drag: none;
 		}
-		.ph-on .it:not(.dr) {
-			animation: develop 0.85s cubic-bezier(0.3, 0.6, 0.2, 1) forwards;
-			animation-delay: var(--d, 0s);
+		.it.fly {
+			animation: flyIn 0.95s cubic-bezier(0.2, 0.75, 0.25, 1) var(--d, 0s) backwards;
+			animation-play-state: paused;
 		}
-		.dr-on .it.dr {
-			animation: ink 0.7s ease forwards;
-			animation-delay: var(--d, 0s);
+		.ph-on .it.fly:not(.dr),
+		.dr-on .it.dr.fly {
+			animation-play-state: running;
 		}
-		@keyframes ink {
-			from {
-				opacity: 0;
-			}
-			to {
-				opacity: 1;
-			}
-		}
-		@keyframes develop {
+		@keyframes flyIn {
 			0% {
 				opacity: 0;
-				filter: brightness(1.9) contrast(0.45) saturate(0) blur(5px);
-				transform: translateY(6px);
+				filter: blur(4px);
+				transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(0.72) rotate(var(--rot, 0deg));
 			}
-			35% {
+			22% {
 				opacity: 1;
+			}
+			76% {
+				filter: none;
+				transform: translate3d(0, 0, 0) scale(1.025) rotate(calc(var(--rot, 0deg) * -0.25));
+			}
+			84% {
+				transform: translate3d(3px, -2px, 0) scale(1) rotate(1.15deg);
+			}
+			91% {
+				transform: translate3d(-2px, 2px, 0) rotate(-0.8deg);
+			}
+			96% {
+				transform: translate3d(1px, -1px, 0) rotate(0.4deg);
 			}
 			100% {
 				opacity: 1;
 				filter: none;
-				transform: none;
+				transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
 			}
 		}
 		#mark {
@@ -422,56 +810,47 @@
 			height: 100%;
 			fill: var(--ink);
 		}
-		.signin {
-			position: fixed;
-			z-index: 1000;
-			top: calc(env(safe-area-inset-top, 0px) + 18px);
-			right: max(16px, 3vw);
-			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-			font-size: 14px;
-			color: var(--ink);
-			text-decoration: none;
-			opacity: 0.75;
-		}
-		.signin:hover {
-			opacity: 1;
-			text-decoration: underline;
-			text-underline-offset: 3px;
-		}
-		.photos-link {
-			position: fixed;
-			z-index: 1000;
-			top: calc(env(safe-area-inset-top, 0px) + 18px);
-			left: max(16px, 3vw);
-			padding: 0;
-			border: 0;
-			background: transparent;
-			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-			font-size: 14px;
-			color: var(--ink);
-			opacity: 0.55;
-			cursor: pointer;
-		}
-		.photos-link:hover {
-			opacity: 1;
-			text-decoration: underline;
-			text-underline-offset: 3px;
-		}
 		.talk {
+			box-sizing: border-box;
 			position: fixed;
 			z-index: 1000;
 			left: 50%;
 			top: calc(50% + 64px);
 			display: flex;
 			align-items: center;
-			gap: 8px;
+			gap: 10px;
 			width: min(380px, calc(100vw - 48px));
-			padding: 8px 10px 8px 18px;
-			border: 1px solid var(--ink);
+			padding: 9px 10px 9px 20px;
+			border: 1px solid rgba(255, 255, 255, 0.7);
 			border-radius: 999px;
-			background: var(--paper);
+			background: linear-gradient(145deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.28));
+			backdrop-filter: blur(26px) saturate(1.35);
+			-webkit-backdrop-filter: blur(26px) saturate(1.35);
+			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.85) inset,
+				0 -1px 0 rgba(255, 255, 255, 0.3) inset,
+				0 16px 36px -18px rgba(0, 0, 0, 0.42),
+				0 3px 8px -4px rgba(0, 0, 0, 0.18);
 			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-			transform: translateX(-50%);
+			transform: translateX(-50%) perspective(700px) rotateX(2deg);
+			transform-origin: 50% 50%;
+			transition:
+				width 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+				padding 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+				border-radius 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+				box-shadow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+				background 0.35s ease;
+		}
+		.talk.expanded {
+			width: calc(100vw - 32px);
+			padding: 13px 14px 13px 26px;
+			border-radius: 24px;
+			background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.45));
+			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.95) inset,
+				0 -1px 0 rgba(255, 255, 255, 0.35) inset,
+				0 26px 60px -24px rgba(0, 0, 0, 0.45),
+				0 6px 14px -8px rgba(0, 0, 0, 0.2);
 		}
 		.talk input {
 			flex: 1;
@@ -480,21 +859,36 @@
 			outline: none;
 			background: transparent;
 			font: inherit;
+			font-size: 13px;
 			color: var(--ink);
 			padding: 0;
 		}
+		.talk.expanded input {
+			font-size: 15px;
+		}
 		.talk button {
-			border: 0;
-			background: var(--ink);
+			border: 1px solid rgba(255, 255, 255, 0.5);
+			background: linear-gradient(145deg, rgba(17, 17, 17, 0.92), rgba(17, 17, 17, 0.72));
 			color: var(--paper);
-			width: 30px;
-			height: 30px;
+			width: 32px;
+			height: 32px;
 			border-radius: 50%;
 			font-size: 15px;
 			cursor: pointer;
 			flex: none;
+			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.35) inset,
+				0 6px 12px -6px rgba(0, 0, 0, 0.5);
+			transition: transform 0.2s ease, box-shadow 0.2s ease;
+		}
+		.talk button:hover {
+			transform: translateY(-1px);
+			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.4) inset,
+				0 9px 16px -7px rgba(0, 0, 0, 0.55);
 		}
 		.talk-note {
+			box-sizing: border-box;
 			position: fixed;
 			z-index: 1000;
 			left: 50%;
@@ -507,22 +901,215 @@
 			color: var(--ink);
 			opacity: 0.8;
 		}
-		.talk-note a {
-			color: inherit;
-			text-decoration: underline;
-			text-underline-offset: 2px;
+		.legal-link {
+			position: fixed;
+			z-index: 1200;
+			left: max(16px, 3vw);
+			bottom: max(16px, env(safe-area-inset-bottom, 0px));
+			padding: 7px 12px;
+			border: 1px solid rgba(255, 255, 255, 0.65);
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.5);
+			backdrop-filter: blur(20px);
+			-webkit-backdrop-filter: blur(20px);
+			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+			font-size: 12px;
+			color: var(--ink);
+			text-decoration: none;
+			box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 10px 24px -16px rgba(0, 0, 0, 0.4);
+		}
+		.legal-link:hover {
+			background: rgba(255, 255, 255, 0.82);
+		}
+		.room-out .it {
+			transition: transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.8s ease;
+			transform: translate3d(var(--room-tx, 0px), var(--room-ty, 0px), 0)
+				rotate3d(1, 1, 0, var(--room-rot, 0deg)) scale(0.62);
+			opacity: 0.24;
+		}
+		.corner-out .it {
+			transition: transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.8s ease;
+			transform: translate3d(var(--room-tx, 0px), var(--room-ty, 0px), 0)
+				rotate3d(1, 1, 0, var(--room-rot, 0deg)) scale(0.72);
+			opacity: 0.94;
+		}
+		.corner-out .it .clip {
+			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.6) inset,
+				0 24px 46px -22px rgba(0, 0, 0, 0.48) !important;
+		}
+		.room {
+			position: fixed;
+			inset: 0;
+			z-index: 1050;
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+			background: radial-gradient(ellipse at 50% 42%, #fffefb 0%, #f7f5f0 42%, #d7d2ca 100%);
+			box-shadow: inset 0 0 160px rgba(0, 0, 0, 0.18);
+			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+			color: var(--ink);
+			animation: roomIn 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		}
+		@keyframes roomIn {
+			from {
+				opacity: 0;
+			}
+			to {
+				opacity: 1;
+			}
+		}
+		.room-veil {
+			position: absolute;
+			inset: 0;
+			z-index: 0;
+			padding: 0;
+			border: 0;
+			background: transparent;
+			cursor: default;
+		}
+		.room-head {
+			position: relative;
+			z-index: 2;
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 16px;
+			padding: 22px 28px 10px;
+			pointer-events: none;
+		}
+		.room-head strong {
+			font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+			font-size: 28px;
+			font-weight: 400;
+			margin-right: 12px;
+		}
+		.room-head span {
+			font-size: 11px;
+			color: rgba(17, 17, 17, 0.5);
+		}
+		.room-hint {
+			white-space: nowrap;
+		}
+		.room-space {
+			position: relative;
+			z-index: 1;
+			flex: 1;
+			overflow: hidden;
+			pointer-events: none;
+		}
+		.room-item {
+			position: absolute;
+			pointer-events: auto;
+			width: min(230px, 36vw);
+			padding: 14px 15px 13px;
+			border: 1px solid rgba(255, 255, 255, 0.8);
+			border-radius: 16px;
+			background: rgba(255, 255, 255, 0.76);
+			backdrop-filter: blur(18px) saturate(1.15);
+			-webkit-backdrop-filter: blur(18px) saturate(1.15);
+			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.9) inset,
+				0 22px 46px -26px rgba(0, 0, 0, 0.5);
+			transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--scale, 1));
+			cursor: grab;
+			user-select: none;
+			touch-action: none;
+			transition: box-shadow 0.25s ease;
+		}
+		.room-item:hover {
+			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.95) inset,
+				0 28px 54px -24px rgba(0, 0, 0, 0.55);
+		}
+		.room-item:active {
+			cursor: grabbing;
+		}
+		.room-item h3 {
+			margin: 4px 0;
+			font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+			font-size: 18px;
+			font-weight: 400;
+			overflow-wrap: anywhere;
+		}
+		.room-item p {
+			margin: 0;
+			font-size: 11.5px;
+			line-height: 1.45;
+			color: rgba(17, 17, 17, 0.62);
+			overflow-wrap: anywhere;
+		}
+		.room-kind,
+		.room-use {
+			display: inline-block;
+			font-size: 8.5px;
+			letter-spacing: 0.12em;
+			text-transform: uppercase;
+			color: rgba(17, 17, 17, 0.42);
+		}
+		.room-use {
+			margin-top: 7px;
+		}
+		.room-item.memory {
+			background: rgba(255, 250, 236, 0.82);
+		}
+		.room-item.profile {
+			background: rgba(244, 247, 255, 0.82);
+		}
+		.room-empty {
+			position: absolute;
+			left: 50%;
+			top: 48%;
+			transform: translate(-50%, -50%);
+			text-align: center;
+			color: rgba(17, 17, 17, 0.5);
+			font-size: 14px;
+			line-height: 1.6;
+		}
+		.room-empty p {
+			margin: 0;
+		}
+		@media (max-width: 720px) {
+			.room-head {
+				padding: 68px 16px 8px;
+				flex-direction: column;
+				gap: 4px;
+			}
+			.room-head strong {
+				font-size: 22px;
+			}
+			.room-item {
+				width: min(190px, 46vw);
+				padding: 11px 12px;
+			}
+			.room-item h3 {
+				font-size: 16px;
+			}
 		}
 		@media (prefers-reduced-motion: reduce) {
 			.it {
 				opacity: 1;
+				transform: none !important;
 			}
-			.ph-on .it:not(.dr),
-			.dr-on .it.dr {
-				animation: none;
+			.it.fly {
+				animation: none !important;
+			}
+			.room-out .it {
+				transform: none !important;
+				opacity: 0.25;
+			}
+			.corner-out .it {
+				transform: none !important;
+				opacity: 0.4;
 			}
 			#mark {
 				opacity: 1;
 				animation: none;
+			}
+			.talk,
+			.room {
+				transition: none !important;
+				animation: none !important;
 			}
 			* {
 				transition: none !important;
@@ -532,38 +1119,65 @@
 </svelte:head>
 
 <main>
-	<button
-		class="photos-link"
-		type="button"
-		onclick={() => (showPhotos = true)}
-		title="use your own photos"
-		aria-label="change photos"
-	>
-		photos{localPics.length ? ` · ${localPics.length}` : ""}
-	</button>
-	<a class="signin" href="/auth">{user ? (user.username ?? user.email) : "sign in"}</a>
-	<div id="stage" aria-hidden="true" bind:this={stage}></div>
-	<div id="mark" role="img" aria-label="artirfs" bind:this={markEl}>
+	<div id="stage" class:room-out={roomOpen} class:corner-out={cornerOpen} aria-hidden="true" bind:this={stage} onclick={openRoom}></div>
+	<div id="mark" role="img" aria-label="artirfs" data-artirfs-id="mark" bind:this={markEl}>
 		<svg viewBox="0 0 1906 750" aria-hidden="true">
 			<g transform="translate(0,750) scale(0.1,-0.1)"><path d={WORDMARK_PATH} /></g>
 		</svg>
 	</div>
-	<form class="talk" bind:this={talkEl} onsubmit={submitIdea}>
+	<form class="talk" class:expanded={talkFocused || ideaText.length > 0} data-artirfs-id="talk" bind:this={talkEl} onsubmit={submitIdea}>
 		<input
 			bind:value={ideaText}
 			type="text"
 			placeholder="talk to artirfs"
 			autocomplete="off"
 			aria-label="talk to artirfs"
+			onfocus={() => (talkFocused = true)}
+			onblur={() => (talkFocused = false)}
 		/>
 		<button type="submit" aria-label="send" disabled={sending}>→</button>
 	</form>
 	{#if talkMessage}
-		<p class="talk-note" bind:this={noteEl}>
-			{talkMessage}
-			{#if talkLink} <a href="/auth">sign in</a> to save your message as an idea.{/if}
-		</p>
+		<p class="talk-note" bind:this={noteEl}>{talkMessage}</p>
+	{/if}
+	<a class="legal-link" href="/legal" data-artirfs-id="legal">legal</a>
+
+	{#if roomOpen && user}
+		<section class="room" aria-label="your room">
+			<button type="button" class="room-veil" aria-label="close room" onclick={closeRoom}></button>
+			<header class="room-head">
+				<div>
+					<strong>your room</strong>
+					<span>most-used come forward first — a made-up rule by Yagiz; make your own rule by telling the creator</span>
+				</div>
+				<span class="room-hint">click empty space or Esc to go back</span>
+			</header>
+			<div class="room-space">
+				{#if roomLoading}
+					<p class="room-empty">opening your room…</p>
+				{:else if roomItems.length === 0}
+					<div class="room-empty">
+						<p>your room is yours.</p>
+						<p>talk to the teacher and what you make will live here.</p>
+					</div>
+				{/if}
+				{#each roomItems as item (item.id)}
+					<article
+						class="room-item {item.kind}"
+						style={roomCardStyle(item)}
+						onpointerdown={(e) => dragStart(e, item)}
+						onpointermove={(e) => dragMove(e, item)}
+						onpointerup={(e) => dragEnd(e, item)}
+						onpointercancel={(e) => dragEnd(e, item)}
+					>
+						<span class="room-kind">{item.kind}</span>
+						<h3>{item.title}</h3>
+						<p>{item.subtitle}</p>
+						{#if item.useCount > 0}<span class="room-use">used {item.useCount}×</span>{/if}
+					</article>
+				{/each}
+			</div>
+		</section>
 	{/if}
 </main>
 
-<PhotosPanel bind:open={showPhotos} />

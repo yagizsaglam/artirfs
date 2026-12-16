@@ -4,9 +4,7 @@
 
 ## What artirfs is
 
-**artirfs.i — intelligence, from everyone to everyone, free.**
-
-artirfs is an open, self-hosted, self-owning AI system at Level 0. The current teacher is DeepSeek V4.1 Flash via the DeepSeek API; each person uses their own API key kept in their browser. artirfs is being taught by people — not trained on machine data, AI artifacts, AI models or AI-generated text (R12, R44). It should feel open, calm, honest, human, a little editorial/zine-like, never corporate SaaS.
+artirfs is an open-source, self-hosted project at Level 0. The current teacher is DeepSeek V4.1 Flash via the DeepSeek API; each person uses their own API key kept in their browser. artirfs is being taught by people — not trained on machine data, AI artifacts, AI models or AI-generated text (R12, R44). It should feel open, calm, honest, human, a little editorial/zine-like, never corporate SaaS.
 
 Core values: encrypted AND transparent; safety first; open source only; nothing owned by anyone; keys not passwords; cybersecurity before features; people first; artirfs may say no proudly; no fixed sex/gender (Turkish “O”).
 
@@ -36,7 +34,8 @@ Core values: encrypted AND transparent; safety first; open source only; nothing 
   - Mono: `ui-monospace, SFMono-Regular, Menlo, monospace`
 - Surfaces: frosted glass panels, translucent white cards, soft radial light, big blurs, large rounded corners (18–24px cards, 10–14px controls), subtle 1px borders, light shadows.
 - Motion: calm, minimal; reveal on load on home collage; no flashy animations; respect `prefers-reduced-motion`.
-- Home page (`/`): Istanbul photo collage + centered wordmark + talk bar; photos shuffle; user can add local-only photos under the wordmark control; wordmark ink on paper.
+- Home page (`/`): **public home v1, fixed for logged-out visitors** — Istanbul photo collage + centered wordmark + transparent 3D talk bar; photos fly into place and settle; the talk bar expands on focus; legal link sits bottom-left; clicking moves photos to the nearest screen corners as 3D cards (click again or Esc restores). No sign-in, photos button, or “ask the creator” button. It stays v1 until artirfs itself chooses to publish a new public home version; logged-in changes never affect it.
+- **Logged-in personal design**: when signed in, the same home opens the person’s own room on click (their chats, memory, profile, artifacts as draggable 3D cards) and a `design` dock is available on every page. People can describe anything in words (“make everything dark with neon edges…”) and artirfs updates only their account via validated design tokens + custom CSS + text/hidden controls; presets, dark mode, direct CSS, undo/reset work without a key, while describe-by-words uses the locked `deepseek-flash` teacher and the person’s browser key. Per-account designs are stored in `user_design` and never leak to logged-out visitors or other accounts.
 - Chat (`/chat`): frosted window over blurred photo, white artirfs wordmark behind, name simply **chat**, dark user bubbles, frosted assistant bubbles, code blocks collapsed behind `show more`, memory one-box onboarding, memory pill, settings, multi-bubble queue.
 - Paper (`/paper`): quiet A4 writing sheet, serif body, autosaved locally, print → true A4.
 - Calculator (`/calculator`): public safe in-browser scientific calculator, no login/tracking, local-only history.
@@ -52,6 +51,13 @@ Core values: encrypted AND transparent; safety first; open source only; nothing 
 - No dark patterns, no hidden analytics, no ranking/design ruler; recommendations opt-in, delayed, home-only, dismissible forever.
 - First-circle preview currently requires an invite code; do not expose secrets/keys/env/DB.
 - Design assistants: share design ideas, visual specs and code sketches; the creator/teacher reviews and implements. Do not ask for secrets or private user data.
+
+## Per-account design rules
+
+- Public `/` logged-out: active `site_design` public home version (currently v1) rendered from the code default; no localStorage/account design applies. Only a future reserved artirfs-model publish function (`publishPublicHomeDesign`, version >= 2) can update the public record; users cannot write it.
+- Logged-in: `user_design` JSON loaded server-side by `+layout.server.ts`; CSS tokens, dark theme, safe custom CSS, hidden ids, and exact copy overrides apply across all pages for that account only.
+- Local recovery: `Ctrl/Cmd+Shift+D` toggles the design dock; reset removes the account design.
+- Server-side security, auth, data, other accounts, and the logged-out public home are outside the design layer.
 
 ## Known pending/ideas
 
