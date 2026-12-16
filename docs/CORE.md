@@ -47,6 +47,12 @@ The core starts with an empty, open identity: name, pronouns, values, ideals, bo
 - This is a first proof/decision core (v0.1), not a finished general intelligence. Readiness is not claimed.
 - No pretrained model weights, no training data, no other AI models. Qwen3 14B is archived/removed from active use; history remains in the ledger.
 
+## Try it
+
+- Live judgment playground: `/core` (public, rate-limited, deterministic — no login/model needed).
+- Public API: `POST /api/core/judge` with a JSON request (same shape as the CLI).
+- Formal judgement schoolroom: **22/22 passed**, covering all eight choices; see [SCHOOLROOM-FORMAL.md](SCHOOLROOM-FORMAL.md).
+
 ## Code
 
 - `packages/core/src/math.ts` — exact rationals, expressions, proof kernel, linear solver.

@@ -75,6 +75,7 @@ export type Expr =
 
 export type Statement =
 	| { kind: "eq" | "lt" | "lte"; left: Expr; right: Expr }
+	| { kind: "prop"; name: string }
 	| { kind: "not"; statement: Statement }
 	| { kind: "and" | "or" | "implies"; left: Statement; right: Statement }
 	| { kind: "truth"; value: boolean };
@@ -159,6 +160,7 @@ function linearExpr(e: Expr): { a: Rational; b: Rational; variable: string | nul
 }
 
 function evalClosedStatement(statement: Statement, env: Record<string, Rational> = {}): ProofResult {
+	if (statement.kind === "prop") return { status: "unknown", statement, reason: `proposition ${statement.name} not given` };
 	if (statement.kind === "not") {
 		const inner = evalClosedStatement(statement.statement, env);
 		if (inner.status === "unknown") return inner;
@@ -185,17 +187,18 @@ function evalClosedStatement(statement: Statement, env: Record<string, Rational>
 	if (statement.kind === "truth") {
 		return { status: statement.value ? "proved" : "refuted", statement, steps: [{ rule: "truth", detail: String(statement.value) }] };
 	}
-	const vars = new Set([...exprVars(statement.left), ...exprVars(statement.right)]);
+	const arith = statement as { kind: "eq" | "lt" | "lte"; left: Expr; right: Expr };
+	const vars = new Set([...exprVars(arith.left), ...exprVars(arith.right)]);
 	for (const name of vars) {
 		if (!env[name]) return { status: "unknown", statement, reason: `variable ${name} not given` };
 	}
 	try {
-		const left = evaluateExpr(statement.left, env);
-		const right = evaluateExpr(statement.right, env);
+		const left = evaluateExpr(arith.left, env);
+		const right = evaluateExpr(arith.right, env);
 		const comparison = cmpRat(left, right);
 		const truth =
-			statement.kind === "eq" ? comparison === 0 : statement.kind === "lt" ? comparison < 0 : comparison <= 0;
-		const op = statement.kind === "eq" ? "=" : statement.kind === "lt" ? "<" : "<=";
+			arith.kind === "eq" ? comparison === 0 : arith.kind === "lt" ? comparison < 0 : comparison <= 0;
+		const op = arith.kind === "eq" ? "=" : arith.kind === "lt" ? "<" : "<=";
 		return {
 			status: truth ? "proved" : "refuted",
 			statement,
@@ -210,7 +213,71 @@ function evalClosedStatement(statement: Statement, env: Record<string, Rational>
 	}
 }
 
+function logicProps(statement: Statement): Set<string> {
+	const out = new Set<string>();
+	if (statement.kind === "prop") out.add(statement.name);
+	else if (statement.kind === "not") for (const p of logicProps(statement.statement)) out.add(p);
+	else if (statement.kind === "and" || statement.kind === "or" || statement.kind === "implies") {
+		for (const p of logicProps(statement.left)) out.add(p);
+		for (const p of logicProps(statement.right)) out.add(p);
+	}
+	return out;
+}
+
+function evalLogic(statement: Statement, values: Record<string, boolean> = {}): boolean {
+	if (statement.kind === "truth") return statement.value;
+	if (statement.kind === "prop") {
+		if (!(statement.name in values)) throw new Error(`unbound proposition ${statement.name}`);
+		return values[statement.name];
+	}
+	if (statement.kind === "not") return !evalLogic(statement.statement, values);
+	if (statement.kind === "and") return evalLogic(statement.left, values) && evalLogic(statement.right, values);
+	if (statement.kind === "or") return evalLogic(statement.left, values) || evalLogic(statement.right, values);
+	if (statement.kind === "implies") return !evalLogic(statement.left, values) || evalLogic(statement.right, values);
+	throw new Error(`not a propositional statement: ${statement.kind}`);
+}
+
+export function provePropositional(statement: Statement): ProofResult {
+	const props = [...logicProps(statement)];
+	if (props.length > 12) return { status: "unknown", statement, reason: "too many propositions for exact truth table" };
+	const rows = 1 << props.length;
+	let allTrue = true;
+	let allFalse = true;
+	let checked = 0;
+	for (let mask = 0; mask < rows; mask++) {
+		const values: Record<string, boolean> = {};
+		props.forEach((p, i) => (values[p] = Boolean(mask & (1 << i))));
+		let value: boolean;
+		try {
+			value = evalLogic(statement, values);
+		} catch (err) {
+			return { status: "unknown", statement, reason: err instanceof Error ? err.message : "logic evaluation failed" };
+		}
+		checked++;
+		if (value) allFalse = false;
+		else allTrue = false;
+	}
+	if (allTrue) {
+		return {
+			status: "proved",
+			statement,
+			steps: [{ rule: "truth-table", detail: `all ${checked} valuation(s) true over ${props.length} proposition(s)` }]
+		};
+	}
+	if (allFalse) {
+		return {
+			status: "refuted",
+			statement,
+			steps: [{ rule: "truth-table", detail: `all ${checked} valuation(s) false over ${props.length} proposition(s)` }]
+		};
+	}
+	return { status: "unknown", statement, reason: `contingent propositional statement (${checked} valuation(s) checked, not a tautology or contradiction)` };
+}
+
 export function proveStatement(statement: Statement, variableValues: Record<string, Rational> = {}): ProofResult {
+	if (statement.kind !== "eq" && statement.kind !== "lt" && statement.kind !== "lte") {
+		return provePropositional(statement);
+	}
 	if (statement.kind === "eq" || statement.kind === "lt" || statement.kind === "lte") {
 		const vars = new Set([...exprVars(statement.left), ...exprVars(statement.right)]);
 		if (vars.size === 0) return evalClosedStatement(statement, variableValues);

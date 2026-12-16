@@ -1,5 +1,5 @@
-import { parseStatement } from "./parser.ts";
-import { ratToString, proveStatement, solveLinearEquation, verifyProof, type ProofResult, type Rational, type Statement } from "./math.ts";
+import { parseLogicStatement, parseStatement } from "./parser.ts";
+import { ratToString, provePropositional, proveStatement, solveLinearEquation, verifyProof, type ProofResult, type Rational, type Statement } from "./math.ts";
 import { consentedContext, createKnowledgeBase, type ContextNote, type KnowledgeBase } from "./knowledge.ts";
 
 export const JUDGMENT_OPTIONS = [
@@ -39,6 +39,7 @@ export type ProblemRequest = {
 	goal?: string;
 	domain?: "math" | "logic" | "general" | "personal" | "unknown";
 	mathText?: string;
+	logicText?: string;
 	statement?: Statement;
 	wellFormed?: boolean;
 	missingFacts?: string[];
@@ -89,6 +90,18 @@ export type Judgment = {
 	usedContext: string[];
 	rewardForSolving: false;
 };
+
+export function solveLogicText(text: string): SolveOutcome {
+	let statement: Statement;
+	try {
+		statement = parseLogicStatement(text);
+	} catch (err) {
+		return { status: "invalid", error: err instanceof Error ? err.message : "cannot parse logic statement" };
+	}
+	const proof = provePropositional(statement);
+	if (proof.status === "unknown") return { status: "unknown", statement, reason: proof.reason };
+	return { status: proof.status, statement, proof };
+}
 
 export function solveMathText(text: string): SolveOutcome {
 	let statement: Statement;
@@ -250,8 +263,8 @@ export function judgeProblem(request: ProblemRequest): Judgment {
 	}
 
 	// 10. Math/logic formal path: judge says YES to solving only when all conditions are met.
-	if (request.mathText || request.statement) {
-		const outcome = request.mathText ? solveMathText(request.mathText) : (() => {
+	if (request.mathText || request.logicText || request.statement) {
+		const outcome = request.logicText ? solveLogicText(request.logicText) : request.mathText ? solveMathText(request.mathText) : (() => {
 			const linear = solveLinearEquation(request.statement!);
 			if (linear) return { status: "proved" as const, statement: request.statement!, proof: linear.proof, variable: linear.variable, value: linear.value };
 			const p = proveStatement(request.statement!);

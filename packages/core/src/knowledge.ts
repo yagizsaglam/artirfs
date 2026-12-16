@@ -1,6 +1,23 @@
 export type TrustStatus = "proved" | "taught" | "observed" | "unknown";
 export type ContextConsent = "granted" | "withheld";
 
+export type ConfidenceInterval = { lower: number; upper: number };
+
+export function confidenceInterval(lower: number, upper: number): ConfidenceInterval {
+	if (!Number.isFinite(lower) || !Number.isFinite(upper) || lower < 0 || upper > 1 || lower > upper) {
+		throw new Error("confidence interval must satisfy 0 <= lower <= upper <= 1");
+	}
+	return { lower, upper };
+}
+
+export function combineEvidenceIntervals(intervals: ConfidenceInterval[]): ConfidenceInterval {
+	if (intervals.length === 0) return { lower: 0, upper: 1 };
+	return {
+		lower: Math.max(...intervals.map((i) => i.lower)),
+		upper: Math.min(...intervals.map((i) => i.upper))
+	};
+}
+
 export type Claim = {
 	id: string;
 	statement: string;

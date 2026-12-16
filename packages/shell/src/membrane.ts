@@ -16,7 +16,7 @@ const PUBLIC_READ_API = [
 	"/api/auth",
 	"/api/password-status"
 ];
-const PUBLIC_WRITE_API = ["/api/security/report"];
+const PUBLIC_WRITE_API = ["/api/security/report", "/api/core/judge"];
 
 const HUMAN_AUTH_API = [
 	"/api/ideas",

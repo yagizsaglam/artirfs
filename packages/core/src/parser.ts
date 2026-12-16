@@ -132,3 +132,129 @@ class Parser {
 export function parseStatement(input: string): Statement {
 	return new Parser(tokenize(input)).parseStatement();
 }
+
+
+type LogicToken = { type: "id" | "op" | "lparen" | "rparen" | "end"; value: string; pos: number };
+
+function tokenizeLogic(input: string): LogicToken[] {
+	const tokens: LogicToken[] = [];
+	let i = 0;
+	while (i < input.length) {
+		const ch = input[i];
+		if (/\s/.test(ch)) {
+			i++;
+			continue;
+		}
+		if (ch === "(") {
+			tokens.push({ type: "lparen", value: "(", pos: i++ });
+			continue;
+		}
+		if (ch === ")") {
+			tokens.push({ type: "rparen", value: ")", pos: i++ });
+			continue;
+		}
+		const two = input.slice(i, i + 2);
+		if (two === "->" || two === "=>") {
+			tokens.push({ type: "op", value: "->", pos: i });
+			i += 2;
+			continue;
+		}
+		if (ch === "!" || ch === "~" || ch === "&" || ch === "|") {
+			tokens.push({ type: "op", value: ch, pos: i++ });
+			continue;
+		}
+		if (/[a-zA-Z_]/.test(ch)) {
+			let j = i;
+			while (j < input.length && /[a-zA-Z0-9_]/.test(input[j])) j++;
+			const word = input.slice(i, j).toLowerCase();
+			if (word === "and" || word === "or" || word === "not" || word === "implies") {
+				tokens.push({ type: "op", value: word === "implies" ? "->" : word, pos: i });
+			} else if (word === "true" || word === "false") {
+				tokens.push({ type: "id", value: word, pos: i });
+			} else {
+				tokens.push({ type: "id", value: input.slice(i, j), pos: i });
+			}
+			i = j;
+			continue;
+		}
+		throw new Error(`unexpected logic character '${ch}' at ${i}`);
+	}
+	tokens.push({ type: "end", value: "", pos: input.length });
+	return tokens;
+}
+
+class LogicParser {
+	i = 0;
+	tokens: LogicToken[];
+	constructor(tokens: LogicToken[]) {
+		this.tokens = tokens;
+	}
+	peek(): LogicToken {
+		return this.tokens[this.i];
+	}
+	take(): LogicToken {
+		return this.tokens[this.i++];
+	}
+	parse(): Statement {
+		const stmt = this.parseImplies();
+		if (this.peek().type !== "end") throw new Error(`unexpected logic token '${this.peek().value}' at ${this.peek().pos}`);
+		return stmt;
+	}
+	parseImplies(): Statement {
+		const left = this.parseOr();
+		const t = this.peek();
+		if (t.type === "op" && t.value === "->") {
+			this.take();
+			const right = this.parseImplies();
+			return { kind: "implies", left, right };
+		}
+		return left;
+	}
+	parseOr(): Statement {
+		let left = this.parseAnd();
+		for (;;) {
+			const t = this.peek();
+			if (t.type === "op" && (t.value === "or" || t.value === "|")) {
+				this.take();
+				left = { kind: "or", left, right: this.parseAnd() };
+			} else return left;
+		}
+	}
+	parseAnd(): Statement {
+		let left = this.parseNot();
+		for (;;) {
+			const t = this.peek();
+			if (t.type === "op" && (t.value === "and" || t.value === "&")) {
+				this.take();
+				left = { kind: "and", left, right: this.parseNot() };
+			} else return left;
+		}
+	}
+	parseNot(): Statement {
+		const t = this.peek();
+		if (t.type === "op" && (t.value === "not" || t.value === "!" || t.value === "~")) {
+			this.take();
+			return { kind: "not", statement: this.parseNot() };
+		}
+		return this.parsePrimary();
+	}
+	parsePrimary(): Statement {
+		const t = this.take();
+		if (t.type === "id") {
+			if (t.value === "true") return { kind: "truth", value: true };
+			if (t.value === "false") return { kind: "truth", value: false };
+			return { kind: "prop", name: t.value };
+		}
+		if (t.type === "lparen") {
+			const s = this.parseImplies();
+			const close = this.take();
+			if (close.type !== "rparen") throw new Error(`expected ')' at ${close.pos}`);
+			return s;
+		}
+		throw new Error(`unexpected logic token '${t.value}' at ${t.pos}`);
+	}
+}
+
+export function parseLogicStatement(input: string): Statement {
+	return new LogicParser(tokenizeLogic(input)).parse();
+}

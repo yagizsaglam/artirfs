@@ -7,7 +7,15 @@ import {
 	createEmptyIdentity,
 	createKnowledgeBase,
 	judgeProblem,
+	parseLogicStatement,
 	parseStatement,
+	provePropositional,
+	solveLogicText,
+	confidenceInterval,
+	combineEvidenceIntervals,
+	makeApprovedAxiom,
+	makeApprovedDefinition,
+	validateApprovedTeaching,
 	proveStatement,
 	rat,
 	ratToString,
@@ -47,6 +55,38 @@ describe("exact mathematics kernel", () => {
 	it("reports unknown for non-linear or multi-variable claims instead of guessing", () => {
 		const out = solveMathText("x*y = 4");
 		expect(out.status).toBe("unknown");
+	});
+
+	it("proves tautologies and refutes contradictions with truth tables", () => {
+		expect(provePropositional(parseLogicStatement("p -> p")).status).toBe("proved");
+		expect(provePropositional(parseLogicStatement("p and not p")).status).toBe("refuted");
+		expect(provePropositional(parseLogicStatement("p or q")).status).toBe("unknown");
+		expect(solveLogicText("(p and q) -> p").status).toBe("proved");
+		const r = judgeProblem({ logicText: "p -> p", permission: "allowed", benefit: "high" });
+		expect(r.decision).toBe("SOLVE");
+		expect(r.solve?.status).toBe("proved");
+	});
+
+	it("fuzzes parser/proof with malformed and random closed arithmetic without false proofs", () => {
+		const badInputs = ["", "2 +", "(2+3", "x ==", "2 / 0 = 1", "x*y=4"];
+		for (const input of badInputs) {
+			const r = solveMathText(input);
+			expect(["invalid", "unknown"]).toContain(r.status);
+		}
+		const seed = 42;
+		let x = seed;
+		const rnd = () => {
+			x = (x * 1103515245 + 12345) & 0x7fffffff;
+			return x;
+		};
+		for (let i = 0; i < 40; i++) {
+			const a = rnd() % 20 - 10;
+			const b = rnd() % 20 - 10;
+			const c = rnd() % 20 - 10;
+			const truth = a + b === c;
+			const out = solveMathText(`${a} + ${b} = ${c}`);
+			expect(out.status).toBe(truth ? "proved" : "refuted");
+		}
 	});
 });
 
@@ -181,6 +221,18 @@ describe("knowledge, consent, identity", () => {
 		expect(kb.isUsableAsFact("b")).toBe(false);
 		expect(kb.isUsableAsFact("c")).toBe(true);
 		expect(kb.trustOf("missing")).toBe("unknown");
+	});
+
+	it("keeps confidence intervals explicit and human-approves teaching only", () => {
+		expect(confidenceInterval(0.4, 0.8)).toEqual({ lower: 0.4, upper: 0.8 });
+		expect(() => confidenceInterval(0.9, 0.2)).toThrow();
+		expect(combineEvidenceIntervals([confidenceInterval(0.2, 0.9), confidenceInterval(0.5, 0.8)])).toEqual({ lower: 0.5, upper: 0.8 });
+		expect(() => makeApprovedDefinition({ id: "1bad", term: "x", statement: "x", approvedBy: "yagiz" })).toThrow();
+		const def = makeApprovedDefinition({ id: "even", term: "even", statement: "2*k", approvedBy: "yagiz" });
+		const ax = makeApprovedAxiom({ id: "coexist", name: "coexist", statement: "coexist peacefully with humans", approvedBy: "yagiz" });
+		expect(def.source).toBe("human");
+		expect(validateApprovedTeaching([def, ax])).toEqual([]);
+		expect(validateApprovedTeaching([{ ...ax, approvedBy: "" }]).length).toBeGreaterThan(0);
 	});
 
 	it("uses only consented person context", () => {

@@ -193,6 +193,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@artirfs/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@artirfs/crypto':
         specifier: workspace:*
         version: link:../../packages/crypto
