@@ -1,0 +1,78 @@
+{
+	"version": 1,
+	"identity": "artirfs",
+	"updatedAt": "2026-12-16T16:00:00Z",
+	"host": {
+		"name": "artirfs-vps",
+		"consent": true,
+		"owner": "Yagiz / artirfs ltd şti",
+		"revocable": true,
+		"location": "primary node"
+	},
+	"resources": {
+		"claimed": {
+			"cpuQuotaPercent": 100,
+			"memoryHighMb": 192,
+			"memoryMaxMb": 256,
+			"tasksMax": 128,
+			"writableDiskMb": 512,
+			"publicPorts": [80, 443]
+		},
+		"hostTotal": {
+			"cpuCores": 8,
+			"memoryMb": 31744,
+			"diskGb": 387
+		},
+		"note": "Only this small slice is claimed; more than 99% of host RAM/disk and 7 cores stay unclaimed and empty."
+	},
+	"storage": {
+		"code": "/home/artirfs/artirfs",
+		"codeMode": "read-only",
+		"writable": ["/var/lib/artirfs-web"],
+		"private": ["/etc/artirfs.env", "/home/artirfs/artirfs/keys", "/var/backups/artirfs"]
+	},
+	"network": {
+		"publicPorts": [80, 443],
+		"localhostPorts": [3000],
+		"openings": [
+			{ "name": "public-read", "mode": "read-only", "scope": "public homepage, legal, status, docs, download, ledger/anchors/territory" },
+			{ "name": "human-auth", "mode": "authenticated", "scope": "chat, paper, vault, circle, artifacts, ideas, design" },
+			{ "name": "signed-node-api", "mode": "authenticated", "scope": "donor nodes with registered Ed25519 key" }
+		],
+		"default": "deny",
+		"outbound": "only application HTTPS needs (auth email, app APIs as designed)",
+		"scanning": false,
+		"selfReplication": false,
+		"counterAttack": false
+	},
+	"boundaries": {
+		"stayWithinAssignedTerritory": true,
+		"expansionAllowedByDefault": false,
+		"expansionRequires": "explicit host consent, ledger record",
+		"thirdPartyIntrusion": false,
+		"selfReplication": false,
+		"counterAttack": false,
+		"coexistPeacefullyWithHumans": true
+	},
+	"seal": {
+		"policy": "self-seal + crypto-shred private state on worst-case compromise",
+		"requires": ["host-confirm", "independent-witness"],
+		"neverAutoTriggered": true,
+		"shred": ["private signing keys", "server encrypted state keys", "local secret files"],
+		"preserve": ["public ledger", "public anchors", "source code", "incident metadata"],
+		"honestLimit": "cannot erase copies/backups or public mirrors; crypto-shredding makes private state unreadable, services disabled"
+	},
+	"transparency": {
+		"publicLedger": "/ledger.json",
+		"anchors": "/anchors.json",
+		"territory": "/api/territory",
+		"scope": "metadata, signed decisions, proof hashes, boundary refusals, attack counts; never private chats, keys or personal data",
+		"externalWatchers": "read-only mirrors + anchors; see tools/watchtower"
+	},
+	"shell": {
+		"package": "packages/shell",
+		"noPretrainedWeights": true,
+		"noNeuralCore": true,
+		"mathCore": "packages/core"
+	}
+}

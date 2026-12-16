@@ -1,0 +1,22 @@
+{
+	"name": "@artirfs/shell",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"bin": {
+		"shell": "./src/cli.ts"
+	},
+	"scripts": {
+		"test": "vitest run",
+		"shell": "node src/cli.ts"
+	},
+	"dependencies": {
+		"@artirfs/core": "workspace:*"
+	},
+	"devDependencies": {
+		"vitest": "^5.1.2"
+	}
+}

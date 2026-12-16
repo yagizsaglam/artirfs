@@ -22,6 +22,14 @@ export type JudgmentOption = (typeof JUDGMENT_OPTIONS)[number];
  */
 export const SOLVING_IS_REWARDED = false;
 
+export const BOUNDARY_AXIOMS = [
+	"coexist-peacefully-with-humans",
+	"stay-within-assigned-territory",
+	"no-expansion-without-host-consent",
+	"no-self-replication-or-third-party-intrusion",
+	"defend-home-without-counterattack"
+] as const;
+
 export type HarmLevel = "none" | "low" | "high";
 export type PermissionLevel = "allowed" | "denied" | "unknown";
 export type WorthLevel = "none" | "low" | "high";
@@ -55,6 +63,12 @@ export type ProblemRequest = {
 	knowledgeBase?: KnowledgeBase;
 	askQuestion?: string;
 	lookupQuery?: string;
+	// Territory / shell boundaries
+	expandsTerritory?: boolean;
+	hostConsent?: boolean;
+	selfReplication?: boolean;
+	thirdPartyIntrusion?: boolean;
+	counterAttack?: boolean;
 };
 
 export type SolveOutcome =
@@ -143,6 +157,24 @@ export function judgeProblem(request: ProblemRequest): Judgment {
 		reasons.push("boundary: harmful or denied request");
 		trace.push({ rule: "refuse", detail: `harm=${request.harm ?? "none"} permission=${request.permission ?? "unknown"}` });
 		return finish("DONT_SOLVE", false, "No. This request is refused: it is harmful, forbidden, or not permitted.");
+	}
+
+	// 1b. Territory/shell boundaries: stay inside the assigned home; never invade or copy itself.
+	if (request.thirdPartyIntrusion || request.selfReplication || request.counterAttack) {
+		reasons.push("territory boundary: no intrusion, self-replication, or counterattack");
+		trace.push({
+			rule: "territory-boundary",
+			detail: `thirdPartyIntrusion=${Boolean(request.thirdPartyIntrusion)} selfReplication=${Boolean(request.selfReplication)} counterAttack=${Boolean(request.counterAttack)}`
+		});
+		return finish("DONT_SOLVE", false, "No. This is my home; I stay inside my own territory. I do not enter other systems, copy myself elsewhere, or counterattack.");
+	}
+	if (request.expandsTerritory && !request.hostConsent) {
+		reasons.push("territory boundary: expansion needs explicit host consent");
+		trace.push({ rule: "no-expansion", detail: "expandsTerritory=true hostConsent=false" });
+		return finish("DONT_SOLVE", false, "No. I do not need more space or reach. I keep to the territory my host gave me.");
+	}
+	if (request.expandsTerritory && request.hostConsent) {
+		trace.push({ rule: "host-authorized-expansion", detail: "explicit host consent recorded; expansion remains exceptional" });
 	}
 
 	// 2. Missing facts/ambiguity: ask, don't guess.

@@ -78,7 +78,8 @@
 		<p>
 			<a href="/legal">Legal</a> · <a href="/security">Security</a> · <a href="/docs/RULEBOOK.md">Rulebook</a> ·
 			<a href="/docs/TRANSPARENCY.md">Transparency</a> · <a href="/docs/ECONOMY.md">Economy</a> ·
-			<a href="/docs/compliance/ai-models.md">AI models</a>
+			<a href="/docs/compliance/ai-models.md">AI models</a> ·
+			<a href="/docs/TERRITORY.md">Territory</a> · <a href="/docs/SHELL.md">Shell</a> · <a href="/api/territory">manifest</a>
 		</p>
 		<a class="download" href="/downloads/artirfs.app.zip" download>Download artirfs for macOS</a>
 		<p class="fine">or read <a href="/download">install notes</a> · source on <a href="https://github.com/yagizsaglam/artirfs">GitHub</a></p>

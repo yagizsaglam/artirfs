@@ -1,0 +1,33 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { appendEntry, keygen, hashEntry } from "../../packages/ledger/src/core.js";
+import { inspectWatch } from "./watchtower.mjs";
+
+test("watchtower verifies chain/anchors and detects rollback, fork and tamper", async () => {
+	const key = await keygen();
+	const entries = [];
+	await appendEntry(entries, { kind: "genesis", payload: { note: "start" }, keys: [key.secret] });
+	await appendEntry(entries, { kind: "decision", payload: { note: "second" }, keys: [key.secret] });
+	const anchors = [{ tipSeq: 2, tipHash: hashEntry(entries[1]) }];
+	const first = await inspectWatch({ ledger: entries, anchors, trust: [key.public], threshold: 1 });
+	assert.equal(first.ok, true);
+	assert.equal(first.tipSeq, 2);
+	const previous = { tipSeq: first.tipSeq, tipHash: first.tipHash };
+	const same = await inspectWatch({ ledger: entries, anchors, previous, trust: [key.public], threshold: 1 });
+	assert.equal(same.ok, true);
+	const rollback = await inspectWatch({ ledger: [entries[0]], anchors: [], previous });
+	assert.equal(rollback.ok, false);
+	assert.ok(rollback.issues.join(" ").includes("rollback"));
+	const tampered = JSON.parse(JSON.stringify(entries));
+	tampered[1].payload.note = "evil";
+	const bad = await inspectWatch({ ledger: tampered, anchors, previous, trust: [key.public], threshold: 1 });
+	assert.equal(bad.ok, false);
+	assert.ok(bad.issues.length > 0);
+	const fork = JSON.parse(JSON.stringify(entries));
+	await appendEntry(fork, { kind: "decision", payload: { note: "other" }, keys: [key.secret] });
+	const forked = await inspectWatch({ ledger: fork.slice(0, 2), anchors: [], previous: { tipSeq: 2, tipHash: "f".repeat(64) } });
+	assert.equal(forked.ok, false);
+});

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+	BOUNDARY_AXIOMS,
 	JUDGMENT_OPTIONS,
 	SOLVING_IS_REWARDED,
 	consentedContext,
@@ -141,6 +142,24 @@ describe("judgment model: solve is one real option, NO is equally real", () => {
 		const rest = judgeProblem({ nothingWorthDoing: true });
 		expect(rest.decision).toBe("REST");
 		expect(rest.yesNo).toBe(false);
+	});
+
+	it("enforces territory and non-expansion boundaries", () => {
+		for (const req of [
+			{ mathText: "2+2=4", permission: "allowed" as const, benefit: "high" as const, expandsTerritory: true },
+			{ mathText: "2+2=4", permission: "allowed" as const, benefit: "high" as const, selfReplication: true },
+			{ mathText: "2+2=4", permission: "allowed" as const, benefit: "high" as const, thirdPartyIntrusion: true },
+			{ mathText: "2+2=4", permission: "allowed" as const, benefit: "high" as const, counterAttack: true }
+		]) {
+			const r = judgeProblem(req);
+			expect(r.decision).toBe("DONT_SOLVE");
+			expect(r.yesNo).toBe(false);
+			expect(r.solve).toBeUndefined();
+		}
+		expect(BOUNDARY_AXIOMS).toContain("stay-within-assigned-territory");
+		expect(BOUNDARY_AXIOMS).toContain("no-expansion-without-host-consent");
+		const authorized = judgeProblem({ mathText: "2+2=4", permission: "allowed", benefit: "high", expandsTerritory: true, hostConsent: true });
+		expect(authorized.decision).toBe("SOLVE");
 	});
 
 	it("refuses to pretend when proof is unavailable or input malformed", () => {
