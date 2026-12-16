@@ -90,3 +90,7 @@ Implemented: public home defaults `--paper:#000`, `--ink:#fff`, `--drawing-inver
 
 - Photos now move outward in all directions with horizontal/vertical/depth (Z) motion only, no turning/rotation; mostly stay on screen with some touching/crossing edges; depth recede -40..-180px.
 - Return motion smoothed with matching transform function lists and 1.05s return transition; verified monotonic smooth return to original positions.
+
+## Revision — room depth state
+
+- Unpressed stays flat 2D collage; pressing expands into a 3D room: photos recede backwards in depth (-220..-635px under 1000px perspective) while spreading in x/y, with a persistent dark radial room + perspective grid backdrop; returning restores flat seamlessly.

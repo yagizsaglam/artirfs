@@ -46,6 +46,7 @@
 	let pasteWarning = "";
 	let pasteTimer: ReturnType<typeof setTimeout> | undefined;
 	let stage: HTMLElement;
+	let roomSpaceEl: HTMLElement;
 	let markEl: HTMLElement;
 	let talkEl: HTMLElement;
 	let talkInputEl: HTMLTextAreaElement;
@@ -600,6 +601,10 @@
 		roomFront = 100 + roomItems.length + Math.max(0, ...Object.values(roomPrefs.counts));
 	}
 
+	function syncRoomSpace() {
+		if (roomSpaceEl) roomSpaceEl.classList.toggle("on", cornerOpen || roomOpen);
+	}
+
 	function prepareForEdgeMotion() {
 		shakeEnergy = 0;
 		hoveredEl = null;
@@ -638,6 +643,7 @@
 		prepareForEdgeMotion();
 		computeRoomPhotoTargets();
 		stage?.classList.add("room-out");
+		syncRoomSpace();
 		await buildRoomItems();
 		roomLoading = false;
 	}
@@ -652,6 +658,7 @@
 		} else {
 			restoreFromEdge();
 		}
+		syncRoomSpace();
 	}
 
 	function clearRoomPhotoTargets() {
@@ -673,6 +680,7 @@
 		els.forEach((el) => el.classList.add("returning"));
 		stage.classList.remove("room-out", "corner-out");
 		clearRoomPhotoTargets();
+		syncRoomSpace();
 		edgeTimer = setTimeout(() => {
 			els.forEach((el) => el.classList.remove("returning"));
 			edgeTimer = undefined;
@@ -719,10 +727,13 @@
 			const radius = Math.max(boundary * spread, len * 1.08);
 			const targetX = midX + ux * radius;
 			const targetY = midY + uy * radius;
-			// backwards in depth only; no turning, no rotation
-			const depth = -(40 + ((index * 11) % 6) * 28);
-			el.style.setProperty("--room-tx", `${(targetX - cx).toFixed(1)}px`);
-			el.style.setProperty("--room-ty", `${(targetY - cy).toFixed(1)}px`);
+			// really go back in depth; no turning, no rotation
+			const depth = -(220 + ((index * 11) % 6) * 65 + Math.round(Math.min(1, len / Math.max(1, boundary)) * 90));
+			const factor = 1000 / (1000 - depth);
+			const tx = (targetX - midX) / factor - (cx - midX);
+			const ty = (targetY - midY) / factor - (cy - midY);
+			el.style.setProperty("--room-tx", `${tx.toFixed(1)}px`);
+			el.style.setProperty("--room-ty", `${ty.toFixed(1)}px`);
 			el.style.setProperty("--room-tz", `${depth}px`);
 			el.style.setProperty("--room-rot", "0deg");
 			el.style.removeProperty("--room-rx");
@@ -878,7 +889,8 @@
 			inset: 0;
 			z-index: 1;
 			overflow: hidden;
-			perspective: 1400px;
+			perspective: 1000px;
+			perspective-origin: 50% 48%;
 		}
 		.it {
 			position: absolute;
@@ -1134,10 +1146,58 @@
 				font-size: 11px;
 			}
 		}
+		.room-space-bg {
+			position: fixed;
+			inset: 0;
+			z-index: 0;
+			pointer-events: none;
+			opacity: 0;
+			overflow: hidden;
+			transition: opacity 0.9s ease;
+			background: radial-gradient(
+				ellipse at 50% 45%,
+				color-mix(in srgb, var(--ink) 10%, var(--paper)) 0%,
+				color-mix(in srgb, var(--ink) 3%, var(--paper)) 50%,
+				var(--paper) 100%
+			);
+			box-shadow: inset 0 0 190px 50px color-mix(in srgb, var(--paper) 86%, transparent);
+		}
+		.room-space-bg.on {
+			opacity: 1;
+		}
+		.room-space-bg::before,
+		.room-space-bg::after {
+			content: "";
+			position: absolute;
+			left: -35%;
+			right: -35%;
+			background-image:
+				linear-gradient(color-mix(in srgb, var(--ink) 24%, transparent) 1px, transparent 1px),
+				linear-gradient(90deg, color-mix(in srgb, var(--ink) 24%, transparent) 1px, transparent 1px);
+			background-size: 78px 78px;
+		}
+		.room-space-bg::before {
+			bottom: -10%;
+			height: 58%;
+			transform-origin: 50% 100%;
+			transform: perspective(650px) rotateX(70deg);
+			opacity: 0.75;
+			-webkit-mask-image: linear-gradient(to top, #000 0%, transparent 88%);
+			mask-image: linear-gradient(to top, #000 0%, transparent 88%);
+		}
+		.room-space-bg::after {
+			top: -12%;
+			height: 48%;
+			transform-origin: 50% 0%;
+			transform: perspective(650px) rotateX(-70deg);
+			opacity: 0.5;
+			-webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 86%);
+			mask-image: linear-gradient(to bottom, #000 0%, transparent 86%);
+		}
 		.room-out .it,
 		.corner-out .it {
 			pointer-events: none;
-			transition: transform 1.5s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.85s ease 0.85s;
+			transition: transform 1.65s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.8s ease 1s;
 			transform: translate3d(var(--room-tx, 0px), var(--room-ty, 0px), var(--room-tz, 0px)) rotate(0deg);
 			opacity: 0;
 		}
@@ -1330,6 +1390,7 @@
 
 <main>
 	<div id="stage" class:room-out={roomOpen} class:corner-out={cornerOpen} aria-hidden="true" bind:this={stage} onclick={openRoom}></div>
+	<div class="room-space-bg" aria-hidden="true" bind:this={roomSpaceEl}></div>
 	<div id="mark" role="img" aria-label="artirfs" data-artirfs-id="mark" bind:this={markEl}>
 		<svg viewBox="0 0 1906 750" aria-hidden="true">
 			<g transform="translate(0,750) scale(0.1,-0.1)"><path d={WORDMARK_PATH} /></g>

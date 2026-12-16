@@ -403,3 +403,9 @@ Every decision gets logged here. Public, forever.
 ## 2026-12-16 (part 29) — Talk bar expands from its own place, not over the wordmark
 
 - Expanded talk bar no longer jumps to vertical center over the artirfs emblem: it stays anchored at `--talk-top` below the wordmark, and grows big horizontally (capped to stable photo bounds) and thicker downward for multiline text; only transform is horizontal centering + slight 3D tilt removal.
+
+## 2026-12-16 (part 30) — True 3D room depth on press
+
+- Pressed state now really recedes into a room: stronger stage perspective (1000px, origin 50/48%), deeper Z travel (-220 to -635px) with projection compensation so photos still spread to all directions around the screen (22 centers inside / 6 slightly beyond edges at desktop; all visible during travel), receding scale via real depth; no turning/rotation.
+- Added persistent room-space backdrop shown on press/open: theme-aware radial depth vignette + perspective ceiling/floor grid lines, fades in over 0.9s and stays while open; fades out on return. Depth fade delayed to 1s so recede is visible first; return remains smooth 1.05s with matching transform lists.
+- Pressed = 3D space (photos receding into room + room backdrop); unpressed = flat collage; click empty space/Esc returns both smoothly.
