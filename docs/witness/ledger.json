@@ -2113,5 +2113,23 @@
 				"sig": "7xmgXZqO9IcjtDIunF7NoJIvG2LdQmqmWxBpCqv5EcY3cHWMP3_PpwI7j-EhZMzL2grAEZfKX7vlZhWyr7TNBw"
 			}
 		]
+	},
+	{
+		"v": 1,
+		"seq": 46,
+		"prev": "15ed05c858c413827194b9aafa04b6bb644e9c9836104c62f13a799f3f901cf1",
+		"time": "2026-12-16T17:31:32.771Z",
+		"kind": "decision",
+		"payload": {
+			"decision": "phase1 shell live: membrane in hooks, fail-closed territory verify, 512MiB ext4 quota mounted, service 1.6 OK",
+			"territory_sha256": "56d81f120c78366154d91013974d3b45ff8083c27fd15bdc6cf5476d8511fc7c"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "uCoUgKJc1gcLV5eyDLFWcqf1Ef6uMvjLKp5gyNbkvkFbeoVDPfQE8Riav7oe2nHvvsTjLM7TYAfntXgPf0WPAQ"
+			}
+		]
 	}
 ]
