@@ -174,7 +174,7 @@
 			const { data } = await client.getSession();
 			user = data?.user ?? null;
 			await refreshPasswordStatus();
-			if (user && nextPath()) await goto(nextPath(), { invalidateAll: true });
+			if (user) await goto(nextPath() || "/", { invalidateAll: true });
 		}
 	}
 
@@ -182,6 +182,7 @@
 		await client.signOut();
 		user = null;
 		message = "signed out";
+		await goto("/", { invalidateAll: true });
 	}
 
 	async function changePassword() {
