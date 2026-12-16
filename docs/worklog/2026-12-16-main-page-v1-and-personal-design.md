@@ -60,3 +60,9 @@ Yagiz's board notes (exported 16:47):
 4. Footer buttons background same as search bar; move up so bottom distance equals left distance; open-source links start with exact text `Legal · Security · Status · Download`, each opens its own page.
 
 Implemented: public home defaults `--paper:#000`, `--ink:#fff`, `--drawing-invert:1`; drawings inverted; wordmark white; talk expands to exact viewport centre on focus; footer glass nav links `Legal · Security · Status · Download` at equal left/bottom edge; new `/status` page with live counts/models/ledger/hosters; light/dark user presets updated. Verified local headless: body rgb(0,0,0), mark white, drawing invert(1), talk expanded top/left/right 16 and centerY 500 (half of 1000), links left/bottom 43, status route 200.
+
+## Revision — hover shake local + all-edge framing + capped talk width
+
+- Hover: only the hovered photo shakes slightly; other items effectively still; quick settle; smaller hover lift.
+- Click: all items move to every side around the viewport edges (not only corners), leaving the center to the artirfs wordmark and talk bar; 3D tilt per side; toggle/Esc restores.
+- Talk bar expansion: capped to stable initial photo-cluster width (1063px at 1440px viewport, inside photo bounds 125–1261) and centered both axes.

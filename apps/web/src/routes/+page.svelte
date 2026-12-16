@@ -58,6 +58,7 @@
 	let shakeEnergy = 0;
 	let shakeRunning = false;
 	let shakeFrame = 0;
+	let hoveredEl: HTMLElement | null = null;
 
 	let items: Item[] = [];
 	let fmt = false;
@@ -149,6 +150,25 @@
 		}
 	}
 
+	function stablePhotoBounds() {
+		const tall = isTall();
+		const { w, h } = viewport();
+		const d = dims(tall, w, h);
+		let minL = Infinity;
+		let maxR = -Infinity;
+		for (const it of items) {
+			if (it.d) continue;
+			const b = boxOf(it, d.f);
+			const left = d.ox + d.k * b.l;
+			const right = left + d.k * b.w;
+			minL = Math.min(minL, left);
+			maxR = Math.max(maxR, right);
+		}
+		if (!Number.isFinite(minL)) return Math.max(300, w - 48);
+		const half = Math.min(w / 2 - minL, maxR - w / 2) - 10;
+		return Math.max(300, Math.min(w - 48, half * 2));
+	}
+
 	function sizeMark() {
 		const tall = isTall();
 		const { w, h } = viewport();
@@ -160,10 +180,12 @@
 		markEl.style.top = (h / 2).toFixed(2) + "px";
 		talkEl.style.left = "50%";
 		talkEl.style.setProperty("--talk-top", (h / 2 + mh / 2 + 36).toFixed(2) + "px");
+		talkEl.style.setProperty("--talk-expanded-width", `${stablePhotoBounds().toFixed(1)}px`);
 		if (noteEl) noteEl.style.top = (h / 2 + mh / 2 + 36 + 52).toFixed(2) + "px";
 	}
 
 	function render(animate: boolean) {
+		hoveredEl = null;
 		stage.innerHTML = "";
 		els.clear();
 		const byAngle = photoOrder(items);
@@ -221,8 +243,17 @@
 					if (e.pointerType !== "mouse") return;
 					el.style.zIndex = String(++front);
 					el.classList.add("hot");
+					hoveredEl = el;
+					shakeEnergy = Math.max(shakeEnergy, 0.55);
+					if (!shakeRunning && !reduced && !roomOpen && !cornerOpen) {
+						shakeRunning = true;
+						shakeFrame = requestAnimationFrame(shakeTick);
+					}
 				});
-				el.addEventListener("pointerleave", () => el.classList.remove("hot"));
+				el.addEventListener("pointerleave", () => {
+					el.classList.remove("hot");
+					if (hoveredEl === el) hoveredEl = null;
+				});
 			}
 		});
 		sizeMark();
@@ -285,7 +316,12 @@
 	function onPointerMove(e: PointerEvent) {
 		if (reduced || roomOpen || cornerOpen) return;
 		const movement = Math.hypot(e.movementX || 0, e.movementY || 0);
-		shakeEnergy = Math.min(1, shakeEnergy + 0.18 + movement * 0.012);
+		const over = hoveredEl;
+		if (over) {
+			shakeEnergy = Math.min(1, shakeEnergy + 0.12 + movement * 0.008);
+		} else {
+			shakeEnergy = Math.min(1, shakeEnergy + 0.03 + movement * 0.002);
+		}
 		if (!shakeRunning) {
 			shakeRunning = true;
 			shakeFrame = requestAnimationFrame(shakeTick);
@@ -293,7 +329,11 @@
 	}
 
 	function shakeTick() {
-		if (reduced || roomOpen || cornerOpen || shakeEnergy < 0.01) {
+		if (reduced || roomOpen || cornerOpen) {
+			hoveredEl = null;
+		}
+		const hot = reduced || roomOpen || cornerOpen ? null : hoveredEl;
+		if ((!hot && shakeEnergy < 0.01) || reduced || roomOpen || cornerOpen) {
 			shakeEnergy = 0;
 			shakeRunning = false;
 			els.forEach((el) => {
@@ -304,14 +344,27 @@
 			return;
 		}
 		const t = performance.now();
-		const amp = 2.6 * shakeEnergy;
+		const hotEnergy = Math.max(shakeEnergy, 0.55);
 		els.forEach((el) => {
 			const phase = Number(el.dataset.phase ?? 0);
+			const isHot = el === hot;
+			const amp = isHot ? 1.5 * hotEnergy : 0.12 * shakeEnergy;
+			const rotAmp = isHot ? 0.42 * hotEnergy : 0.02 * shakeEnergy;
 			el.style.setProperty("--shx", (Math.sin(t * 0.014 + phase) * amp).toFixed(2) + "px");
 			el.style.setProperty("--shy", (Math.cos(t * 0.017 + phase * 1.3) * amp).toFixed(2) + "px");
-			el.style.setProperty("--shr", (Math.sin(t * 0.011 + phase * 0.7) * 0.32 * shakeEnergy).toFixed(3) + "deg");
+			el.style.setProperty("--shr", (Math.sin(t * 0.011 + phase * 0.7) * rotAmp).toFixed(3) + "deg");
 		});
-		shakeEnergy *= 0.965;
+		shakeEnergy *= hot ? 0.9 : 0.86;
+		if (!hot && shakeEnergy < 0.01) {
+			shakeEnergy = 0;
+			shakeRunning = false;
+			els.forEach((el) => {
+				el.style.setProperty("--shx", "0px");
+				el.style.setProperty("--shy", "0px");
+				el.style.setProperty("--shr", "0deg");
+			});
+			return;
+		}
 		shakeFrame = requestAnimationFrame(shakeTick);
 	}
 
@@ -513,6 +566,8 @@
 			el.style.removeProperty("--room-tx");
 			el.style.removeProperty("--room-ty");
 			el.style.removeProperty("--room-rot");
+			el.style.removeProperty("--room-rx");
+			el.style.removeProperty("--room-ry");
 		});
 	}
 
@@ -528,35 +583,75 @@
 		if (!stage) return;
 		const vw = window.innerWidth;
 		const vh = window.innerHeight;
-		let index = 0;
-		els.forEach((el) => {
+		const midX = vw / 2;
+		const midY = vh / 2;
+		const entries: { el: HTMLElement; rect: DOMRect; side: "top" | "right" | "bottom" | "left"; along: number; index: number }[] = [];
+		els.forEach((el, index) => {
 			const rect = el.getBoundingClientRect();
 			const cx = rect.left + rect.width / 2;
 			const cy = rect.top + rect.height / 2;
-			const corners = [
-				{ x: 0, y: 0 },
-				{ x: vw, y: 0 },
-				{ x: 0, y: vh },
-				{ x: vw, y: vh }
-			];
-			let best = corners[0];
-			let bestD = Infinity;
-			for (const c of corners) {
-				const d = Math.hypot(c.x - cx, c.y - cy);
-				if (d < bestD) {
-					bestD = d;
-					best = c;
-				}
-			}
-			const inward = 0.28 + (index % 3) * 0.06;
-			const targetX = best.x + (best.x === 0 ? 1 : -1) * rect.width * inward;
-			const targetY = best.y + (best.y === 0 ? 1 : -1) * rect.height * inward;
-			const rot = (best.x === 0 ? -1 : 1) * (best.y === 0 ? -1 : 1) * (18 + (index % 4) * 8);
-			el.style.setProperty("--room-tx", `${(targetX - cx).toFixed(1)}px`);
-			el.style.setProperty("--room-ty", `${(targetY - cy).toFixed(1)}px`);
-			el.style.setProperty("--room-rot", `${rot}deg`);
-			index++;
+			const dx = (cx - midX) / Math.max(1, midX);
+			const dy = (cy - midY) / Math.max(1, midY);
+			const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
+			let side: "top" | "right" | "bottom" | "left";
+			if (deg >= 315 || deg < 45) side = "right";
+			else if (deg >= 45 && deg < 135) side = "bottom";
+			else if (deg >= 135 && deg < 225) side = "left";
+			else side = "top";
+			const along = side === "top" || side === "bottom" ? cx / vw : cy / vh;
+			entries.push({ el, rect, side, along, index });
 		});
+		const groups: Record<"top" | "right" | "bottom" | "left", typeof entries> = {
+			top: [],
+			right: [],
+			bottom: [],
+			left: []
+		};
+		for (const entry of entries) groups[entry.side].push(entry);
+		for (const side of ["top", "right", "bottom", "left"] as const) {
+			const list = groups[side].sort((a, b) => a.along - b.along || a.index - b.index);
+			const n = list.length;
+			list.forEach((entry, idx) => {
+				const { el, rect, index } = entry;
+				const fraction = n <= 1 ? 0.5 : 0.06 + (idx / (n - 1)) * 0.88;
+				const jitter = (((index * 37) % 11) / 11 - 0.5) * 0.035;
+				const along = Math.max(0.03, Math.min(0.97, fraction + jitter));
+				const depth = 0.05 + (index % 3) * 0.02;
+				let targetX: number;
+				let targetY: number;
+				let rot: number;
+				let rx = 0;
+				let ry = 0;
+				if (side === "left") {
+					targetX = -rect.width * depth;
+					targetY = vh * along;
+					rot = -(7 + (index % 4) * 3);
+					ry = 14 + (index % 3) * 5;
+				} else if (side === "right") {
+					targetX = vw + rect.width * depth;
+					targetY = vh * along;
+					rot = 7 + (index % 4) * 3;
+					ry = -(14 + (index % 3) * 5);
+				} else if (side === "top") {
+					targetX = vw * along;
+					targetY = -rect.height * depth;
+					rot = (index % 2 ? 1 : -1) * (5 + (index % 3) * 2);
+					rx = 14 + (index % 3) * 5;
+				} else {
+					targetX = vw * along;
+					targetY = vh + rect.height * depth;
+					rot = (index % 2 ? -1 : 1) * (5 + (index % 3) * 2);
+					rx = -(14 + (index % 3) * 5);
+				}
+				const cx = rect.left + rect.width / 2;
+				const cy = rect.top + rect.height / 2;
+				el.style.setProperty("--room-tx", `${(targetX - cx).toFixed(1)}px`);
+				el.style.setProperty("--room-ty", `${(targetY - cy).toFixed(1)}px`);
+				el.style.setProperty("--room-rot", `${rot}deg`);
+				el.style.setProperty("--room-rx", `${rx}deg`);
+				el.style.setProperty("--room-ry", `${ry}deg`);
+			});
+		}
 	}
 
 	function roomCardStyle(item: RoomItem): string {
@@ -725,8 +820,8 @@
 			overflow: hidden;
 		}
 		.it.hot .clip {
-			transform: scale(1.1);
-			box-shadow: 0 26px 48px -26px rgba(0, 0, 0, 0.5);
+			transform: scale(1.03);
+			box-shadow: 0 18px 34px -22px rgba(0, 0, 0, 0.42);
 		}
 		.it.dr .clip {
 			background: none;
@@ -766,13 +861,13 @@
 				transform: translate3d(0, 0, 0) scale(1.025) rotate(calc(var(--rot, 0deg) * -0.25));
 			}
 			84% {
-				transform: translate3d(3px, -2px, 0) scale(1) rotate(1.15deg);
+				transform: translate3d(1.4px, -1px, 0) scale(1) rotate(0.55deg);
 			}
 			91% {
-				transform: translate3d(-2px, 2px, 0) rotate(-0.8deg);
+				transform: translate3d(-1px, 1px, 0) rotate(-0.38deg);
 			}
 			96% {
-				transform: translate3d(1px, -1px, 0) rotate(0.4deg);
+				transform: translate3d(0.5px, -0.5px, 0) rotate(0.18deg);
 			}
 			100% {
 				opacity: 1;
@@ -852,7 +947,8 @@
 		.talk.expanded {
 			top: 50%;
 			transform: translate(-50%, -50%) perspective(700px) rotateX(0deg);
-			width: calc(100vw - 32px);
+			width: var(--talk-expanded-width, min(860px, calc(100vw - 48px)));
+			max-width: calc(100vw - 32px);
 			min-height: 58px;
 			padding: 16px 16px 16px 30px;
 			border-radius: 26px;
@@ -965,13 +1061,15 @@
 		.room-out .it {
 			transition: transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.8s ease;
 			transform: translate3d(var(--room-tx, 0px), var(--room-ty, 0px), 0)
-				rotate3d(1, 1, 0, var(--room-rot, 0deg)) scale(0.62);
+				perspective(900px) rotateX(var(--room-rx, 0deg)) rotateY(var(--room-ry, 0deg))
+				rotate(var(--room-rot, 0deg)) scale(0.62);
 			opacity: 0.24;
 		}
 		.corner-out .it {
 			transition: transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.8s ease;
 			transform: translate3d(var(--room-tx, 0px), var(--room-ty, 0px), 0)
-				rotate3d(1, 1, 0, var(--room-rot, 0deg)) scale(0.72);
+				perspective(900px) rotateX(var(--room-rx, 0deg)) rotateY(var(--room-ry, 0deg))
+				rotate(var(--room-rot, 0deg)) scale(0.72);
 			opacity: 0.94;
 		}
 		.corner-out .it .clip {

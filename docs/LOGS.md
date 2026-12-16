@@ -361,3 +361,10 @@ Every decision gets logged here. Public, forever.
 - Bottom-left opened-links bar replaces the single legal pill: `Legal · Security · Status · Download` capitalised, unlimited glass background identical to the talk bar, equal distance from left and bottom edges via `--site-edge: clamp(16px, 3vw, 44px)`.
 - Added public `/status` page with live open facts: DeepSeek V4.1 Flash teacher, Qwen3 14B brain, Level 0 readiness pending blind grading, registered user count, registered hosters/nodes with capabilities + last heartbeat, public home version, witness ledger seq/time, open-book links and macOS download button.
 - Docs: `docs/WEBSITE.md` and the first worklog updated with this revision; lesson draft updated for creator approval.
+
+## 2026-12-16 (part 23) — Hover-localised shake, all-edge photo framing, talk bar capped to collage bounds
+
+- Hover motion fixed: only the photo under the cursor shakes noticeably (~±1.5px / ~±0.4deg, with movement energy); all other items stay essentially still (≤0.12px / 0.02deg); faster settle; hover scale reduced 1.1 → 1.03; arrival shake keyframes reduced; reduced-motion still disables all.
+- Click-to-edges fixed: replaced nearest-corner targets with perimeter framing — every photo/drawing goes to the nearest of all four sides (top/right/bottom/left), evenly distributed along each side, tilted as 3D cards, with central wordmark/talk zone empty; verified 10 left / 10 right / 4 top / 4 bottom / 0 central at desktop; click again/Esc restores.
+- Expanded talk bar width now measured from the stable initial photo bounds (symmetric width inside photo footprint, margin 10px) instead of nearly full viewport: at 1440×1000 it expands to ~1063px (left 189, right 1251), still exactly centred vertically (centerY 500) and horizontally.
+- Board screenshots refreshed after deploy; drawings auto-cleared for next revision.
