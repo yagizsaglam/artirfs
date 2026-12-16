@@ -37,3 +37,7 @@ The teacher made the public home v1 fixed and versioned (`public-home` v1); only
 - Which model is the teacher, and does artirfs use its weights? (DeepSeek V4.1 Flash as hosted chat/API; no weights, no training; Qwen3 14B is artirfs's local Apache-2.0 brain.)
 
 Provenance: `docs/worklog/2026-12-16-main-page-v1-and-personal-design.md`, `first website/artirfs-design-*.json|md|png`, commits `95fa9a6`, `6717fe5`, `cd9becb`.
+
+## Revision added (2026-12-16 16:47 notes)
+
+Yagiz revised the same public homepage: black background + fully white logo until sign-in, black line drawings inverted to white, talk/search bar grows bigger and centres exactly horizontally and vertically when pressed, and bottom-left glass links `Legal · Security · Status · Download` with equal left/bottom edge distance. After sign-in each account keeps its own remembered design. Implemented and verified on the live site; `/status` page added with live open facts. Still awaiting creator approval before becoming a teaching lesson.
