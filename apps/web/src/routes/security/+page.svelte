@@ -39,7 +39,19 @@
 </svelte:head>
 
 <main>
-	<h1>security events</h1>
+	<h1>security</h1>
+	<section class="rules">
+		<h2>hardcoded rules</h2>
+		<ul>
+			<li><strong>No paste or drop</strong> in Level 0 writing boxes: <code>/chat</code>, the home <code>talk to artirfs</code> bar, ideas-to-creator, and the circle. The app blocks paste/drop events in code and reports attempts as metadata-only security events.</li>
+			<li><strong>Plain typed words only:</strong> no files, no images, no code fences in ideas/messages; the server rejects code blocks and invalid control characters.</li>
+			<li><strong>Human-taught only:</strong> no AI-generated artifacts as teaching; no datasets; lessons need creator approval before artirfs reads them.</li>
+			<li><strong>Keys stay in the browser:</strong> DeepSeek API keys are never stored on the artirfs server; server data uses auth, rate limits and encrypted ciphertext.</li>
+			<li class="limit"><strong>Honest limit:</strong> a web page can block paste/drop in the UI, but the server cannot prove whether text was typed or pasted. Server-side checks enforce ownership, validation, rate limits and code/content rules; they are not a keylogger.</li>
+		</ul>
+	</section>
+
+	<h2 class="events-title">security events</h2>
 	<p class="note">metadata only — no chat messages, API keys or secrets. teacher/creator only.</p>
 	<button onclick={load} disabled={loading}>{loading ? "loading…" : "refresh"}</button>
 	{#if message}<p class="msg">{message}</p>{/if}
@@ -74,6 +86,39 @@
 	}
 	h1 {
 		margin: 0;
+	}
+	h2 {
+		margin: 0.6rem 0 0;
+		font-size: 1rem;
+	}
+	.events-title {
+		margin-top: 1.4rem;
+	}
+	.rules {
+		border: 1px solid #e2e0da;
+		border-radius: 10px;
+		padding: 0.75rem 0.9rem 0.75rem 1.9rem;
+		background: #faf9f6;
+	}
+	.rules h2 {
+		margin: 0 0 0.45rem -1rem;
+	}
+	.rules ul {
+		margin: 0;
+		padding-left: 0;
+		list-style: none;
+		font-size: 0.86rem;
+		line-height: 1.5;
+	}
+	.rules li {
+		margin-bottom: 0.4rem;
+	}
+	.rules li.limit {
+		color: #666;
+	}
+	.rules code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 0.78rem;
 	}
 	.note,
 	.meta {

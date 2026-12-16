@@ -79,3 +79,9 @@ Implemented: public home defaults `--paper:#000`, `--ink:#fff`, `--drawing-inver
 ## Revision — solid inverted talk bar, no arrow
 
 - Talk/search bar now solid white with black text on black public home, solid black with light text on light personal backgrounds; removed arrow button; Enter submits.
+
+## Revision — multiline talk bar, paste hardcoded on home, glass bar with full-ink text
+
+- Talk bar wraps long text downward and grows thicker; Enter sends, Shift+Enter newline; arrow button stays removed.
+- Home talk bar now blocks paste/drop in code, reports metadata-only security events, shows warning; server rejects invalid control characters/code fences; `/security` lists hardcoded rules.
+- Transparent glass bar restored; writing text/placeholder is full ink (white on dark public home, black on light personal designs), opacity 1.

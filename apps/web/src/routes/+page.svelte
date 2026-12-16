@@ -42,9 +42,13 @@
 	let talkMessage = "";
 	let sending = false;
 	let talkFocused = false;
+	let pasteBlocked = false;
+	let pasteWarning = "";
+	let pasteTimer: ReturnType<typeof setTimeout> | undefined;
 	let stage: HTMLElement;
 	let markEl: HTMLElement;
 	let talkEl: HTMLElement;
+	let talkInputEl: HTMLTextAreaElement;
 	let noteEl: HTMLElement;
 
 	let roomOpen = false;
@@ -371,6 +375,66 @@
 			return;
 		}
 		shakeFrame = requestAnimationFrame(shakeTick);
+	}
+
+	function resizeTalkInput() {
+		if (!talkInputEl) return;
+		talkInputEl.style.height = "auto";
+		const max = Math.min(360, Math.round(window.innerHeight * 0.42));
+		const next = Math.min(Math.max(22, talkInputEl.scrollHeight), max);
+		talkInputEl.style.height = `${next}px`;
+	}
+
+	function reportTalkSafety(type: "paste_blocked" | "drop_blocked", detail: string) {
+		try {
+			void fetch("/api/security/report", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ type, path: "/home-talk", detail })
+			}).catch(() => {});
+		} catch {
+			/* best effort */
+		}
+	}
+
+	function noteTalkPaste(kind: "paste_blocked" | "drop_blocked") {
+		const first = !pasteBlocked;
+		pasteBlocked = true;
+		pasteWarning = kind === "paste_blocked" ? "paste is off at level 0 — type it in plain words." : "drop is off at level 0 — type it in plain words.";
+		if (pasteTimer) clearTimeout(pasteTimer);
+		pasteTimer = setTimeout(() => {
+			pasteBlocked = false;
+			pasteWarning = "";
+		}, 2800);
+		if (first) reportTalkSafety(kind, kind === "paste_blocked" ? "paste rejected in home talk bar" : "drop rejected in home talk bar");
+	}
+
+	function blockTalkPaste(e: ClipboardEvent) {
+		e.preventDefault();
+		noteTalkPaste("paste_blocked");
+	}
+
+	function blockTalkBeforeInput(e: InputEvent) {
+		const type = e.inputType ?? "";
+		if (type.startsWith("insertFromDrop")) {
+			e.preventDefault();
+			noteTalkPaste("drop_blocked");
+		} else if (type.startsWith("insertFromPaste") || type === "insertFromYank") {
+			e.preventDefault();
+			noteTalkPaste("paste_blocked");
+		}
+	}
+
+	function blockTalkDrop(e: DragEvent) {
+		e.preventDefault();
+		noteTalkPaste("drop_blocked");
+	}
+
+	function onTalkKeydown(e: KeyboardEvent) {
+		if (e.key === "Enter" && !e.shiftKey) {
+			e.preventDefault();
+			if (!sending) (e.currentTarget as HTMLTextAreaElement).form?.requestSubmit();
+		}
 	}
 
 	function roomKey(): string {
@@ -760,6 +824,9 @@
 		const text = ideaText.trim();
 		if (!text || sending) return;
 		ideaText = "";
+		pasteWarning = "";
+		await tick();
+		resizeTalkInput();
 		if (!user) {
 			talkMessage = "artirfs is at level 0 and starts talking at level 1.";
 			return;
@@ -794,6 +861,8 @@
 			} else {
 				start();
 			}
+			await tick();
+			resizeTalkInput();
 		})();
 		addEventListener("resize", onResize);
 		addEventListener("pointermove", onPointerMove, { passive: true });
@@ -817,6 +886,7 @@
 			removeEventListener("storage", onStorage);
 			if (shakeFrame) cancelAnimationFrame(shakeFrame);
 			if (edgeTimer) clearTimeout(edgeTimer);
+			if (pasteTimer) clearTimeout(pasteTimer);
 			localPics.forEach((pic) => URL.revokeObjectURL(pic.url));
 		};
 	});
@@ -968,11 +1038,20 @@
 			align-items: center;
 			width: min(380px, calc(100vw - 48px));
 			padding: 10px 22px;
-			border: 0;
+			border: 1px solid rgba(255, 255, 255, 0.4);
+			border-color: color-mix(in srgb, var(--ink) 30%, transparent);
 			border-radius: 999px;
-			background: var(--ink);
-			color: var(--paper);
+			background: linear-gradient(145deg, rgba(20, 20, 20, 0.5), rgba(20, 20, 20, 0.22));
+			background: linear-gradient(
+				145deg,
+				color-mix(in srgb, var(--paper) 42%, transparent),
+				color-mix(in srgb, var(--paper) 18%, transparent)
+			);
+			backdrop-filter: blur(26px) saturate(1.35);
+			-webkit-backdrop-filter: blur(26px) saturate(1.35);
 			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.35) inset,
+				0 -1px 0 rgba(255, 255, 255, 0.12) inset,
 				0 18px 42px -22px rgba(0, 0, 0, 0.55),
 				0 3px 10px -5px rgba(0, 0, 0, 0.3);
 			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -985,7 +1064,8 @@
 				padding 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
 				min-height 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
 				border-radius 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
-				box-shadow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+				box-shadow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+				background 0.35s ease;
 		}
 		.talk.expanded {
 			top: 50%;
@@ -995,11 +1075,19 @@
 			min-height: 58px;
 			padding: 16px 26px;
 			border-radius: 26px;
+			background: linear-gradient(145deg, rgba(20, 20, 20, 0.58), rgba(20, 20, 20, 0.3));
+			background: linear-gradient(
+				145deg,
+				color-mix(in srgb, var(--paper) 55%, transparent),
+				color-mix(in srgb, var(--paper) 28%, transparent)
+			);
 			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.4) inset,
+				0 -1px 0 rgba(255, 255, 255, 0.12) inset,
 				0 30px 70px -28px rgba(0, 0, 0, 0.6),
 				0 8px 18px -8px rgba(0, 0, 0, 0.3);
 		}
-		.talk input {
+		.talk textarea {
 			flex: 1;
 			min-width: 0;
 			border: 0;
@@ -1007,14 +1095,22 @@
 			background: transparent;
 			font: inherit;
 			font-size: 13px;
-			color: var(--paper);
+			line-height: 1.45;
+			color: var(--ink);
 			padding: 0;
+			margin: 0;
+			resize: none;
+			overflow-x: hidden;
+			overflow-y: auto;
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+			max-height: min(42vh, 360px);
 		}
-		.talk input::placeholder {
-			color: var(--paper);
-			opacity: 0.68;
+		.talk textarea::placeholder {
+			color: var(--ink);
+			opacity: 1;
 		}
-		.talk.expanded input {
+		.talk.expanded textarea {
 			font-size: 16px;
 		}
 		.talk-note {
@@ -1281,18 +1377,26 @@
 		</svg>
 	</div>
 	<form class="talk" class:expanded={talkFocused || ideaText.length > 0} data-artirfs-id="talk" bind:this={talkEl} onsubmit={submitIdea}>
-		<input
+			<textarea
+			bind:this={talkInputEl}
 			bind:value={ideaText}
-			type="text"
+			rows="1"
+			maxlength="2000"
 			placeholder="talk to artirfs"
 			autocomplete="off"
 			aria-label="talk to artirfs"
+			oninput={resizeTalkInput}
+			onbeforeinput={blockTalkBeforeInput}
+			onpaste={blockTalkPaste}
+			ondragover={blockTalkDrop}
+			ondrop={blockTalkDrop}
+			onkeydown={onTalkKeydown}
 			onfocus={() => (talkFocused = true)}
 			onblur={() => (talkFocused = false)}
-		/>
+		></textarea>
 	</form>
-	{#if talkMessage}
-		<p class="talk-note" bind:this={noteEl}>{talkMessage}</p>
+	{#if pasteWarning || talkMessage}
+		<p class="talk-note" role="status" bind:this={noteEl}>{pasteWarning || talkMessage}</p>
 	{/if}
 	<nav class="site-links" aria-label="site links" data-artirfs-id="legal">
 		<a href="/legal">Legal</a><span class="dot" aria-hidden="true">·</span>

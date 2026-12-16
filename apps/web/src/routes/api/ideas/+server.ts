@@ -8,7 +8,11 @@ import { logSecurityEvent } from "#lib/server/security";
 import { checkRateLimit, rateLimitKey } from "#lib/server/rate-limit";
 
 const ideaSchema = z.object({
-	message: z.string().min(1).max(2000)
+	message: z
+		.string()
+		.min(1)
+		.max(2000)
+		.refine((value) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value), "invalid control characters")
 });
 
 async function teacherSession(request: Request) {

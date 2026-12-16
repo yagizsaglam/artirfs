@@ -386,3 +386,10 @@ Every decision gets logged here. Public, forever.
 - `talk to artirfs` bar is now solid `var(--ink)` with text/placeholder `var(--paper)`: full white with black text on the black public home, full black with light text on light personal designs; glass/transparency/border removed. Dark theme preset overrides updated.
 - Removed the arrow submit button entirely; the bar is a clean text field, Enter still submits.
 - Verified computed style: bg rgb(255,255,255), color rgb(0,0,0), backdrop none, border none, input+placeholder black, 0 buttons.
+
+## 2026-12-16 (part 27) — Multiline talk bar, home paste hardcoded, transparent bar restored with full-ink text
+
+- Home `talk to artirfs` is now a wrapping `<textarea>`: long text wraps downward, bar grows thicker (auto-height up to 42vh/360px, internal scroll after), stays centered; Enter submits, Shift+Enter newline; arrow button remains removed. Verified 280 chars → 3 lines, bar height 44 → 104px, no horizontal overflow.
+- Paste/drop hardcoded on home talk bar: `onpaste`, `onbeforeinput` (insertFromPaste/insertFromDrop/insertFromYank), `dragover`/`drop` preventDefault; warning shown; attempt reported as metadata-only security event (`/api/security/report`, path `/home-talk`). `/api/ideas` rejects invalid control characters + code fences. Home bar previously lacked paste guards (chat/ideas-to-creator/circle already had them).
+- `/security` page now lists hardcoded rules (no paste/drop in Level 0 writing boxes, plain typed words, human-taught only, browser keys) and the honest limit that the server cannot prove whether text was typed or pasted.
+- Restored transparent glass talk bar (adaptive `color-mix` of `--paper` + backdrop blur + ink border); only the writing text/placeholder is full `var(--ink)` (full white on black public home, full black on light designs) with placeholder opacity 1. Dark theme preset override updated; arrow stays gone.

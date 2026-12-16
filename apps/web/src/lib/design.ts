@@ -110,17 +110,6 @@ body :where(dialog, .box, .settings, .data-card, .memory-card, .rec-card, .rec-c
   color: #f2f4f8 !important;
   border-color: #2b3242 !important;
 }
-body :where(.talk) {
-  background: #f2f4f8 !important;
-  color: #0c0e13 !important;
-}
-body :where(.talk input) {
-  color: #0c0e13 !important;
-}
-body :where(.talk input::placeholder) {
-  color: #0c0e13 !important;
-  opacity: 0.68 !important;
-}
 body :where(.room) {
   background: radial-gradient(ellipse at 50% 42%, #151b27 0%, #0c1017 55%, #05070a 100%) !important;
   color: #f2f4f8 !important;
