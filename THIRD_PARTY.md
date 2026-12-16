@@ -28,4 +28,10 @@ shasum -a 256 ~/models/Qwen3-14B-Q4_K_M.gguf
 
 Trademark: "Qwen" is used only to factually name the model. artirfs is not affiliated with or endorsed by the Qwen team, and no Qwen marks are used as artirfs branding — Apache-2.0 grants no trademark rights.
 
-Hosted APIs (DeepSeek) are services under their own terms, not self-hosted weights, and are not covered by this file.
+## Hosted API — DeepSeek teacher (not weights)
+
+- **Used as:** Level 0 teacher chat and drafting assistant, model locked to `deepseek-flash` (DeepSeek V4.1 Flash).
+- **Weights:** none downloaded, stored, modified, fine-tuned, embedded or distributed; nothing in this file covers DeepSeek weights because we do not run or ship them.
+- **Key flow:** each person uses their own DeepSeek API key; for the web chat/design dock it stays in their browser and goes only to `api.deepseek.com`.
+- **Terms:** DeepSeek's Terms of Use, Open Platform Terms of Service and Privacy Policy apply; links checked 2026-12-16 in `docs/compliance/ai-models.md`. No other AI model provider is used for teaching or drafting.
+- **Not legal advice:** hosted API use still requires terms/privacy/copyright review; see `docs/compliance/ai-models.md`.

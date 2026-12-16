@@ -29,7 +29,7 @@
 	<section>
 		<h2>data & privacy</h2>
 		<p>Minimum data. Your name, user code and trust points live on the artirfs server if you have an account. Chats and memory stay in your browser (local mode) or encrypted on the server (server mode). Your DeepSeek API key stays in your browser and goes only to DeepSeek. No tracking, no ads, no selling data.</p>
-		<p>Read <a href="/docs/PAPER.md">the paper</a>, <a href="/docs/RULEBOOK.md">the rulebook</a>, <a href="/docs/LOGS.md">the logs</a> and <a href="/docs/SECURITY.md">security</a>.</p>
+		<p>Read <a href="/docs/PAPER.md">the paper</a>, <a href="/docs/RULEBOOK.md">the rulebook</a>, <a href="/docs/LOGS.md">the logs</a> and <a href="/docs/SECURITY.md">security</a> and <a href="/docs/TEACHER.md">the teacher</a>.</p>
 	</section>
 
 	<footer>

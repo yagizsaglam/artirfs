@@ -38,3 +38,7 @@ node tools/legal/legal.mjs --feature '{"name":"artifacts registry v0.1","collect
 ```
 
 - Phase 3 (ongoing): the long tail — expand toward every country, official sources first
+
+## AI models & hosted services
+
+- [ai-models.md](ai-models.md) — which models artirfs uses (Qwen3 14B local brain; DeepSeek hosted teacher API), why hosted chatbot use is not weight use/training, terms/privacy caveats, copyright checklist. Not legal advice.

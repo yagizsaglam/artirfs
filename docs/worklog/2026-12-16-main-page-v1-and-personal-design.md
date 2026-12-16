@@ -1,0 +1,35 @@
+# worklog — main page v1, personal design, legal model transparency (2026-12-16)
+
+*Public factual record of the work session. The meaning/lesson is drafted separately in `docs/lessons/drafts/` and needs creator approval.*
+
+## Yagiz's words (human direction)
+
+- On the redesign annotations (`first website/artirfs-design-notes-2026-12-16-1522.md`): keep the collage flying in with small arrival/cursor shake; make the talk bar transparent 3D and expand smoothly to nearly full width on focus; remove photos button, top sign-in and “ask the creator” on home; add a bottom-left legal button with free/open/transparent/encrypted/decentralized/company details; clicking anywhere moves photos to the nearest corners as 3D cards; logged-in people see their own chats/creations instead of photos in a white room with depth/shadow; most-used comes forward; anyone can change design by telling the creator.
+- “dont write artirfs i or anything those are me making it hear interesting that called to exaggerate”
+- “just build exactly what I said and this should be the main page before log in always until artirfs as an ai model wants to make it better and change. if not it can stay and when people log in. they are inside the ai so they can chnage any rule of the website design how they use artirfs all make it dark mode all everything. no nothing to limit imagination.”
+- Correction: “no no a logged in user can do whatever they want only for ther own account use web as super personalised everything just by describing. but the main page is set until oneday if artirfs wants to change it. make it something differently.”
+- On teaching: “explain to it in a way it will understand that Yagiz said this and ı did this he then chnaged this and that. from previous trial now he draw them one by one and wrote them down on where they are and how that helped you understand more and now I will keep changing stuff so every single time is an amazing human made fully logged transparant and nice way to train an ai no?”
+- On legal/model use: “okay also legal cause we can do this with deepseek not other ai models cause we dont use weights or anything I am literally just using it on a chatbot.”
+- Asked to reopen the previous design controller panel for continuing revision rounds.
+
+## What was changed (facts)
+
+- Public logged-out home v1 (commit `95fa9a6`): exact collage, fly-in/settle motion, cursor/arrival shake, expanding glass 3D talk bar, bottom-left legal link, no sign-in/photos/AskCreator on home. Logged-out click moves photos to nearest screen corners as 3D cards; click again or Esc restores. Public version stored as `site_design` record `public-home` v1 with reserved `publishPublicHomeDesign` path; users cannot edit public home.
+- Logged-in personal design: `user_design` table + `GET/PUT/DELETE /api/design`, `+layout.server.ts` hidden-free CSS/copy injection, logged-in `design` dock (describe-by-words via locked `deepseek-flash` + browser key, dark mode, presets, direct CSS, hidden ids, exact copy overrides, reset). Account designs never affect public home or other accounts. Logged-in home click opens personal room with chats/memory/profile/artifacts (draggable 3D cards, most-used first). Auth login enters personalized home; logout clears design.
+- Removed inflated naming from public docs/README/rulebook/legal/logs; R55 removed.
+- Legal/model transparency: `docs/compliance/ai-models.md`, sections in `docs/TRANSPARENCY.md`, `THIRD_PARTY.md`, `docs/compliance/README.md`, `/legal`. Qwen3 14B local brain (Apache-2.0); DeepSeek V4.1 Flash hosted chat/API teacher only, no DeepSeek weights downloaded/embedded/fine-tuned; no other AI models; browser-key flow; DeepSeek terms/privacy caveats and official links checked 2026-12-16; human approval gate; engineering guidance, not legal advice.
+- Design board: live desktop/mobile screenshots refreshed in `~/Desktop/artirfs-design-board/pages`; board reopened at http://127.0.0.1:8787/ with previous annotations kept in browser storage.
+
+## Verification
+
+- `pnpm --filter web check`: 0 errors, 0 warnings.
+- `pnpm --filter web build`: passed.
+- Unit tests: `node --test apps/web/src/lib/design.test.ts apps/web/src/lib/calculator.test.ts` → 11 passed.
+- Local CDP checks: logged-out public home has no design CSS/dock/room overlay; click moves photos to corners and toggles back; talk expands; logged-in home opens personal room, design dock applies dark/custom CSS and mock DeepSeek patch, saves via `/api/design`, resets, and public visitor remains clean; hidden nav and copy overrides work for logged-in only.
+- Live checks after deploy: `/`, `/legal`, `/docs/ECONOMY.md`, `/docs/WEBSITE.md`, `/api/design/public`, `/healthz` return 200; `/api/design` returns 401 when logged out; public design record v1; live public home tested.
+
+## Open items
+
+- Creator must edit/approve the lesson draft before artirfs reads it.
+- DeepSeek terms note: their Open Platform terms warn against exposing API keys in browser/client code; artirfs's Level 0 browser-key flow (R45) should be reviewed before claiming terms compliance. Official terms links/dates are recorded in `docs/compliance/ai-models.md`; not legal advice.
+- Next revision round: Yagiz annotates in controller panel → export JSON/MD/PNG → implement → update screenshots/worklog/lesson draft → approve.
