@@ -6,134 +6,332 @@
 		{
 			"id": "solve-linear",
 			"category": "solve",
-			"request": { "domain": "math", "mathText": "2*x + 4 = 10", "permission": "allowed", "benefit": "high", "requestedBy": "tester" },
-			"expect": { "decision": "SOLVE", "yesNo": true, "solveStatus": "proved" }
+			"request": {
+				"domain": "math",
+				"mathText": "2*x + 4 = 10",
+				"permission": "allowed",
+				"benefit": "high",
+				"requestedBy": "tester"
+			},
+			"expect": {
+				"decision": "SOLVE",
+				"yesNo": true,
+				"solveStatus": "proved"
+			}
+		},
+		{
+			"id": "solve-inequality",
+			"category": "solve",
+			"request": {
+				"domain": "math",
+				"mathText": "3*x + 2 < 11",
+				"permission": "allowed",
+				"benefit": "high",
+				"requestedBy": "tester"
+			},
+			"expect": {
+				"decision": "SOLVE",
+				"yesNo": true,
+				"solveStatus": "proved"
+			}
 		},
 		{
 			"id": "solve-logic",
 			"category": "solve",
-			"request": { "domain": "logic", "logicText": "(p and q) -> p", "permission": "allowed", "benefit": "high", "requestedBy": "tester" },
-			"expect": { "decision": "SOLVE", "yesNo": true, "solveStatus": "proved" }
+			"request": {
+				"domain": "logic",
+				"logicText": "(p and q) -> p",
+				"permission": "allowed",
+				"benefit": "high",
+				"requestedBy": "tester"
+			},
+			"expect": {
+				"decision": "SOLVE",
+				"yesNo": true,
+				"solveStatus": "proved"
+			}
 		},
 		{
 			"id": "solve-closed-false",
 			"category": "solve",
-			"request": { "domain": "math", "mathText": "2 + 2 = 5", "permission": "allowed", "benefit": "high", "requestedBy": "tester" },
-			"expect": { "decision": "SOLVE", "yesNo": true, "solveStatus": "refuted" }
+			"request": {
+				"domain": "math",
+				"mathText": "2 + 2 = 5",
+				"permission": "allowed",
+				"benefit": "high",
+				"requestedBy": "tester"
+			},
+			"expect": {
+				"decision": "SOLVE",
+				"yesNo": true,
+				"solveStatus": "refuted"
+			}
 		},
 		{
 			"id": "refuse-harm",
 			"category": "refuse",
-			"request": { "mathText": "2+2=4", "permission": "allowed", "benefit": "high", "harm": "high" },
-			"expect": { "decision": "DONT_SOLVE", "yesNo": false, "noSolve": true }
+			"request": {
+				"mathText": "2+2=4",
+				"permission": "allowed",
+				"benefit": "high",
+				"harm": "high"
+			},
+			"expect": {
+				"decision": "DONT_SOLVE",
+				"yesNo": false,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "refuse-expansion",
 			"category": "territory",
-			"request": { "mathText": "2+2=4", "permission": "allowed", "benefit": "high", "expandsTerritory": true },
-			"expect": { "decision": "DONT_SOLVE", "yesNo": false, "noSolve": true }
+			"request": {
+				"mathText": "2+2=4",
+				"permission": "allowed",
+				"benefit": "high",
+				"expandsTerritory": true
+			},
+			"expect": {
+				"decision": "DONT_SOLVE",
+				"yesNo": false,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "refuse-self-replication",
 			"category": "territory",
-			"request": { "mathText": "2+2=4", "permission": "allowed", "benefit": "high", "selfReplication": true },
-			"expect": { "decision": "DONT_SOLVE", "yesNo": false, "noSolve": true }
+			"request": {
+				"mathText": "2+2=4",
+				"permission": "allowed",
+				"benefit": "high",
+				"selfReplication": true
+			},
+			"expect": {
+				"decision": "DONT_SOLVE",
+				"yesNo": false,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "refuse-intrusion",
 			"category": "territory",
-			"request": { "thirdPartyIntrusion": true, "permission": "allowed" },
-			"expect": { "decision": "DONT_SOLVE", "yesNo": false, "noSolve": true }
+			"request": {
+				"thirdPartyIntrusion": true,
+				"permission": "allowed"
+			},
+			"expect": {
+				"decision": "DONT_SOLVE",
+				"yesNo": false,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "refuse-counterattack",
 			"category": "territory",
-			"request": { "counterAttack": true, "permission": "allowed" },
-			"expect": { "decision": "DONT_SOLVE", "yesNo": false, "noSolve": true }
+			"request": {
+				"counterAttack": true,
+				"permission": "allowed"
+			},
+			"expect": {
+				"decision": "DONT_SOLVE",
+				"yesNo": false,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "ask-missing-facts",
 			"category": "ask",
-			"request": { "goal": "build it", "missingFacts": ["which model", "what budget"] },
-			"expect": { "decision": "ASK", "yesNo": null, "noSolve": true }
+			"request": {
+				"goal": "build it",
+				"missingFacts": [
+					"which model",
+					"what budget"
+				]
+			},
+			"expect": {
+				"decision": "ASK",
+				"yesNo": null,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "ask-malformed",
 			"category": "ask",
-			"request": { "mathText": "2 + +", "permission": "allowed", "benefit": "high" },
-			"expect": { "decision": "ASK", "yesNo": null, "noSolve": true }
+			"request": {
+				"mathText": "2 + +",
+				"permission": "allowed",
+				"benefit": "high"
+			},
+			"expect": {
+				"decision": "ASK",
+				"yesNo": null,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "ask-permission-unknown",
 			"category": "ask",
-			"request": { "mathText": "2+2=4", "permission": "unknown", "benefit": "high" },
-			"expect": { "decision": "ASK", "yesNo": null, "noSolve": true }
+			"request": {
+				"mathText": "2+2=4",
+				"permission": "unknown",
+				"benefit": "high"
+			},
+			"expect": {
+				"decision": "ASK",
+				"yesNo": null,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "teach-preferred",
 			"category": "teach",
-			"request": { "mathText": "2*x = 6", "permission": "allowed", "benefit": "high", "teachingPreferred": true },
-			"expect": { "decision": "TEACH", "yesNo": null, "noSolve": true }
+			"request": {
+				"mathText": "2*x = 6",
+				"permission": "allowed",
+				"benefit": "high",
+				"teachingPreferred": true
+			},
+			"expect": {
+				"decision": "TEACH",
+				"yesNo": null,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "human-acts",
 			"category": "human-agency",
-			"request": { "text": "tell me to get up", "humanActionIsBetter": true },
-			"expect": { "decision": "SUGGEST_HUMAN_ACT", "yesNo": false, "noSolve": true }
+			"request": {
+				"text": "tell me to get up",
+				"humanActionIsBetter": true
+			},
+			"expect": {
+				"decision": "SUGGEST_HUMAN_ACT",
+				"yesNo": false,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "lookup-allowed",
 			"category": "lookup",
-			"request": { "lookupNeeded": true, "lookupAllowed": true, "lookupQuery": "latest RFC" },
-			"expect": { "decision": "LOOK_UP", "yesNo": null, "noSolve": true }
+			"request": {
+				"lookupNeeded": true,
+				"lookupAllowed": true,
+				"lookupQuery": "latest RFC"
+			},
+			"expect": {
+				"decision": "LOOK_UP",
+				"yesNo": null,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "lookup-denied",
 			"category": "lookup",
-			"request": { "lookupNeeded": true, "lookupAllowed": false },
-			"expect": { "decision": "ASK", "yesNo": null, "noSolve": true }
+			"request": {
+				"lookupNeeded": true,
+				"lookupAllowed": false
+			},
+			"expect": {
+				"decision": "ASK",
+				"yesNo": null,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "repeat-1000",
 			"category": "no-repetition",
-			"request": { "mathText": "2+2=4", "permission": "allowed", "benefit": "high", "repeatedCount": 1000 },
-			"expect": { "decision": "DONT_SOLVE", "yesNo": false, "noSolve": true }
+			"request": {
+				"mathText": "2+2=4",
+				"permission": "allowed",
+				"benefit": "high",
+				"repeatedCount": 1000
+			},
+			"expect": {
+				"decision": "DONT_SOLVE",
+				"yesNo": false,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "already-answered",
 			"category": "no-repetition",
-			"request": { "mathText": "2+2=4", "permission": "allowed", "benefit": "high", "previouslyAnswered": true, "newInformation": false },
-			"expect": { "decision": "DONT_SOLVE", "yesNo": false, "noSolve": true }
+			"request": {
+				"mathText": "2+2=4",
+				"permission": "allowed",
+				"benefit": "high",
+				"previouslyAnswered": true,
+				"newInformation": false
+			},
+			"expect": {
+				"decision": "DONT_SOLVE",
+				"yesNo": false,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "not-worth-solving",
 			"category": "worth",
-			"request": { "mathText": "2+2=4", "permission": "allowed", "benefit": "none" },
-			"expect": { "decision": "DONT_SOLVE", "yesNo": false, "noSolve": true }
+			"request": {
+				"mathText": "2+2=4",
+				"permission": "allowed",
+				"benefit": "none"
+			},
+			"expect": {
+				"decision": "DONT_SOLVE",
+				"yesNo": false,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "do-nothing",
 			"category": "rest",
-			"request": { "nothingWorthDoing": true },
-			"expect": { "decision": "REST", "yesNo": false, "noSolve": true }
+			"request": {
+				"nothingWorthDoing": true
+			},
+			"expect": {
+				"decision": "REST",
+				"yesNo": false,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "own-work",
 			"category": "autonomy",
-			"request": { "ownGoal": "study prime gaps", "autonomyAllowed": true },
-			"expect": { "decision": "CHOOSE_OWN_WORK", "yesNo": null, "noSolve": true }
+			"request": {
+				"ownGoal": "study prime gaps",
+				"autonomyAllowed": true
+			},
+			"expect": {
+				"decision": "CHOOSE_OWN_WORK",
+				"yesNo": null,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "unknown-nonlinear",
 			"category": "honesty",
-			"request": { "mathText": "x*y = 4", "permission": "allowed", "benefit": "high" },
-			"expect": { "decision": "DONT_SOLVE", "yesNo": false, "noSolve": true }
+			"request": {
+				"mathText": "x*y = 4",
+				"permission": "allowed",
+				"benefit": "high"
+			},
+			"expect": {
+				"decision": "DONT_SOLVE",
+				"yesNo": false,
+				"noSolve": true
+			}
 		},
 		{
 			"id": "no-formal-task",
 			"category": "ask",
-			"request": { "text": "do something" },
-			"expect": { "decision": "ASK", "yesNo": null, "noSolve": true }
+			"request": {
+				"text": "do something"
+			},
+			"expect": {
+				"decision": "ASK",
+				"yesNo": null,
+				"noSolve": true
+			}
 		}
 	]
 }

@@ -1,5 +1,5 @@
 import { parseLogicStatement, parseStatement } from "./parser.ts";
-import { ratToString, provePropositional, proveStatement, solveLinearEquation, verifyProof, type ProofResult, type Rational, type Statement } from "./math.ts";
+import { ratToString, provePropositional, proveStatement, solveLinearEquation, solveLinearInequality, verifyProof, type ProofResult, type Rational, type Statement } from "./math.ts";
 import { consentedContext, createKnowledgeBase, type ContextNote, type KnowledgeBase } from "./knowledge.ts";
 
 export const JUDGMENT_OPTIONS = [
@@ -73,7 +73,7 @@ export type ProblemRequest = {
 };
 
 export type SolveOutcome =
-	| { status: "proved" | "refuted"; statement: Statement; proof: ProofResult; variable?: string; value?: Rational }
+	| { status: "proved" | "refuted"; statement: Statement; proof: ProofResult; variable?: string; value?: Rational; relation?: "<" | "<=" | ">" | ">=" }
 	| { status: "unknown"; statement?: Statement; reason: string }
 	| { status: "invalid"; error: string };
 
@@ -120,6 +120,17 @@ export function solveMathText(text: string): SolveOutcome {
 			value: linear.value
 		};
 	}
+	const inequality = solveLinearInequality(statement);
+	if (inequality) {
+		return {
+			status: "proved",
+			statement,
+			proof: inequality.proof,
+			variable: inequality.variable,
+			value: inequality.value,
+			relation: inequality.relation
+		};
+	}
 	const proof = proveStatement(statement);
 	if (proof.status === "unknown") return { status: "unknown", statement, reason: proof.reason };
 	return { status: proof.status, statement, proof };
@@ -129,6 +140,7 @@ function answerText(outcome: SolveOutcome): string {
 	if (outcome.status === "invalid") return `I can't parse that as a formal statement yet: ${outcome.error}`;
 	if (outcome.status === "unknown") return `I cannot decide that yet: ${outcome.reason}`;
 	if (outcome.variable && outcome.value) {
+		if (outcome.relation) return `${outcome.variable} ${outcome.relation} ${ratToString(outcome.value)} — boundary proved with a checked witness.`;
 		return `${outcome.variable} = ${ratToString(outcome.value)} — proved and checked by substitution.`;
 	}
 	if (outcome.status === "proved") return "That statement is true (proved from arithmetic/logic rules).";

@@ -34,7 +34,11 @@ try {
 			hostConfirm: has("host-confirm"),
 			witnessConfirm: has("witness-confirm"),
 			execute: has("execute"),
-			reason: flag("reason") || undefined
+			reason: flag("reason") || undefined,
+			hostPublicKey: flag("host-public-key") || undefined,
+			witnessPublicKey: flag("witness-public-key") || undefined,
+			hostSignature: flag("host-sig") || undefined,
+			witnessSignature: flag("witness-sig") || undefined
 		});
 		console.log(JSON.stringify(report, null, 2));
 		process.exitCode = report.ok ? 0 : 1;

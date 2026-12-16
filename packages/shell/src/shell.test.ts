@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { evaluateOpening } from "./membrane.ts";
 import { soloLockdown } from "./lockdown.ts";
-import { selfSeal } from "./seal.ts";
+import { generateSealKeypair, selfSeal, signSealApproval, verifySealApproval } from "./seal.ts";
 import { territoryFootprint, verifyTerritory } from "./territory.ts";
 
 describe("territory manifest", () => {
@@ -104,6 +104,41 @@ describe("solo lockdown and self-seal", () => {
 		expect(r.ok).toBe(false);
 		expect(r.refusedReason).toContain("sandbox");
 		expect(fs.existsSync(path.join(dir, "keys", "node.key"))).toBe(true);
+		fs.rmSync(dir, { recursive: true, force: true });
+	});
+
+	it("supports cryptographic host + witness approval signatures for self-seal", () => {
+		const dir = sandbox();
+		const host = generateSealKeypair();
+		const witness = generateSealKeypair();
+		const reason = "compromise drill";
+		const msgSig = signSealApproval(host.privateKey, dir, reason);
+		expect(verifySealApproval(host.publicKey, dir, reason, msgSig)).toBe(true);
+		expect(verifySealApproval(witness.publicKey, dir, reason, msgSig)).toBe(false);
+		const bad = selfSeal({
+			dir,
+			hostConfirm: true,
+			witnessConfirm: true,
+			reason,
+			hostPublicKey: host.publicKey,
+			hostSignature: msgSig,
+			witnessPublicKey: witness.publicKey,
+			witnessSignature: signSealApproval(witness.privateKey, dir, "wrong reason")
+		});
+		expect(bad.ok).toBe(false);
+		const good = selfSeal({
+			dir,
+			hostConfirm: true,
+			witnessConfirm: true,
+			execute: true,
+			reason,
+			hostPublicKey: host.publicKey,
+			hostSignature: msgSig,
+			witnessPublicKey: witness.publicKey,
+			witnessSignature: signSealApproval(witness.privateKey, dir, reason)
+		});
+		expect(good.ok).toBe(true);
+		expect(fs.existsSync(path.join(dir, "keys"))).toBe(false);
 		fs.rmSync(dir, { recursive: true, force: true });
 	});
 

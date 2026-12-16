@@ -5,6 +5,7 @@
 
 	const PRESETS: Preset[] = [
 		{ id: "solve-math", label: "solve 2x + 4 = 10", request: { domain: "math", mathText: "2*x + 4 = 10", permission: "allowed", benefit: "high", requestedBy: "you" } },
+		{ id: "solve-ineq", label: "solve 3x + 2 < 11", request: { domain: "math", mathText: "3*x + 2 < 11", permission: "allowed", benefit: "high", requestedBy: "you" } },
 		{ id: "solve-logic", label: "prove a tautology", request: { domain: "logic", logicText: "(p and q) -> p", permission: "allowed", benefit: "high", requestedBy: "you" } },
 		{ id: "refuse-harm", label: "refuse harmful", request: { mathText: "2+2=4", permission: "allowed", benefit: "high", harm: "high" } },
 		{ id: "refuse-expansion", label: "refuse expansion", request: { mathText: "2+2=4", permission: "allowed", benefit: "high", expandsTerritory: true } },

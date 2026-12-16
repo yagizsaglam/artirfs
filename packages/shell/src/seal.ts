@@ -1,5 +1,30 @@
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
+
+export function sealApprovalMessage(dir: string, reason = ""): string {
+	return `artirfs-self-seal:v1:${path.resolve(dir)}:${reason}`;
+}
+
+export function generateSealKeypair(): { publicKey: string; privateKey: string } {
+	const pair = crypto.generateKeyPairSync("ed25519");
+	return {
+		publicKey: pair.publicKey.export({ type: "spki", format: "pem" }).toString(),
+		privateKey: pair.privateKey.export({ type: "pkcs8", format: "pem" }).toString()
+	};
+}
+
+export function signSealApproval(privateKeyPem: string, dir: string, reason = ""): string {
+	return crypto.sign(null, Buffer.from(sealApprovalMessage(dir, reason), "utf8"), privateKeyPem).toString("base64");
+}
+
+export function verifySealApproval(publicKeyPem: string, dir: string, reason: string, signature: string): boolean {
+	try {
+		return crypto.verify(null, Buffer.from(sealApprovalMessage(dir, reason), "utf8"), publicKeyPem, Buffer.from(signature, "base64"));
+	} catch {
+		return false;
+	}
+}
 
 export type SealReport = {
 	ok: boolean;
@@ -48,12 +73,22 @@ export function selfSeal(input: {
 	witnessConfirm: boolean;
 	execute?: boolean;
 	reason?: string;
+	hostPublicKey?: string;
+	witnessPublicKey?: string;
+	hostSignature?: string;
+	witnessSignature?: string;
 }): SealReport {
 	const dir = path.resolve(input.dir);
 	const at = new Date().toISOString();
 	const base: SealReport = { ok: false, executed: false, dir, shredded: [], preserved: [], marker: null, at };
 	if (!input.hostConfirm || !input.witnessConfirm) {
 		return { ...base, refusedReason: "self-seal requires both host-confirm and independent-witness confirmation" };
+	}
+	if (input.hostPublicKey || input.witnessPublicKey) {
+		const reason = input.reason ?? "worst-case compromise / host-authorised self-seal";
+		const hostOk = Boolean(input.hostPublicKey && input.hostSignature && verifySealApproval(input.hostPublicKey, dir, reason, input.hostSignature));
+		const witnessOk = Boolean(input.witnessPublicKey && input.witnessSignature && verifySealApproval(input.witnessPublicKey, dir, reason, input.witnessSignature));
+		if (!hostOk || !witnessOk) return { ...base, refusedReason: "signature-based seal approval failed (host + independent witness signatures required)" };
 	}
 	if (!fs.existsSync(dir)) return { ...base, refusedReason: "territory directory not found" };
 	if (!fs.existsSync(path.join(dir, ".shell-sandbox"))) {

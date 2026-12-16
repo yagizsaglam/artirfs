@@ -82,8 +82,8 @@ export type Statement =
 
 export type ProofStep = { rule: string; detail: string };
 export type ProofResult =
-	| { status: "proved"; statement: Statement; steps: ProofStep[] }
-	| { status: "refuted"; statement: Statement; steps: ProofStep[] }
+	| { status: "proved"; statement: Statement; steps: ProofStep[]; witness?: Record<string, Rational> }
+	| { status: "refuted"; statement: Statement; steps: ProofStep[]; witness?: Record<string, Rational> }
 	| { status: "unknown"; statement: Statement; reason: string };
 
 function exprVars(e: Expr): Set<string> {
@@ -322,6 +322,54 @@ export function solveLinearEquation(statement: Statement): { variable: string; v
 	return { variable, value, proof };
 }
 
+export type LinearInequalitySolution = {
+	variable: string;
+	relation: "<" | "<=" | ">" | ">=";
+	value: Rational;
+	proof: ProofResult;
+};
+
+export function solveLinearInequality(statement: Statement): LinearInequalitySolution | null {
+	if (statement.kind !== "lt" && statement.kind !== "lte") return null;
+	const l = linearExpr(statement.left);
+	const r = linearExpr(statement.right);
+	if (!l || !r) return null;
+	const vars = [l.variable, r.variable].filter((v): v is string => Boolean(v));
+	const unique = [...new Set(vars)];
+	if (unique.length !== 1) return null;
+	const variable = unique[0];
+	const A = sub(l.a, r.a);
+	const B = sub(l.b, r.b);
+	if (A.n === 0n) return null;
+	const boundary = div(neg(B), A);
+	let relation: "<" | "<=" | ">" | ">=";
+	if (A.n > 0n) relation = statement.kind === "lt" ? "<" : "<=";
+	else relation = statement.kind === "lt" ? ">" : ">=";
+	let witness: Rational;
+	if (relation === "<") witness = sub(boundary, rat(1));
+	else if (relation === "<=") witness = boundary;
+	else if (relation === ">") witness = add(boundary, rat(1));
+	else witness = boundary;
+	const checked = proveStatement(statement, { [variable]: witness });
+	if (checked.status !== "proved") return null;
+	return {
+		variable,
+		relation,
+		value: boundary,
+		proof: {
+			status: "proved",
+			statement,
+			steps: [
+				{ rule: "solve-linear-inequality", detail: `${variable} ${relation} ${ratToString(boundary)} (witness ${ratToString(witness)})` },
+				...checked.steps
+			],
+			witness: { [variable]: witness }
+		}
+	};
+}
+
 export function verifyProof(proof: ProofResult): boolean {
-	return proveStatement(proof.statement).status === proof.status;
+	if (proof.status === "unknown") return false;
+	const witness = "witness" in proof ? proof.witness : undefined;
+	return proveStatement(proof.statement, witness ?? {}).status === proof.status;
 }

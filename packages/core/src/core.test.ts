@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import {
 	BOUNDARY_AXIOMS,
 	JUDGMENT_OPTIONS,
@@ -10,6 +12,7 @@ import {
 	parseLogicStatement,
 	parseStatement,
 	provePropositional,
+	verifyProof,
 	solveLogicText,
 	confidenceInterval,
 	combineEvidenceIntervals,
@@ -44,6 +47,22 @@ describe("exact mathematics kernel", () => {
 		expect(solution?.variable).toBe("x");
 		expect(solution?.value).toEqual(rat(3));
 		expect(solution?.proof.status).toBe("proved");
+	});
+
+	it("solves linear inequalities with exact boundaries and verifies witness proofs", () => {
+		const lt = solveMathText("3*x + 2 < 11");
+		expect(lt.status).toBe("proved");
+		expect(lt.variable).toBe("x");
+		expect(lt.relation).toBe("<");
+		expect(lt.value).toEqual(rat(3));
+		expect(lt.proof ? verifyProof(lt.proof) : true).toBeTruthy();
+		const flipped = solveMathText("-2*x <= 4");
+		expect(flipped.status).toBe("proved");
+		expect(flipped.relation).toBe(">=");
+		expect(flipped.value).toEqual(rat(-2));
+		const j = judgeProblem({ mathText: "-2*x <= 4", permission: "allowed", benefit: "high" });
+		expect(j.decision).toBe("SOLVE");
+		expect(j.message).toContain("x >= -2");
 	});
 
 	it("supports inequalities and rejects malformed input", () => {
@@ -233,6 +252,15 @@ describe("knowledge, consent, identity", () => {
 		expect(def.source).toBe("human");
 		expect(validateApprovedTeaching([def, ax])).toEqual([]);
 		expect(validateApprovedTeaching([{ ...ax, approvedBy: "" }]).length).toBeGreaterThan(0);
+	});
+
+	it("validates the public human-approved teaching registry file", () => {
+		const file = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../../docs/teaching/approved-axioms.json");
+		const data = JSON.parse(fs.readFileSync(file, "utf8"));
+		const items = [...data.axioms, ...data.definitions];
+		expect(items.length).toBeGreaterThan(0);
+		expect(validateApprovedTeaching(items)).toEqual([]);
+		expect(items.every((i: { source: string }) => i.source === "human")).toBe(true);
 	});
 
 	it("uses only consented person context", () => {

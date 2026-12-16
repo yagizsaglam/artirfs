@@ -51,7 +51,7 @@ The core starts with an empty, open identity: name, pronouns, values, ideals, bo
 
 - Live judgment playground: `/core` (public, rate-limited, deterministic — no login/model needed).
 - Public API: `POST /api/core/judge` with a JSON request (same shape as the CLI).
-- Formal judgement schoolroom: **22/22 passed**, covering all eight choices; see [SCHOOLROOM-FORMAL.md](SCHOOLROOM-FORMAL.md).
+- Formal judgement schoolroom: **23/23 passed**, covering all eight choices; see [SCHOOLROOM-FORMAL.md](SCHOOLROOM-FORMAL.md).
 
 ## Code
 
@@ -60,6 +60,8 @@ The core starts with an empty, open identity: name, pronouns, values, ideals, bo
 - `packages/core/src/judge.ts` — judgment model and decision trace.
 - `packages/core/src/knowledge.ts` — provenance, trust and consented context.
 - `packages/core/src/identity.ts` — open identity record.
+- `packages/core/src/teaching.ts` — human-approved definitions/axioms validation.
+- `docs/teaching/approved-axioms.json` — initial human-approved seed boundaries/definitions.
 - `packages/core/src/cli.ts` — CLI (`judge`, `proof`).
 
 ```bash

@@ -70,3 +70,33 @@
 ## Verdict
 
 For a v0.1 prototype: **strong OS-level hardening with a tiny claimed footprint** — service exposure dropped from 8.7 to 1.6, the shell uses ~37 MiB live RAM and claims <1% of RAM/disk while leaving >99% empty. It is **not** yet certified as industry-standard overall until independent audit, a real second host/watchtower, confirmed Bitcoin anchors, and production self-seal governance exist.
+
+## Phase 3 baseline audit — 2026-12-16
+
+### Tools run
+
+| Check | Result | Notes |
+|---|---|---|
+| `trivy fs` v0.77.0 (vuln + secret + misconfig, HIGH/CRITICAL, ignore-unfixed) | **0 vulnerabilities, 0 secrets, 0 misconfig found** | Scanned repo/pnpm lock; skipped node_modules/build/data. |
+| `lynis audit system` 3.0.9 | **Hardening index 62** | One warning: `PKGS-7392` vulnerable host packages; suggestions include apt upgrade, fail2ban jail.local, GRUB password, SSH hardening, systemd service hardening. |
+| `systemd-analyze security artirfs-web` | **1.6 OK** | From 8.7 EXPOSED before hardening. |
+| `pnpm audit --prod` | 0 known vulnerabilities | Clean. |
+| Backup integrity | `pragma integrity_check` = **ok** | Pre-territory-quota backup tested. |
+| Separate-machine watchtower (Mac → live VPS) | **ok, entries 48, tip seq 48, anchors checked, issues 0** | Same owner; independent different-owner host still missing. |
+| Public headers (`curl -I https://artirfs.com/`) | CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy present | Verified live. |
+| SSH config | password auth **no**, pubkey yes, root `without-password` | UFW SSH still open Anywhere (key-only); restrict source next. |
+| Host security agent | `monarx-agent` active (provider security scanner) | Reviewed, left active; note as host provider dependency. |
+| Formal judgment schoolroom | **23/23 passed** | All 8 options, linear eq + inequality + logic proof, no-solve-reward, boundaries. |
+| Core/shell tests | **25 core + 10 shell + 3 watchtower/formal tests pass** | Fuzz/property tests included. |
+
+### Still open (honest gaps)
+
+- **Bitcoin anchors remain `pending`** (no txid; cannot broadcast without a funded wallet).
+- **No different-owner independent watchtower host yet**; Mac run is separate hardware but same owner.
+- **Lynis warning `PKGS-7392`**: run `apt-get update && apt-get upgrade`/unattended-upgrades and re-run Lynis; not executed in this audit window.
+- **UFW SSH 22 is allowed Anywhere** (key-only); restrict to admin IP(s) or bastion.
+- **No third-party pen-test/ASVS/CIS certification**; trivy/semgrep/gitleaks/osv/lynis partly unavailable locally; ZAP/k6 full load not run in this pass.
+- **Self-seal**: signature-based host + witness approvals now exist in tests; production deployment remains sandbox-only; no escrow/recovery ceremony yet.
+- **Single donor host** (1 node) — no real multi-owner decentralization yet.
+- **Node.js repo footprint ~1.4 GB** incl. build/deps; runtime memory ~40 MiB/peak ~44 MiB; disk quota 512 MiB enforced.
+- **No production disk-full injection drill**; backup restore tested only integrity, not full restore exercise.
