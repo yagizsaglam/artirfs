@@ -59,6 +59,7 @@
 	let shakeRunning = false;
 	let shakeFrame = 0;
 	let hoveredEl: HTMLElement | null = null;
+	let edgeTimer: ReturnType<typeof setTimeout> | undefined;
 
 	let items: Item[] = [];
 	let fmt = false;
@@ -259,8 +260,12 @@
 		sizeMark();
 		if (!animate) {
 			els.forEach((el) => {
-				el.style.animation = "none";
-				el.style.opacity = "1";
+				el.classList.remove("fly");
+				el.style.removeProperty("animation");
+				el.style.removeProperty("opacity");
+				el.style.removeProperty("--tx");
+				el.style.removeProperty("--ty");
+				el.style.removeProperty("--rot");
 			});
 		}
 	}
@@ -531,6 +536,29 @@
 		roomFront = 100 + roomItems.length + Math.max(0, ...Object.values(roomPrefs.counts));
 	}
 
+	function prepareForEdgeMotion() {
+		shakeEnergy = 0;
+		hoveredEl = null;
+		if (edgeTimer) clearTimeout(edgeTimer);
+		edgeTimer = undefined;
+		els.forEach((el) => {
+			el.classList.remove("fly", "returning");
+			el.style.removeProperty("animation");
+			el.style.removeProperty("--tx");
+			el.style.removeProperty("--ty");
+			el.style.removeProperty("--rot");
+			el.style.removeProperty("--shx");
+			el.style.removeProperty("--shy");
+			el.style.removeProperty("--shr");
+		});
+		// force the stable, visible state before transitioning out even if pressed mid-intro
+		if (els.size) {
+			void stage?.offsetWidth;
+			els.forEach((el) => el.style.removeProperty("opacity"));
+			void stage?.offsetWidth;
+		}
+	}
+
 	async function openRoom() {
 		if (!user) {
 			toggleCorner();
@@ -543,6 +571,7 @@
 		roomLoading = true;
 		loadRoomPrefs();
 		await tick();
+		prepareForEdgeMotion();
 		computeRoomPhotoTargets();
 		stage?.classList.add("room-out");
 		await buildRoomItems();
@@ -553,11 +582,11 @@
 		if (roomOpen || !stage) return;
 		cornerOpen = !cornerOpen;
 		if (cornerOpen) {
+			prepareForEdgeMotion();
 			computeRoomPhotoTargets();
 			stage.classList.add("corner-out");
 		} else {
-			stage.classList.remove("corner-out");
-			clearRoomPhotoTargets();
+			restoreFromEdge();
 		}
 	}
 
@@ -571,12 +600,25 @@
 		});
 	}
 
+	function restoreFromEdge() {
+		if (!stage) return;
+		if (edgeTimer) clearTimeout(edgeTimer);
+		els.forEach((el) => el.classList.remove("returning"));
+		void stage.offsetWidth;
+		els.forEach((el) => el.classList.add("returning"));
+		stage.classList.remove("room-out", "corner-out");
+		clearRoomPhotoTargets();
+		edgeTimer = setTimeout(() => {
+			els.forEach((el) => el.classList.remove("returning"));
+			edgeTimer = undefined;
+		}, 900);
+	}
+
 	function closeRoom() {
 		if (!roomOpen && !cornerOpen) return;
 		roomOpen = false;
 		cornerOpen = false;
-		stage?.classList.remove("room-out", "corner-out");
-		clearRoomPhotoTargets();
+		restoreFromEdge();
 	}
 
 	function computeRoomPhotoTargets() {
@@ -587,9 +629,13 @@
 		const midY = vh / 2;
 		const entries: { el: HTMLElement; rect: DOMRect; side: "top" | "right" | "bottom" | "left"; along: number; index: number }[] = [];
 		els.forEach((el, index) => {
-			const rect = el.getBoundingClientRect();
-			const cx = rect.left + rect.width / 2;
-			const cy = rect.top + rect.height / 2;
+			const left = parseFloat(el.style.left) || 0;
+			const top = parseFloat(el.style.top) || 0;
+			const width = parseFloat(el.style.width) || el.offsetWidth;
+			const height = parseFloat(el.style.height) || el.offsetHeight;
+			const rect = { left, top, width, height };
+			const cx = left + width / 2;
+			const cy = top + height / 2;
 			const dx = (cx - midX) / Math.max(1, midX);
 			const dy = (cy - midY) / Math.max(1, midY);
 			const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
@@ -599,7 +645,7 @@
 			else if (deg >= 135 && deg < 225) side = "left";
 			else side = "top";
 			const along = side === "top" || side === "bottom" ? cx / vw : cy / vh;
-			entries.push({ el, rect, side, along, index });
+			entries.push({ el, rect: rect as DOMRect, side, along, index });
 		});
 		const groups: Record<"top" | "right" | "bottom" | "left", typeof entries> = {
 			top: [],
@@ -616,7 +662,7 @@
 				const fraction = n <= 1 ? 0.5 : 0.06 + (idx / (n - 1)) * 0.88;
 				const jitter = (((index * 37) % 11) / 11 - 0.5) * 0.035;
 				const along = Math.max(0.03, Math.min(0.97, fraction + jitter));
-				const depth = 0.05 + (index % 3) * 0.02;
+				const depth = 0.68 + (index % 3) * 0.05;
 				let targetX: number;
 				let targetY: number;
 				let rot: number;
@@ -770,6 +816,7 @@
 			removeEventListener(PHOTOS_CHANGED, onPhotosChanged);
 			removeEventListener("storage", onStorage);
 			if (shakeFrame) cancelAnimationFrame(shakeFrame);
+			if (edgeTimer) clearTimeout(edgeTimer);
 			localPics.forEach((pic) => URL.revokeObjectURL(pic.url));
 		};
 	});
@@ -1055,7 +1102,7 @@
 		}
 		.room-out .it {
 			pointer-events: none;
-			transition: transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.55s ease 0.3s;
+			transition: transform 1.65s cubic-bezier(0.25, 0.55, 0.25, 1), opacity 0.7s ease 0.8s;
 			transform: translate3d(var(--room-tx, 0px), var(--room-ty, 0px), 0)
 				perspective(900px) rotateX(var(--room-rx, 0deg)) rotateY(var(--room-ry, 0deg))
 				rotate(var(--room-rot, 0deg)) scale(0.62);
@@ -1063,11 +1110,15 @@
 		}
 		.corner-out .it {
 			pointer-events: none;
-			transition: transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.55s ease 0.3s;
+			transition: transform 1.65s cubic-bezier(0.25, 0.55, 0.25, 1), opacity 0.7s ease 0.8s;
 			transform: translate3d(var(--room-tx, 0px), var(--room-ty, 0px), 0)
 				perspective(900px) rotateX(var(--room-rx, 0deg)) rotateY(var(--room-ry, 0deg))
 				rotate(var(--room-rot, 0deg)) scale(0.72);
 			opacity: 0;
+		}
+		.it.returning {
+			pointer-events: none;
+			transition: transform 0.85s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.55s ease !important;
 		}
 		.corner-out .it .clip {
 			box-shadow:

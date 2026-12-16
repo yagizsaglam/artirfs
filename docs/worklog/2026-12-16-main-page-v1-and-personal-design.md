@@ -71,3 +71,7 @@ Implemented: public home defaults `--paper:#000`, `--ink:#fff`, `--drawing-inver
 
 - Footer links reduced to plain text `Legal · Security · Status · Download` (no glass frame/background/border/shadow/padding), equal left/bottom distance preserved.
 - Click-to-edges now fades photos/drawings out after moving them to the sides; click again/Esc brings them back.
+
+## Revision — softer slower edge exit + return motion + early press
+
+- Images now travel fully outside each side slowly (1.65s transform, late fade), all 28 items end outside/faded; clicking empty space brings them back with 0.85s return motion; re-pressing mid-return smoothly reverses again; clicking before the intro finishes still works without stuck animations.

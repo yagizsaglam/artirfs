@@ -374,3 +374,9 @@ Every decision gets logged here. Public, forever.
 - Footer links `Legal · Security · Status · Download` are now bare text only (no pill, border, background, blur, shadow, padding or transform), still at equal left/bottom edge distance; white ink on black public home, theme-aware via `--ink`.
 - Click-to-edges transition now fades every photo/drawing out after it moves to the side (transform 0.95s, opacity 0 with 0.3s delay / 0.55s ease), pointer-events off while hidden; click again/Esc restores them smoothly; reduced-motion fades without transform.
 - Verified local headless: links bg transparent/none + border none + no shadow/backdrop; click opacity 0 with corner-out; toggle restores opacity 1.
+
+## 2026-12-16 (part 25) — Slower edge exit motion, early-press safety, smooth return + re-press
+
+- Click-to-edges now sends every image fully outside the screen (depth ~0.68–0.78 of the card past each side), slowly: 1.65s cubic-bezier transform, opacity fades only late (0.7s ease after 0.8s delay). At 600ms items are still visible and moving; at 1.6s all are outside and faded (0 inside).
+- Early press during intro fly-in works: cancels paused/running fly animation, forces stable visible state, then starts the slow edge exit; verified press 200ms after load leaves 0 items inside, opacity 0, no stuck animation.
+- Smooth return motion added: pressing empty space/Esc adds `.returning` (0.85s transform / 0.55s opacity) and restores; timers/classes are cleared when re-pressing during return so constant pressing stays smooth. Verified out → back → re-press mid-return → out → back all transition cleanly.
