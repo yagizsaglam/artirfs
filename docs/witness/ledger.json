@@ -2075,5 +2075,23 @@
 				"sig": "2QJR-bhkeW59h0Pv0mMdmU6CPlJKJEiacwdNlQbP4tCDk7tXvLex0TDOFkHcKg5uowlcpnmxWNccS3dCP1lMAA"
 			}
 		]
+	},
+	{
+		"v": 1,
+		"seq": 44,
+		"prev": "b34a6c1c114b24064b267a2bc87a486e105e4135849952cf22fe39667c751a21",
+		"time": "2026-12-16T16:57:32.236Z",
+		"kind": "decision",
+		"payload": {
+			"decision": "shell/territory v0.1 deployed: $0.8% RAM / $0.13% disk claimed, systemd exposure 1.6 OK, boundaries + watchtower + self-seal prototype",
+			"territory_sha256": "56d81f120c78366154d91013974d3b45ff8083c27fd15bdc6cf5476d8511fc7c"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "ysbH45iZZKm1DaXUtdrJam3wtWQtgs3lFTEoIt9Ee8Vvs3ckfoBk2Fwbl7qOw8IQAti6C3pTMiT27y9MX6cvAQ"
+			}
+		]
 	}
 ]
