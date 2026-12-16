@@ -93,10 +93,10 @@ For a v0.1 prototype: **strong OS-level hardening with a tiny claimed footprint*
 
 - **Bitcoin anchors remain `pending`** (no txid; cannot broadcast without a funded wallet).
 - **No different-owner independent watchtower host yet**; Mac run is separate hardware but same owner.
-- **Lynis warning `PKGS-7392`**: run `apt-get update && apt-get upgrade`/unattended-upgrades and re-run Lynis; not executed in this audit window.
+- ~~Lynis warning `PKGS-7392`~~: host packages upgraded via `apt-get update && apt-get -y upgrade` (0 upgradable after); fail2ban `jail.local` added (`ops/server/fail2ban-jail.local`) with 1h ban/10m window/5 retries.
 - **UFW SSH 22 is allowed Anywhere** (key-only); restrict to admin IP(s) or bastion.
 - **No third-party pen-test/ASVS/CIS certification**; trivy/semgrep/gitleaks/osv/lynis partly unavailable locally; ZAP/k6 full load not run in this pass.
-- **Self-seal**: signature-based host + witness approvals now exist in tests; production deployment remains sandbox-only; no escrow/recovery ceremony yet.
+- **Self-seal**: signature-based host + witness approvals now exist in tests; production deployment remains sandbox-only; no escrow/recovery ceremony yet. Runbook: `docs/SEAL.md`.
 - **Single donor host** (1 node) — no real multi-owner decentralization yet.
 - **Node.js repo footprint ~1.4 GB** incl. build/deps; runtime memory ~40 MiB/peak ~44 MiB; disk quota 512 MiB enforced.
 - **No production disk-full injection drill**; backup restore tested only integrity, not full restore exercise.
