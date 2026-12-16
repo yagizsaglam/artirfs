@@ -27,6 +27,17 @@
 	</section>
 
 	<section>
+		<h2>models &amp; AI use</h2>
+		<ul>
+			<li><strong>artirfs brain:</strong> self-hosted Qwen3 14B under Apache-2.0 with license, source and SHA-256 published in the transparency audit.</li>
+			<li><strong>Level 0 teacher:</strong> DeepSeek V4.1 Flash via DeepSeek's hosted chat/API only. We do not download, host, modify, fine-tune, embed or distribute DeepSeek weights; we are not affiliated with or endorsed by DeepSeek.</li>
+			<li><strong>No other AI models:</strong> no Claude, OpenAI, Gemini or other model is used to build or teach artirfs. Each person uses their own DeepSeek API key, kept in their browser for chat and design.</li>
+			<li><strong>Human-made teaching:</strong> assistant drafts are reviewed and approved by the creator before becoming lessons; artirfs is taught by people, not trained on user data or AI datasets (R44).</li>
+			<li><strong>Terms &amp; privacy:</strong> DeepSeek use is subject to DeepSeek's terms and privacy policy; do not send secrets or private user data in prompts. Read <a href="/docs/compliance/ai-models.md">the AI models note</a> and <a href="/docs/TRANSPARENCY.md">the transparency audit</a>. Engineering transparency, not legal advice.</li>
+		</ul>
+	</section>
+
+	<section>
 		<h2>data & privacy</h2>
 		<p>Minimum data. Your name, user code and trust points live on the artirfs server if you have an account. Chats and memory stay in your browser (local mode) or encrypted on the server (server mode). Your DeepSeek API key stays in your browser and goes only to DeepSeek. No tracking, no ads, no selling data.</p>
 		<p>Read <a href="/docs/PAPER.md">the paper</a>, <a href="/docs/RULEBOOK.md">the rulebook</a>, <a href="/docs/LOGS.md">the logs</a> and <a href="/docs/SECURITY.md">security</a> and <a href="/docs/TEACHER.md">the teacher</a>.</p>
