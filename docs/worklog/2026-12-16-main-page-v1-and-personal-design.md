@@ -75,3 +75,7 @@ Implemented: public home defaults `--paper:#000`, `--ink:#fff`, `--drawing-inver
 ## Revision — softer slower edge exit + return motion + early press
 
 - Images now travel fully outside each side slowly (1.65s transform, late fade), all 28 items end outside/faded; clicking empty space brings them back with 0.85s return motion; re-pressing mid-return smoothly reverses again; clicking before the intro finishes still works without stuck animations.
+
+## Revision — solid inverted talk bar, no arrow
+
+- Talk/search bar now solid white with black text on black public home, solid black with light text on light personal backgrounds; removed arrow button; Enter submits.

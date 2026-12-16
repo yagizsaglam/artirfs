@@ -380,3 +380,9 @@ Every decision gets logged here. Public, forever.
 - Click-to-edges now sends every image fully outside the screen (depth ~0.68–0.78 of the card past each side), slowly: 1.65s cubic-bezier transform, opacity fades only late (0.7s ease after 0.8s delay). At 600ms items are still visible and moving; at 1.6s all are outside and faded (0 inside).
 - Early press during intro fly-in works: cancels paused/running fly animation, forces stable visible state, then starts the slow edge exit; verified press 200ms after load leaves 0 items inside, opacity 0, no stuck animation.
 - Smooth return motion added: pressing empty space/Esc adds `.returning` (0.85s transform / 0.55s opacity) and restores; timers/classes are cleared when re-pressing during return so constant pressing stays smooth. Verified out → back → re-press mid-return → out → back all transition cleanly.
+
+## 2026-12-16 (part 26) — Talk bar solid inverted white/black, arrow removed
+
+- `talk to artirfs` bar is now solid `var(--ink)` with text/placeholder `var(--paper)`: full white with black text on the black public home, full black with light text on light personal designs; glass/transparency/border removed. Dark theme preset overrides updated.
+- Removed the arrow submit button entirely; the bar is a clean text field, Enter still submits.
+- Verified computed style: bg rgb(255,255,255), color rgb(0,0,0), backdrop none, border none, input+placeholder black, 0 buttons.

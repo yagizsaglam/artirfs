@@ -966,19 +966,15 @@
 			top: var(--talk-top, calc(50% + 64px));
 			display: flex;
 			align-items: center;
-			gap: 10px;
 			width: min(380px, calc(100vw - 48px));
-			padding: 9px 10px 9px 20px;
-			border: 1px solid rgba(255, 255, 255, 0.7);
+			padding: 10px 22px;
+			border: 0;
 			border-radius: 999px;
-			background: linear-gradient(145deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.28));
-			backdrop-filter: blur(26px) saturate(1.35);
-			-webkit-backdrop-filter: blur(26px) saturate(1.35);
+			background: var(--ink);
+			color: var(--paper);
 			box-shadow:
-				0 1px 0 rgba(255, 255, 255, 0.85) inset,
-				0 -1px 0 rgba(255, 255, 255, 0.3) inset,
-				0 16px 36px -18px rgba(0, 0, 0, 0.42),
-				0 3px 8px -4px rgba(0, 0, 0, 0.18);
+				0 18px 42px -22px rgba(0, 0, 0, 0.55),
+				0 3px 10px -5px rgba(0, 0, 0, 0.3);
 			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 			transform: translateX(-50%) perspective(700px) rotateX(2deg);
 			transform-origin: 50% 50%;
@@ -989,8 +985,7 @@
 				padding 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
 				min-height 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
 				border-radius 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
-				box-shadow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
-				background 0.35s ease;
+				box-shadow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
 		}
 		.talk.expanded {
 			top: 50%;
@@ -998,14 +993,11 @@
 			width: var(--talk-expanded-width, min(860px, calc(100vw - 48px)));
 			max-width: calc(100vw - 32px);
 			min-height: 58px;
-			padding: 16px 16px 16px 30px;
+			padding: 16px 26px;
 			border-radius: 26px;
-			background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.45));
 			box-shadow:
-				0 1px 0 rgba(255, 255, 255, 0.95) inset,
-				0 -1px 0 rgba(255, 255, 255, 0.35) inset,
-				0 26px 60px -24px rgba(0, 0, 0, 0.45),
-				0 6px 14px -8px rgba(0, 0, 0, 0.2);
+				0 30px 70px -28px rgba(0, 0, 0, 0.6),
+				0 8px 18px -8px rgba(0, 0, 0, 0.3);
 		}
 		.talk input {
 			flex: 1;
@@ -1015,37 +1007,15 @@
 			background: transparent;
 			font: inherit;
 			font-size: 13px;
-			color: #111;
+			color: var(--paper);
 			padding: 0;
+		}
+		.talk input::placeholder {
+			color: var(--paper);
+			opacity: 0.68;
 		}
 		.talk.expanded input {
 			font-size: 16px;
-		}
-		.talk button {
-			border: 1px solid rgba(255, 255, 255, 0.5);
-			background: linear-gradient(145deg, rgba(17, 17, 17, 0.92), rgba(17, 17, 17, 0.72));
-			color: #fff;
-			width: 32px;
-			height: 32px;
-			border-radius: 50%;
-			font-size: 15px;
-			cursor: pointer;
-			flex: none;
-			box-shadow:
-				0 1px 0 rgba(255, 255, 255, 0.35) inset,
-				0 6px 12px -6px rgba(0, 0, 0, 0.5);
-			transition: transform 0.2s ease, box-shadow 0.2s ease;
-		}
-		.talk.expanded button {
-			width: 38px;
-			height: 38px;
-			font-size: 17px;
-		}
-		.talk button:hover {
-			transform: translateY(-1px);
-			box-shadow:
-				0 1px 0 rgba(255, 255, 255, 0.4) inset,
-				0 9px 16px -7px rgba(0, 0, 0, 0.55);
 		}
 		.talk-note {
 			box-sizing: border-box;
@@ -1320,7 +1290,6 @@
 			onfocus={() => (talkFocused = true)}
 			onblur={() => (talkFocused = false)}
 		/>
-		<button type="submit" aria-label="send" disabled={sending}>→</button>
 	</form>
 	{#if talkMessage}
 		<p class="talk-note" bind:this={noteEl}>{talkMessage}</p>

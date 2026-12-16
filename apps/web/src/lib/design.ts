@@ -105,17 +105,21 @@ body :where(nav) {
 body :where(nav a) {
   color: #e8eef8 !important;
 }
-body :where(dialog, .box, .settings, .data-card, .memory-card, .rec-card, .rec-chip, .ask-panel, .ask-tab, .talk, .legal-link, .room-item) {
+body :where(dialog, .box, .settings, .data-card, .memory-card, .rec-card, .rec-chip, .ask-panel, .ask-tab, .legal-link, .room-item) {
   background: #121722 !important;
   color: #f2f4f8 !important;
   border-color: #2b3242 !important;
 }
-body :where(.talk input) {
-  color: #f2f4f8 !important;
-}
-body :where(.talk button) {
+body :where(.talk) {
   background: #f2f4f8 !important;
   color: #0c0e13 !important;
+}
+body :where(.talk input) {
+  color: #0c0e13 !important;
+}
+body :where(.talk input::placeholder) {
+  color: #0c0e13 !important;
+  opacity: 0.68 !important;
 }
 body :where(.room) {
   background: radial-gradient(ellipse at 50% 42%, #151b27 0%, #0c1017 55%, #05070a 100%) !important;
