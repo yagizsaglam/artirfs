@@ -1938,5 +1938,102 @@
 				"sig": "CAGpcX5MuC1fJx0BwEKiFX5d-T2HwlfemdPtoC3ZF3mAsFId3rHwdUJzI5k6-y6ZeaYhZKnsrOzwsTM1FY5lBA"
 			}
 		]
+	},
+	{
+		"v": 1,
+		"seq": 37,
+		"prev": "b7e2b3aca4e4de29b007d9e8acc99b8de72107258e0b2f3d2274663912ef144a",
+		"time": "2026-12-16T11:00:02.440Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T11:00:02.439Z",
+			"tip": "b7e2b3aca4e4de29b007d9e8acc99b8de72107258e0b2f3d2274663912ef144a",
+			"git": "eff5de00054b27a2807fa61a8ea7ce6a1332bf22"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "mAbx2tH858NUwgkzsu7iN9itWDfZbEmhPIv7pTxgvmXKe3lg3zNQfjtZ6gsPnm8wGAeaGcZEisYuCXVjO1W2DQ"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 38,
+		"prev": "97932b3da8bfbd56cce1869b3b8b1e52eaa11555a653825d01a0ba95833ef1b3",
+		"time": "2026-12-16T12:00:02.569Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T12:00:02.569Z",
+			"tip": "97932b3da8bfbd56cce1869b3b8b1e52eaa11555a653825d01a0ba95833ef1b3",
+			"git": "eff5de00054b27a2807fa61a8ea7ce6a1332bf22"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "reXFniLIBvhRdy9eJ2wY9ljoyq5XExGzgS1FupMlhgu5hpWb7P7jGIm6DCxxpDLo1CmxCT0YxG5ZIktxuPf8AQ"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 39,
+		"prev": "48c901acebddffab63fbc20539a7c944e533f825562c224e593a282a6cf8621c",
+		"time": "2026-12-16T13:00:02.732Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T13:00:02.732Z",
+			"tip": "48c901acebddffab63fbc20539a7c944e533f825562c224e593a282a6cf8621c",
+			"git": "eff5de00054b27a2807fa61a8ea7ce6a1332bf22"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "3PhGWg7RWx5lU3I3KkAx3x7themccLl3876GDDEf9QXd7rX0BWlPUDzrHBDWaNU524-6dzS8cz88JLX6clyGCQ"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 40,
+		"prev": "7904246f52359ad978f4d77979c142dcf6e6af6304e2326e2e5453d3042f07da",
+		"time": "2026-12-16T14:00:02.481Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T14:00:02.480Z",
+			"tip": "7904246f52359ad978f4d77979c142dcf6e6af6304e2326e2e5453d3042f07da",
+			"git": "eff5de00054b27a2807fa61a8ea7ce6a1332bf22"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "uOV69IfB1W7PLWCcj2SOoR5s8_HkEVthRQ3fG6-Z0hD85nXRhLzX0Y9YG-NSyyUYfxHCBAuPJGhJYVwKLptiAw"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 41,
+		"prev": "8f23a8755631af392fa5a90bde8602dd8c019c6a0a5e0282ea7b9a041b9e7230",
+		"time": "2026-12-16T14:09:56.209Z",
+		"kind": "decision",
+		"payload": {
+			"decision": "pivot: remove Qwen3 14B; weightless mathematics-only judgment core active; no pretrained weights/neural core/datasets; solve is one real option, not rewarded"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "cnU1ZGLgQZ5ohS33hkkzKsvv7KNAs3-tF_PuU0aQJ-zvXgc272RoPtii6s9MuMiaOyR-x3-qwvljELno35FFCg"
+			}
+		]
 	}
 ]
