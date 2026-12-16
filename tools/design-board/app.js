@@ -159,7 +159,7 @@
 		if (!n) {
 			const p = document.createElement("p");
 			p.className = "hint";
-			p.textContent = "no postcards yet.";
+			p.textContent = "no note stickers yet.";
 			list.appendChild(p);
 		}
 	}
@@ -296,7 +296,7 @@
 			return;
 		}
 		pointerDown = true;
-		canvas.setPointerCapture(e.pointerId);
+		try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic/older pointer */ }
 		activeShape = {
 			id: crypto.randomUUID?.() ?? String(Date.now()),
 			type: tool,
@@ -345,7 +345,7 @@
 		pendingPoint = point;
 		editingId = null;
 		editingKey = annoKey();
-		$("postcard-modal-title").textContent = "new postcard";
+		$("postcard-modal-title").textContent = "new note sticker";
 		$("postcard-title").value = "";
 		$("postcard-text").value = "";
 		$("postcard-delete").style.display = "none";
@@ -359,7 +359,7 @@
 		editingId = id;
 		editingKey = key;
 		pendingPoint = null;
-		$("postcard-modal-title").textContent = "edit postcard";
+		$("postcard-modal-title").textContent = "edit note sticker";
 		$("postcard-title").value = p.title || "";
 		$("postcard-text").value = p.text || "";
 		$("postcard-delete").style.display = "";
@@ -406,7 +406,7 @@
 		hideModal();
 		renderPins();
 		renderPostcardList();
-		toast("postcard saved.");
+		toast("note sticker saved.");
 	}
 	function deletePostcard() {
 		if (!editingId || !editingKey) return;
@@ -417,7 +417,7 @@
 		hideModal();
 		renderPins();
 		renderPostcardList();
-		toast("postcard deleted.");
+		toast("note sticker deleted.");
 	}
 
 	// UI wiring
