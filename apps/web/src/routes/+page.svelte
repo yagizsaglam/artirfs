@@ -159,7 +159,7 @@
 		markEl.style.left = (w / 2).toFixed(2) + "px";
 		markEl.style.top = (h / 2).toFixed(2) + "px";
 		talkEl.style.left = "50%";
-		talkEl.style.top = (h / 2 + mh / 2 + 36).toFixed(2) + "px";
+		talkEl.style.setProperty("--talk-top", (h / 2 + mh / 2 + 36).toFixed(2) + "px");
 		if (noteEl) noteEl.style.top = (h / 2 + mh / 2 + 36 + 52).toFixed(2) + "px";
 	}
 
@@ -683,8 +683,10 @@
 <svelte:head>
 	<style>
 		:root {
-			--paper: #f1f1ef;
-			--ink: #111111;
+			--paper: #000000;
+			--ink: #ffffff;
+			--drawing-invert: 1;
+			--site-edge: clamp(16px, 3vw, 44px);
 		}
 		html,
 		body {
@@ -732,6 +734,9 @@
 		}
 		.it.dr {
 			pointer-events: none !important;
+		}
+		.it.dr img {
+			filter: invert(var(--drawing-invert, 1));
 		}
 		.it img {
 			position: absolute;
@@ -815,7 +820,7 @@
 			position: fixed;
 			z-index: 1000;
 			left: 50%;
-			top: calc(50% + 64px);
+			top: var(--talk-top, calc(50% + 64px));
 			display: flex;
 			align-items: center;
 			gap: 10px;
@@ -835,16 +840,22 @@
 			transform: translateX(-50%) perspective(700px) rotateX(2deg);
 			transform-origin: 50% 50%;
 			transition:
+				top 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+				transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
 				width 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
 				padding 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+				min-height 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
 				border-radius 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
 				box-shadow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
 				background 0.35s ease;
 		}
 		.talk.expanded {
+			top: 50%;
+			transform: translate(-50%, -50%) perspective(700px) rotateX(0deg);
 			width: calc(100vw - 32px);
-			padding: 13px 14px 13px 26px;
-			border-radius: 24px;
+			min-height: 58px;
+			padding: 16px 16px 16px 30px;
+			border-radius: 26px;
 			background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.45));
 			box-shadow:
 				0 1px 0 rgba(255, 255, 255, 0.95) inset,
@@ -860,16 +871,16 @@
 			background: transparent;
 			font: inherit;
 			font-size: 13px;
-			color: var(--ink);
+			color: #111;
 			padding: 0;
 		}
 		.talk.expanded input {
-			font-size: 15px;
+			font-size: 16px;
 		}
 		.talk button {
 			border: 1px solid rgba(255, 255, 255, 0.5);
 			background: linear-gradient(145deg, rgba(17, 17, 17, 0.92), rgba(17, 17, 17, 0.72));
-			color: var(--paper);
+			color: #fff;
 			width: 32px;
 			height: 32px;
 			border-radius: 50%;
@@ -880,6 +891,11 @@
 				0 1px 0 rgba(255, 255, 255, 0.35) inset,
 				0 6px 12px -6px rgba(0, 0, 0, 0.5);
 			transition: transform 0.2s ease, box-shadow 0.2s ease;
+		}
+		.talk.expanded button {
+			width: 38px;
+			height: 38px;
+			font-size: 17px;
 		}
 		.talk button:hover {
 			transform: translateY(-1px);
@@ -901,25 +917,50 @@
 			color: var(--ink);
 			opacity: 0.8;
 		}
-		.legal-link {
+		.site-links {
 			position: fixed;
 			z-index: 1200;
-			left: max(16px, 3vw);
-			bottom: max(16px, env(safe-area-inset-bottom, 0px));
-			padding: 7px 12px;
-			border: 1px solid rgba(255, 255, 255, 0.65);
+			left: var(--site-edge);
+			bottom: calc(var(--site-edge) + env(safe-area-inset-bottom, 0px));
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 10px 16px;
+			border: 1px solid rgba(255, 255, 255, 0.7);
 			border-radius: 999px;
-			background: rgba(255, 255, 255, 0.5);
-			backdrop-filter: blur(20px);
-			-webkit-backdrop-filter: blur(20px);
+			background: linear-gradient(145deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.28));
+			backdrop-filter: blur(26px) saturate(1.35);
+			-webkit-backdrop-filter: blur(26px) saturate(1.35);
+			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.85) inset,
+				0 -1px 0 rgba(255, 255, 255, 0.3) inset,
+				0 16px 36px -18px rgba(0, 0, 0, 0.42),
+				0 3px 8px -4px rgba(0, 0, 0, 0.18);
 			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 			font-size: 12px;
-			color: var(--ink);
-			text-decoration: none;
-			box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 10px 24px -16px rgba(0, 0, 0, 0.4);
+			color: #111;
+			transform: perspective(700px) rotateX(2deg);
+			transform-origin: 50% 50%;
+			white-space: nowrap;
 		}
-		.legal-link:hover {
-			background: rgba(255, 255, 255, 0.82);
+		.site-links a {
+			color: #111;
+			text-decoration: none;
+			font-weight: 600;
+		}
+		.site-links a:hover {
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+		.site-links .dot {
+			opacity: 0.45;
+		}
+		@media (max-width: 520px) {
+			.site-links {
+				gap: 5px;
+				padding: 8px 11px;
+				font-size: 11px;
+			}
 		}
 		.room-out .it {
 			transition: transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.8s ease;
@@ -1140,7 +1181,12 @@
 	{#if talkMessage}
 		<p class="talk-note" bind:this={noteEl}>{talkMessage}</p>
 	{/if}
-	<a class="legal-link" href="/legal" data-artirfs-id="legal">legal</a>
+	<nav class="site-links" aria-label="site links" data-artirfs-id="legal">
+		<a href="/legal">Legal</a><span class="dot" aria-hidden="true">·</span>
+		<a href="/security">Security</a><span class="dot" aria-hidden="true">·</span>
+		<a href="/status">Status</a><span class="dot" aria-hidden="true">·</span>
+		<a href="/download">Download</a>
+	</nav>
 
 	{#if roomOpen && user}
 		<section class="room" aria-label="your room">

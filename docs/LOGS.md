@@ -353,3 +353,11 @@ Every decision gets logged here. Public, forever.
 - Header change: removed `X-Frame-Options: DENY` (app hooks + Caddy) and set CSP `frame-ancestors 'self' http://127.0.0.1:8787 http://localhost:8787` so only the local Yagiz+DeepSeek design board can frame artirfs pages; public site still blocks other framers. Caddy backup at `/etc/caddy/Caddyfile.before-board-frame` on the VPS; repo `ops/server/Caddyfile` updated.
 - Fixed chat panel height/scroll so it stays constrained to the window and always scrolls to the newest message; live chat continues auto-refreshing from the exact current opencode session.
 - Verified live iframe renders real homepage animations and click moves photos to corners; Paint UI, chat scroll, newest screenshots and fresh-canvas reset remain working.
+
+## 2026-12-16 (part 22) — Public home v1 visual revision: black paper, white ink, centred talk, open links
+
+- Applied Yagiz's new design-board revision (`live-notes` 2026-12-16T09:47:05Z): logged-out public home now uses fully black `--paper` with white logo/ink; black line drawings invert to white via `--drawing-invert: 1`; logged-in accounts keep their saved design (light default preset now explicitly sets light tokens + `--drawing-invert: 0`; dark preset sets invert 1).
+- Talk bar: on focus/press it expands bigger and moves to the exact horizontal & vertical centre of the viewport, while resting below the wordmark; smooth transitions for top/transform/size; dark text/white icon on light glass.
+- Bottom-left opened-links bar replaces the single legal pill: `Legal · Security · Status · Download` capitalised, unlimited glass background identical to the talk bar, equal distance from left and bottom edges via `--site-edge: clamp(16px, 3vw, 44px)`.
+- Added public `/status` page with live open facts: DeepSeek V4.1 Flash teacher, Qwen3 14B brain, Level 0 readiness pending blind grading, registered user count, registered hosters/nodes with capabilities + last heartbeat, public home version, witness ledger seq/time, open-book links and macOS download button.
+- Docs: `docs/WEBSITE.md` and the first worklog updated with this revision; lesson draft updated for creator approval.

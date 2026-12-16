@@ -4,6 +4,7 @@
 		darkUserDesign,
 		defaultUserDesign,
 		inferLocalDesignInstruction,
+		lightUserDesign,
 		normalizeUserDesign,
 		parseDesignResponse,
 		type UserDesign
@@ -87,7 +88,7 @@
 	async function applyPreset(kind: "default" | "dark") {
 		if (saving) return;
 		if (kind === "default") {
-			const next = defaultUserDesign();
+			const next = lightUserDesign(draft);
 			draft = cloneDesign(next);
 			await persist(next, "back to artirfs default");
 		} else {

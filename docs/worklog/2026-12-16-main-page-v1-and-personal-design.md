@@ -50,3 +50,13 @@
 - Yagiz asked for the real interactive HTML inside the tool so he can move/click every button, test whether it works, then tell the teacher what to fix.
 - Embedded `https://artirfs.com<route>` live iframe inside the Paint board; default tool is `test live — press buttons` (V); other tools overlay annotation canvas. Live frame scales to screenshot geometry and refreshes with newest version.
 - Removed frame denial and allowed local board origin via CSP frame-ancestors (`http://127.0.0.1:8787`, `http://localhost:8787`) in app hooks/vite config and Caddy; local board-only framing, other origins still blocked. Fixed chat panel flex height so exact current chat auto-scrolls to newest messages.
+
+## Revision round — 2026-12-16 16:47 notes (black home + centred talk + footer links + status)
+
+Yagiz's board notes (exported 16:47):
+1. Logo stays too dark over dark images -> make logo white fully / background fully black until sign in; after sign in remember the person's own design.
+2. Invert the black line drawings to fit black background and stay visible.
+3. When pressed, the search bar gets bigger and stays exactly middle horizontally and vertically (drawn in turquoise).
+4. Footer buttons background same as search bar; move up so bottom distance equals left distance; open-source links start with exact text `Legal · Security · Status · Download`, each opens its own page.
+
+Implemented: public home defaults `--paper:#000`, `--ink:#fff`, `--drawing-invert:1`; drawings inverted; wordmark white; talk expands to exact viewport centre on focus; footer glass nav links `Legal · Security · Status · Download` at equal left/bottom edge; new `/status` page with live counts/models/ledger/hosters; light/dark user presets updated. Verified local headless: body rgb(0,0,0), mark white, drawing invert(1), talk expanded top/left/right 16 and centerY 500 (half of 1000), links left/bottom 43, status route 200.

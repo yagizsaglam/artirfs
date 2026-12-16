@@ -64,7 +64,14 @@ export { userDesignSchema as designSchema };
 
 export const DARK_TOKENS: Record<string, string> = {
 	"--paper": "#0c0e13",
-	"--ink": "#f2f4f8"
+	"--ink": "#f2f4f8",
+	"--drawing-invert": "1"
+};
+
+export const LIGHT_TOKENS: Record<string, string> = {
+	"--paper": "#f1f1ef",
+	"--ink": "#111111",
+	"--drawing-invert": "0"
 };
 
 export const DARK_THEME_CSS = `
@@ -98,7 +105,7 @@ body :where(nav) {
 body :where(nav a) {
   color: #e8eef8 !important;
 }
-body :where(dialog, .box, .settings, .data-card, .memory-card, .rec-card, .rec-chip, .ask-panel, .ask-tab, .talk, .legal-link, .room-item) {
+body :where(dialog, .box, .settings, .data-card, .memory-card, .rec-card, .rec-chip, .ask-panel, .ask-tab, .talk, .site-links, .legal-link, .room-item) {
   background: #121722 !important;
   color: #f2f4f8 !important;
   border-color: #2b3242 !important;
@@ -114,13 +121,23 @@ body :where(.room) {
   background: radial-gradient(ellipse at 50% 42%, #151b27 0%, #0c1017 55%, #05070a 100%) !important;
   color: #f2f4f8 !important;
 }
-body :where(.room-head span, .room-item p, .room-kind, .room-use, .legal-link) {
+body :where(.room-head span, .room-item p, .room-kind, .room-use, .site-links, .site-links a, .legal-link) {
   color: #a9b4c7 !important;
 }
 body :where(.it img) {
   filter: brightness(0.9) contrast(1.05);
 }
 `.trim();
+
+export function lightUserDesign(base = defaultUserDesign()): UserDesign {
+	return {
+		...base,
+		theme: "default",
+		tokens: { ...base.tokens, ...LIGHT_TOKENS },
+		hidden: [...base.hidden],
+		copy: { ...base.copy }
+	};
+}
 
 export function darkUserDesign(base = defaultUserDesign()): UserDesign {
 	return {
@@ -149,6 +166,7 @@ export function inferLocalDesignInstruction(text: string, current: UserDesign): 
 	let changed = false;
 	if (/\b(light mode|light theme|make it light|paper mode)\b/.test(lower)) {
 		next.theme = "default";
+		Object.assign(next.tokens, LIGHT_TOKENS);
 		changed = true;
 	} else if (/\b(dark mode|dark theme|night mode|black theme|make (it|everything) dark|darken)\b/.test(lower)) {
 		next.theme = "dark";
