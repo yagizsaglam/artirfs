@@ -66,4 +66,6 @@ Tools: `pnpm audit` (all dependencies), secret scan (ripgrep patterns over the r
 ## Continuous (R33)
 
 - `pnpm --filter @artirfs/ledger ledger check` — hash chain + N-of-M multisig + sealed-manifest verification; prints NOT OFFICIAL ARTIRFS and refuses on tamper. See docs/WITNESS.md.
-- `node tools/gate/gate.mjs` — dual-model gate: two independent models must agree on security-sensitive submissions; disagreement escalates to humans. Every verdict can be recorded in the ledger.
+- `node tools/gate/gate.mjs` — DeepSeek teacher review + deterministic core hard-rule check; unclear/clean results escalate to human/creator approval (no second pretrained judge after the weightless-core pivot). Every verdict can be recorded in the ledger.
+- `node tools/watchtower/watchtower.mjs --source https://artirfs.com` — external chain/anchor/rollback/tamper verifier.
+- Shell hardening/audit results: [docs/SHELL-AUDIT.md](SHELL-AUDIT.md).

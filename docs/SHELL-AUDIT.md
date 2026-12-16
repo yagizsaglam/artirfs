@@ -1,0 +1,68 @@
+# artirfs shell audit — v0.1 prototype
+
+*Measured 2026-12-16 on the primary node · honest results, including gaps*
+
+## What was built
+
+- Territory manifest: `territory.json` + `territory.sha256` (verified live at `/api/territory`; SHA-256 matches).
+- Shell package `packages/shell`: territory verification, membrane/opening policy, solo lockdown, self-seal prototype (sandbox-only, host + witness required), CLI + 9 tests.
+- Core boundary rules in `packages/core`: territory/non-expansion/no-intrusion/no-self-replication/no-counterattack axioms + tests (20 core tests total).
+- Hardened `artirfs-web.service`: sandboxing directives, empty capability set, resource caps, read-only system/home, only `/var/lib/artirfs-web` writable.
+- External watchtower prototype `tools/watchtower/watchtower.mjs` + test (chain/anchor/rollback/fork/tamper detection).
+- Qwen3 14B stopped + disabled, weights deleted (~19 GB freed), OLLAMA env removed, service archived from active runtime.
+
+## Measured results
+
+| Check | Before | After |
+|---|---|---|
+| `systemd-analyze security artirfs-web` | **8.7 EXPOSED** | **1.6 OK** ✅ |
+| Capabilities | full set | empty (`CapabilityBoundingSet=`) ✅ |
+| Filesystem | `ProtectSystem=no`, `ProtectHome=no` | `strict` + `ProtectHome=read-only`; only `/var/lib/artirfs-web` writable ✅ |
+| Memory limit | unlimited | `MemoryHigh=192M`, `MemoryMax=256M` ✅ |
+| Live app memory | ~60 MiB | **~37 MiB current / ~42 MiB peak** ✅ |
+| Tasks | unlimited (38468) | 7 current / 128 max ✅ |
+| CPU quota | unlimited | 1 core (12.5% of 8 cores) ✅ |
+| App data disk | ~284 KiB | 284 KiB; claimed writable budget 512 MiB (0.129% of 387 GiB) ✅ |
+| Claimed RAM | — | 256 MiB = **0.806%** of 31 GiB (99.194% left unclaimed) ✅ |
+| Claimed disk | — | 512 MiB = **0.129%** of 387 GiB (99.871% left empty) ✅ |
+| Core + shell code size | — | ~164 KiB source |
+| Shell unit tests | — | 9 passed ✅ |
+| Core tests | — | 20 passed ✅ |
+| Watchtower live verify | — | 43 entries, anchors checked, issues: 0 ✅ |
+| `pnpm audit --prod` | 0 known | 0 known ✅ |
+| Public fingerprint headers | CSP/HSTS/nosniff/Referrer/Permissions | present ✅ |
+| Live routes | — | `/`, `/status`, `/legal`, `/docs/CORE.md`, `/docs/TERRITORY.md`, `/docs/SHELL.md`, `/api/territory`, `/ledger.json`, `/healthz` all 200 ✅ |
+
+## Exposure / footprint
+
+- Host: 8 cores, 31 GiB RAM, 387 GiB disk; current host usage 18 GiB (5%) after Qwen removal.
+- Claimed by artirfs territory: **1 core, 256 MiB RAM max, 512 MiB writable disk**.
+- **>99% of RAM and disk, and 7 of 8 cores, remain unclaimed/empty** for the host.
+- Services listening: public 80/443 (Caddy), localhost 3000 (app), 22 (SSH, UFW/Cloudflare-restricted), internal Caddy admin 127.0.0.1:2019 and system resolver/host agent. No Qwen/Ollama port.
+- Network default: deny; UFW active with Cloudflare ranges only for 80/443 + SSH; fail2ban sshd jail active.
+
+## What passed
+
+- Systemd sandboxing and capability removal (1.6 OK).
+- Resource caps enforced; app stayed live at ~37 MiB under a 256 MiB limit.
+- Territory hash + live endpoint validation.
+- Public read-only openings; unknown machine/AI write gets boundary refusal (“No. This is my home; use your own space.”); human routes require auth; node routes require signed node keys (unit tests).
+- Solo lockdown closes nonessential openings/outbound/expansion.
+- Self-seal sandbox test: host+witness required, keys/state crypto-shredded, public ledger + source preserved, unmarked dirs refused.
+- Watchtower test: detects rollback/fork/tamper/anchor mismatch.
+
+## Honest gaps — not yet “industry-standard certified”
+
+- **Not yet an independent third-party audit/pen-test.** Results are self-measured; no certification/ASVS/CIS audit claim.
+- **No independent remote watchtower host yet** — watchtower runs from local/self-hosted tool; needs a second owner/node machine.
+- **Bitcoin anchors are pending** (`anchors.json`: 2 entries, `txid: null`; OP_RETURN hex exists but not broadcast/confirmed on-chain yet).
+- **Only one registered host/node** (`artirfs-vps`), so decentralization is still a path, not a fact; donor mirrors need other owners.
+- **Self-seal is a sandbox prototype**, not wired to production keys; production seal needs host + independent witness + recovery/escrow policy and legal review.
+- **Node.js + dependencies** remain the largest code footprint (repo ~1.4 GB including build/node_modules); future pruning or a tiny native shell could shrink it further.
+- **OWASP tooling gaps:** trivy, semgrep, gitleaks, osv-scanner, lynis not installed in this environment; ZAP/pen-test not run. `pnpm audit --prod` is clean, headers checked manually. k6 exists but full load run not repeated in this audit.
+- **SSH 22** is open to Anywhere per UFW output (key-based recommended; consider Cloudflare-only/restrict source) and host agent `monarx-agent` listens locally; review/remove unnecessary host services.
+- **Self-seal honest limit:** cannot erase backups/mirrors; crypto-shredding only removes local keys/state; public ledger preserved. No automatic or attacker-triggered seal.
+
+## Verdict
+
+For a v0.1 prototype: **strong OS-level hardening with a tiny claimed footprint** — service exposure dropped from 8.7 to 1.6, the shell uses ~37 MiB live RAM and claims <1% of RAM/disk while leaving >99% empty. It is **not** yet certified as industry-standard overall until independent audit, a real second host/watchtower, confirmed Bitcoin anchors, and production self-seal governance exist.
