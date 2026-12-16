@@ -1,11 +1,18 @@
 import adapter from '@sveltejs/adapter-node';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
+import { fileURLToPath } from 'node:url';
 
-export default defineConfig({
-	plugins: [
-		sveltekit({
+export default defineConfig(({ mode }) => {
+	const envDir = fileURLToPath(new URL('.', import.meta.url));
+	const fileEnv = loadEnv(mode, envDir, '');
+	for (const [key, value] of Object.entries(fileEnv)) {
+		if (process.env[key] === undefined) process.env[key] = value;
+	}
+	return {
+		plugins: [
+			sveltekit({
 			preprocess: vitePreprocess(),
 			adapter: adapter(),
 			csp: {
@@ -14,9 +21,10 @@ export default defineConfig({
 					'default-src': ['self'],
 					'script-src': ['self', 'wasm-unsafe-eval', 'https://challenges.cloudflare.com'],
 					'style-src': ['self', 'unsafe-inline'],
-					'img-src': ['self', 'data:'],
+					'img-src': ['self', 'data:', 'blob:'],
 					'connect-src': [
 						'self',
+						'https://api.deepseek.com',
 						'https://api.pwnedpasswords.com',
 						'https://challenges.cloudflare.com'
 					],
@@ -27,6 +35,7 @@ export default defineConfig({
 					'frame-ancestors': ['none']
 				}
 			}
-		})
-	]
+			})
+		]
+	};
 });

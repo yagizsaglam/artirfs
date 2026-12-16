@@ -14,6 +14,5 @@ data/
 *.db-wal
 *.db-shm
 
-# home collage images — license decision pending (Yagiz), kept out of git
-apps/web/static/p/
-apps/web/static/d/
+# photo originals stay local (1 GB); the site uses compressed derivatives in apps/web/static/p/
+Yagiz's shared photos - All free to use/

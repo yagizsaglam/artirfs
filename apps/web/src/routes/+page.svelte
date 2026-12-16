@@ -11,10 +11,15 @@
 		itemsFor,
 		markWidth,
 		photoOrder,
+		randomizePhotos,
 		srcOf,
 		walkOrder,
-		type Item
+		type Item,
+		type PoolPhoto
 	} from "#lib/collage";
+	import { PHOTO_POOL } from "#lib/photo-pool";
+	import PhotosPanel from "#lib/PhotosPanel.svelte";
+	import { PHOTOS_CHANGED, PHOTOS_PING_KEY, listPhotos } from "#lib/local-photos";
 
 	let user: SessionUser | null = null;
 	let ideaText = "";
@@ -25,10 +30,12 @@
 	let markEl: HTMLElement;
 	let talkEl: HTMLElement;
 	let noteEl: HTMLElement;
+	let showPhotos = false;
 
 	let items: Item[] = [];
 	let fmt = false;
 	let photoSpan = 0.85;
+	let localPics: { id: string; url: string; w: number; h: number }[] = [];
 	const els = new Map<number, HTMLElement>();
 	let front = 1_000_000;
 	const reduced = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,6 +46,54 @@
 		const w = stage?.clientWidth || window.innerWidth;
 		const h = stage?.clientHeight || window.innerHeight;
 		return { w, h };
+	}
+
+	function poolFor(items: Item[]): PoolPhoto[] {
+		const slots = items.filter((it) => !it.d).length;
+		if (!localPics.length) return PHOTO_POOL;
+		const source: PoolPhoto[] = localPics.map((pic) => ({
+			n: 0,
+			w: pic.w,
+			h: pic.h,
+			src: pic.url
+		}));
+		const out: PoolPhoto[] = [];
+		while (out.length < slots) out.push(...source);
+		return out;
+	}
+
+	async function reloadLocalPics(): Promise<{ id: string; url: string; w: number; h: number }[]> {
+		const old = localPics;
+		try {
+			const photos = await listPhotos();
+			localPics = photos.map((photo) => ({
+				id: photo.id,
+				url: URL.createObjectURL(photo.blob),
+				w: photo.w,
+				h: photo.h
+			}));
+		} catch {
+			localPics = [];
+		}
+		return old;
+	}
+
+	function onPhotosChanged() {
+		void reloadLocalPics().then((old) => {
+			refreshItems();
+			if (old.length) setTimeout(() => old.forEach((pic) => URL.revokeObjectURL(pic.url)), 2000);
+		});
+	}
+
+	function onStorage(event: StorageEvent) {
+		if (event.key === PHOTOS_PING_KEY) onPhotosChanged();
+	}
+
+	function refreshItems() {
+		fmt = isTall();
+		const base = itemsFor(fmt);
+		items = randomizePhotos(base, poolFor(base));
+		render(false);
 	}
 
 	function place(i: number) {
@@ -170,7 +225,8 @@
 			const tall = isTall();
 			if (tall !== fmt) {
 				fmt = tall;
-				items = itemsFor(tall);
+				const base = itemsFor(tall);
+				items = randomizePhotos(base, poolFor(base));
 				render(false);
 				return;
 			}
@@ -208,15 +264,23 @@
 	}
 
 	onMount(() => {
-		fmt = isTall();
-		items = itemsFor(fmt);
-		if (reduced) {
-			render(false);
-			markEl.classList.add("noanim");
-		} else {
-			start();
-		}
+		let dead = false;
+		(async () => {
+			await reloadLocalPics();
+			if (dead) return;
+			fmt = isTall();
+			const base = itemsFor(fmt);
+			items = randomizePhotos(base, poolFor(base));
+			if (reduced) {
+				render(false);
+				markEl.classList.add("noanim");
+			} else {
+				start();
+			}
+		})();
 		addEventListener("resize", onResize);
+		addEventListener(PHOTOS_CHANGED, onPhotosChanged);
+		addEventListener("storage", onStorage);
 		client
 			.getSession()
 			.then(({ data }) => {
@@ -225,7 +289,13 @@
 			.catch(() => {
 				user = null;
 			});
-		return () => removeEventListener("resize", onResize);
+		return () => {
+			dead = true;
+			removeEventListener("resize", onResize);
+			removeEventListener(PHOTOS_CHANGED, onPhotosChanged);
+			removeEventListener("storage", onStorage);
+			localPics.forEach((pic) => URL.revokeObjectURL(pic.url));
+		};
 	});
 </script>
 
@@ -368,6 +438,25 @@
 			text-decoration: underline;
 			text-underline-offset: 3px;
 		}
+		.photos-link {
+			position: fixed;
+			z-index: 1000;
+			top: calc(env(safe-area-inset-top, 0px) + 18px);
+			left: max(16px, 3vw);
+			padding: 0;
+			border: 0;
+			background: transparent;
+			font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+			font-size: 14px;
+			color: var(--ink);
+			opacity: 0.55;
+			cursor: pointer;
+		}
+		.photos-link:hover {
+			opacity: 1;
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
 		.talk {
 			position: fixed;
 			z-index: 1000;
@@ -443,6 +532,15 @@
 </svelte:head>
 
 <main>
+	<button
+		class="photos-link"
+		type="button"
+		onclick={() => (showPhotos = true)}
+		title="use your own photos"
+		aria-label="change photos"
+	>
+		photos{localPics.length ? ` · ${localPics.length}` : ""}
+	</button>
 	<a class="signin" href="/auth">{user ? (user.username ?? user.email) : "sign in"}</a>
 	<div id="stage" aria-hidden="true" bind:this={stage}></div>
 	<div id="mark" role="img" aria-label="artirfs" bind:this={markEl}>
@@ -467,3 +565,5 @@
 		</p>
 	{/if}
 </main>
+
+<PhotosPanel bind:open={showPhotos} />

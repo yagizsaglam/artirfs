@@ -40,6 +40,8 @@ Every piece of software artirfs uses, with its license. Updated whenever somethi
 | eslint / prettier / vitest / svelte-check | MIT | code quality |
 | k6 | AGPL-3.0 | load testing (run only, not embedded) |
 
+Exact model file, source URL, SHA-256, and verification steps: [THIRD_PARTY.md](../THIRD_PARTY.md). License text: [licenses/Apache-2.0.txt](../licenses/Apache-2.0.txt).
+
 ## Rule R3 — no datasets
 
 No datasets from other AIs are used or accepted unless ownership and rights are proven by the uploader. artirfs's brain is Qwen3 running locally — nothing is fetched or trained from any other AI.

@@ -1,5 +1,6 @@
 import type { Handle } from "@sveltejs/kit/hooks";
 import { getAuth } from "#lib/server/auth";
+import { logSecurityEvent } from "#lib/server/security";
 
 const SECURITY_HEADERS: Record<string, string> = {
 	"X-Content-Type-Options": "nosniff",
@@ -14,5 +15,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const session = await getAuth().api.getSession({ headers: event.request.headers });
 	event.locals.user = session?.user ?? null;
 	event.locals.session = session?.session ?? null;
-	return resolve(event);
+	const response = await resolve(event);
+	if (response.status === 429 && event.url.pathname.startsWith("/api/auth")) {
+		void logSecurityEvent({
+			type: "rate_limited",
+			severity: "medium",
+			path: event.url.pathname,
+			headers: event.request.headers,
+			detail: "auth rate limit returned 429"
+		});
+	}
+	return response;
 };

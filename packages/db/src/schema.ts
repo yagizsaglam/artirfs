@@ -135,3 +135,62 @@ export const idea = sqliteTable("idea", {
 	createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 	reviewedAt: integer("reviewed_at", { mode: "timestamp" })
 });
+
+export const chatKey = sqliteTable("chat_key", {
+	id: text("id").primaryKey(),
+	userId: text("user_id")
+		.notNull()
+		.unique()
+		.references(() => user.id, { onDelete: "cascade" }),
+	wrappedKey: text("wrapped_key").notNull(),
+	salt: text("salt").notNull(),
+	createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+	updatedAt: integer("updated_at", { mode: "timestamp" }).notNull()
+});
+
+export const chatState = sqliteTable("chat_state", {
+	id: text("id").primaryKey(),
+	userId: text("user_id")
+		.notNull()
+		.unique()
+		.references(() => user.id, { onDelete: "cascade" }),
+	ciphertext: text("ciphertext").notNull(),
+	updatedAt: integer("updated_at", { mode: "timestamp" }).notNull()
+});
+
+export const circleMessage = sqliteTable("circle_message", {
+	id: text("id").primaryKey(),
+	room: text("room").notNull().default("first-circle"),
+	userId: text("user_id")
+		.notNull()
+		.references(() => user.id, { onDelete: "cascade" }),
+	content: text("content").notNull(),
+	listenedAt: integer("listened_at", { mode: "timestamp" }),
+	createdAt: integer("created_at", { mode: "timestamp" }).notNull()
+});
+
+export const nodeJob = sqliteTable("node_job", {
+	id: text("id").primaryKey(),
+	kind: text("kind").notNull(),
+	payload: text("payload").notNull(),
+	status: text("status").notNull().default("pending"),
+	claimedBy: text("claimed_by"),
+	claimedAt: integer("claimed_at", { mode: "timestamp" }),
+	result: text("result"),
+	signature: text("signature"),
+	createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+	updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+	completedAt: integer("completed_at", { mode: "timestamp" })
+});
+
+export const securityEvent = sqliteTable("security_event", {
+	id: text("id").primaryKey(),
+	type: text("type").notNull(),
+	severity: text("severity").notNull().default("low"),
+	userId: text("user_id"),
+	ip: text("ip"),
+	path: text("path"),
+	detail: text("detail"),
+	createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+	notifiedAt: integer("notified_at", { mode: "timestamp" })
+});

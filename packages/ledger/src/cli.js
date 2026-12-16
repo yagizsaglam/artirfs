@@ -281,6 +281,13 @@ async function main() {
 			break;
 		}
 
+		case "key-public": {
+			const key = loadKey(argValue(rest, "--key"));
+			const { publicFromSecret } = await import("./core.js");
+			console.log(await publicFromSecret(key));
+			break;
+		}
+
 		case "node-register": {
 			const name = argValue(rest, "--name");
 			const url = argValue(rest, "--url");
@@ -290,15 +297,72 @@ async function main() {
 				console.log(`node '${name}' already registered`);
 				break;
 			}
-			const { publicFromSecret } = await import("./core.js");
-			const publicKey = await publicFromSecret(key);
+			const capabilities = rest.includes("--capabilities")
+				? argValue(rest, "--capabilities")
+						.split(",")
+						.map((s) => s.trim())
+						.filter(Boolean)
+				: ["mirror"];
+			let capacity;
+			if (rest.includes("--capacity")) {
+				const raw = argValue(rest, "--capacity");
+				try {
+					capacity = JSON.parse(raw);
+				} catch {
+					capacity = raw;
+				}
+			}
+			let publicKey;
+			if (rest.includes("--public-key")) {
+				publicKey = argValue(rest, "--public-key");
+			} else {
+				const { publicFromSecret } = await import("./core.js");
+				publicKey = await publicFromSecret(key);
+			}
+			const payload = { name, url, publicKey, capabilities, joined: new Date().toISOString() };
+			if (capacity !== undefined) payload.capacity = capacity;
 			const entry = await appendEntry(entries, {
 				kind: "node",
-				payload: { name, url, publicKey, joined: new Date().toISOString() },
+				payload,
 				keys: [key]
 			});
 			writeLedger(LEDGER_PATH, entries);
-			console.log(`node registered seq ${entry.seq}: ${name} (${url}) key ${publicKey.slice(0, 12)}…`);
+			console.log(
+				`node registered seq ${entry.seq}: ${name} (${url}) capabilities ${capabilities.join(",")} key ${publicKey.slice(0, 12)}…`
+			);
+			break;
+		}
+
+		case "node-list": {
+			const entries = readLedger(LEDGER_PATH);
+			const nodes = entries.filter((e) => e.kind === "node");
+			const rows = nodes.map((n) => {
+				const name = n.payload?.name ?? "?";
+				const last = [...entries]
+					.reverse()
+					.find((e) => e.kind === "heartbeat" && e.payload?.name === name);
+				return {
+					name,
+					url: n.payload?.url ?? "",
+					publicKey: n.payload?.publicKey ?? "",
+					capabilities: Array.isArray(n.payload?.capabilities)
+						? n.payload.capabilities
+						: ["mirror"],
+					capacity: n.payload?.capacity ?? null,
+					joined: n.payload?.joined ?? null,
+					lastHeartbeat: last?.payload?.time ?? null,
+					lastTip: last?.payload?.tip ?? null
+				};
+			});
+			if (rest.includes("--json")) {
+				console.log(JSON.stringify(rows, null, 2));
+			} else {
+				for (const n of rows) {
+					console.log(
+						`${n.name}\t${n.url}\t${n.capabilities.join(",")}\tlast=${n.lastHeartbeat ?? "never"}\tkey=${n.publicKey.slice(0, 12)}…`
+					);
+				}
+			}
 			break;
 		}
 
@@ -402,6 +466,7 @@ async function main() {
 			console.log(`artirfs witness ledger
 commands:
   ledger keygen <name>              generate a key into keys/<name>.key (gitignored)
+  ledger key-public --key <file>    print the public key for a secret key file
   ledger init --key <file>          create the genesis entry
   ledger append --kind <k> --payload '<json>' [--key <file>...]
   ledger append --kind <k> --payload-file <f.json> [--key <file>...]
@@ -412,7 +477,8 @@ commands:
   ledger anchor [--confirm <txid>]  OP_RETURN anchor for the current tip
   ledger sync --peers url1,url2 [--trust pk1,pk2] [--threshold N]
   ledger artifact-register --hash <sha256> --kind <k> --mime <m> [--claim human|ai|unknown] [--uploader <id>] --key <file>
-  ledger node-register --name <n> --url <u> --key <file>
+  ledger node-register --name <n> --url <u> [--capabilities mirror,storage,compute] [--capacity <json>] [--public-key <pk>] --key <file>
+  ledger node-list [--json]          list registered nodes and their last heartbeat
   ledger heartbeat --name <n> --key <file>
   ledger heartbeat-check [--max-age <min>]
   ledger public-keys                list all signer public keys`);

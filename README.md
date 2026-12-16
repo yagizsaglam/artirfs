@@ -7,7 +7,9 @@ artirfs is an open, self-hosted system that owns itself. Level 0: the base syste
 - Brain: Qwen3 14B (Apache-2.0), self-hosted, no other AI, no training, no datasets
 - Rules: see [docs/RULEBOOK.md](docs/RULEBOOK.md)
 - Decisions: see [docs/LOGS.md](docs/LOGS.md)
+- The one teacher and the schoolroom: see [docs/TEACHER.md](docs/TEACHER.md)
 - Licenses: see [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md)
+- Model weights, exact file hashes: see [THIRD_PARTY.md](THIRD_PARTY.md)
 
 ## Layout
 
@@ -20,6 +22,10 @@ packages/crypto  libsodium encryption
 packages/ledger  the witness system: append-only log, N-of-M multisig, sealed manifests
 packages/artifacts artifact framework (later)
 tools/gate       dual-model security gate (two models must agree)
+tools/schoolroom blind teacher/artirfs exams and lessons
+tools/teacher    circle listener — drafts lessons for artirfs
+tools/node       donor worker and local two-node proof
+tools/chats      export and redact public chat logs
 tools/macos      artirfs.app desktop launcher (one-click opencode)
 tools/ocr        see tool — image text extraction
 ```

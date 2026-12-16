@@ -1718,5 +1718,145 @@
 				"sig": "wnXM3DN8wxo4L-HI3pLA9EJVpc9aLmOJac9ZLOkAFXvXsrlSvFLScjkL5DTm-Ys-6kLw726c9QD87KbiWBPOAA"
 			}
 		]
+	},
+	{
+		"v": 1,
+		"seq": 26,
+		"prev": "4bcc2b1d485250708539ead02d8d2fe8823fdafd9a08781c472801e817e4bbe0",
+		"time": "2026-12-16T00:00:01.542Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T00:00:01.535Z",
+			"tip": "4bcc2b1d485250708539ead02d8d2fe8823fdafd9a08781c472801e817e4bbe0",
+			"git": "818e26296862da6c7f07079829afa8e4d7e6c3bc"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "Aj7spsAqk-VlPyTJA3UcAA0zYwl7fHLkOB5giQIKCwofQBE0dKSMyM6oUYNA0EI0kdchVCWJ9ReoheGAB-gLAA"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 27,
+		"prev": "8fb7076b2cc149baba10329e3de4a5591320f61fdb0fd6c96330b6870afa9fce",
+		"time": "2026-12-16T01:00:01.534Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T01:00:01.532Z",
+			"tip": "8fb7076b2cc149baba10329e3de4a5591320f61fdb0fd6c96330b6870afa9fce",
+			"git": "818e26296862da6c7f07079829afa8e4d7e6c3bc"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "mQ-RQvC_f7-TTz5TvPkQTyP-lG_zyAeBdz6D1w1LUsCj8xuDY9BvQUc3zBmVF5rDP7G38jgKGbgKwjHtKnigCg"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 28,
+		"prev": "4b00e9abc10fcb6115190c3e32f34bbf41917fd82a28a9f28aff3dfc32bba26a",
+		"time": "2026-12-16T02:00:02.337Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T02:00:02.336Z",
+			"tip": "4b00e9abc10fcb6115190c3e32f34bbf41917fd82a28a9f28aff3dfc32bba26a",
+			"git": "818e26296862da6c7f07079829afa8e4d7e6c3bc"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "yEM0pl4tenQb8EmfRdWnJSgiYrxbYX-_UUKwadL5xKYzxlLDJiwISOlpzEBCDn9SOPOZdqI6NxtCEOCSAu7yCg"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 29,
+		"prev": "b8a6c719d08b306da46485b4bf333e70f1f34eda385ad2673b71f9a05e86913e",
+		"time": "2026-12-16T03:00:01.571Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T03:00:01.570Z",
+			"tip": "b8a6c719d08b306da46485b4bf333e70f1f34eda385ad2673b71f9a05e86913e",
+			"git": "818e26296862da6c7f07079829afa8e4d7e6c3bc"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "dNyBbs1WLTRe79rAcda4r_s6gRCSEpZRXDKj3uD84FH3ASQ3IqzGAJN1HODtda3jR3MbBEmynfHA5DtAAgjvDQ"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 30,
+		"prev": "c7624b9451d9a0f6282ca51a30a51339eb1571df5d17c91d07e887d54ff15e0b",
+		"time": "2026-12-16T04:00:02.219Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T04:00:02.219Z",
+			"tip": "c7624b9451d9a0f6282ca51a30a51339eb1571df5d17c91d07e887d54ff15e0b",
+			"git": "818e26296862da6c7f07079829afa8e4d7e6c3bc"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "gTfSVI8o7I6Vzxwxa0QVtJZU-KW2rojtoFZpU4vUrL3m4lYRgzTS0PoiyfSnQOSinaUBCwHeFTzrhY2dk6vADQ"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 31,
+		"prev": "20701431519dfb1f43b998c1ea619aa976a9213553756df5d9f094dc83fc9f5a",
+		"time": "2026-12-16T05:00:02.388Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T05:00:02.388Z",
+			"tip": "20701431519dfb1f43b998c1ea619aa976a9213553756df5d9f094dc83fc9f5a",
+			"git": "818e26296862da6c7f07079829afa8e4d7e6c3bc"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "B-8F4burq8qQk_JukKEJjxwXeGKpgeai06xC3CbqsnEcEmYiZ3dtV02Br4Olx_ravteTTmuNsBgt-V5Nz8s1Cg"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 32,
+		"prev": "d186b556f3b7829b04f794e2a7e3e8180a38cfb4e9234489879c1fbdf0db85bf",
+		"time": "2026-12-16T06:00:01.853Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T06:00:01.852Z",
+			"tip": "d186b556f3b7829b04f794e2a7e3e8180a38cfb4e9234489879c1fbdf0db85bf",
+			"git": "ae233986f12ecc8531fa91959636782ada28c3bf"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "AWV4gy1m9qqFoNqvJKbzLDG7HRUioGCMsi24D8bd6OHmiian8PoPBzph8TFIHE-vXBYwn0PKDlMj5ahXXlt2Dw"
+			}
+		]
 	}
 ]

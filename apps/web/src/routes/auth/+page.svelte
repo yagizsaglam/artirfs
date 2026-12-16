@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { onMount } from "svelte";
+	import { goto } from "$app/navigation";
+	import { page } from "$app/state";
 	import { PUBLIC_TURNSTILE_SITE_KEY } from "$app/env/public";
 	import { client } from "#lib/client";
 	import { passwordStrength } from "#lib/password";
@@ -16,6 +18,8 @@
 	let signupEmail = "";
 	let signupPassword = "";
 	let signupUsername = "";
+	let signupName = "";
+	let signupInvite = "";
 	let loginEmail = "";
 	let loginPassword = "";
 	let message = "";
@@ -91,6 +95,11 @@
 	}
 
 	onMount(() => {
+		try {
+			signupName = localStorage.getItem("artirfs.chat.name") ?? "";
+		} catch {
+			/* browser storage is blocked */
+		}
 		if (turnstileSiteKey) {
 			tryRenderTurnstile();
 			watchCaptchaTimeout();
@@ -115,20 +124,26 @@
 		}
 	}
 
+	function nextPath(): string {
+		const next = page.url.searchParams.get("next") ?? "";
+		return next.startsWith("/") && !next.startsWith("//") ? next : "";
+	}
+
 	async function signup() {
 		message = "";
+		const displayName = signupName.trim() || signupUsername.trim();
+		const signupHeaders: Record<string, string> = {};
+		if (turnstileToken) signupHeaders["x-captcha-response"] = turnstileToken;
+		if (signupInvite.trim()) signupHeaders["x-artirfs-invite-code"] = signupInvite.trim();
 		const { error } = await client.signUp.email(
 			{
 				email: signupEmail,
 				password: signupPassword,
 				username: signupUsername,
-				name: signupUsername
+				name: displayName,
+				displayName
 			},
-			turnstileToken
-				? {
-						headers: { "x-captcha-response": turnstileToken }
-					}
-				: undefined
+			Object.keys(signupHeaders).length > 0 ? { headers: signupHeaders } : undefined
 		);
 		if (error) message = `signup: ${error.message ?? error.status}`;
 		else {
@@ -136,6 +151,7 @@
 			message = "signed up — verification email sent (check spam too)";
 			const { data } = await client.getSession();
 			user = data?.user ?? null;
+			if (user && nextPath()) await goto(nextPath(), { invalidateAll: true });
 		}
 	}
 
@@ -158,6 +174,7 @@
 			const { data } = await client.getSession();
 			user = data?.user ?? null;
 			await refreshPasswordStatus();
+			if (user && nextPath()) await goto(nextPath(), { invalidateAll: true });
 		}
 	}
 
@@ -229,8 +246,10 @@
 
 		<section class="box">
 			<h2>sign up</h2>
+			<input bind:value={signupName} type="text" placeholder="your name" maxlength="60" />
 			<input bind:value={signupUsername} type="text" placeholder="username" />
 			<input bind:value={signupEmail} type="email" placeholder="email" />
+			<input bind:value={signupInvite} type="text" placeholder="invite code (first circle, if needed)" />
 			<input bind:value={signupPassword} type="password" placeholder="password (min 14)" />
 			{#if signupPassword}
 				<p class="note">strength: {signupStrength.label}</p>

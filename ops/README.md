@@ -52,3 +52,40 @@ Everything needed to rebuild the artirfs server from scratch. Transparent, like 
 - `artirfs` user has passwordless sudo (needed for unattended agent work). Mitigation: web app runs as artirfsweb without any privileges; SSH keys only; fail2ban; the agent's deploy key is the repo's only write path.
 - CPU-only inference: Qwen3 14B ≈ 3-6 tok/s. Accepted.
 - No GPU, no Cloudflare yet (planned before public launch).
+
+## Donated nodes (the flock — R43)
+
+Any server can join as a donor node. Donor nodes do not overwrite the primary ledger; they mirror it and run signed work for artirfs.
+
+### 1. Prepare a donor server
+
+1. Install the same base packages (`git`, `node`, `pnpm`, `sqlite3`, `rsync`) and clone the repo into `/home/artirfs/artirfs`.
+2. Create a node key on the donor:
+   `node packages/ledger/src/cli.js keygen node`
+   Keep `keys/node.key` private on that server. Print its public key:
+   `node packages/ledger/src/cli.js key-public --key keys/node.key`
+3. Register the donor on the coordinator (the creator runs this on the primary repo):
+   `node packages/ledger/src/cli.js node-register --name friend-1 --url https://node.example.com --public-key <PUBLIC_KEY> --capabilities mirror,storage,compute --key keys/node.key`
+4. Install the donor with the script:
+   `ARTIRFS_NODE_NAME=friend-1 ARTIRFS_NODE_URL=https://node.example.com ARTIRFS_PEERS=https://artirfs.com ARTIRFS_COORDINATOR_URL=https://artirfs.com ARTIRFS_NODE_CAPABILITIES=mirror,storage,compute ARTIRFS_DONOR=1 bash ops/node/install-node.sh`
+   The script installs a cron that syncs the public ledger every 5 minutes and polls for signed work every minute. Donor install does not write heartbeats or ledger entries itself.
+
+### 2. What a donor can do
+
+- **Mirror the ledger:** `node packages/ledger/src/cli.js sync --peers https://artirfs.com`, then `verify`. Registration/capabilities are visible in `node packages/ledger/src/cli.js node-list --json` and `GET /api/nodes`.
+- **Mirror artifacts:** `node tools/node/worker.mjs --coordinator https://artirfs.com --mirror-blob <sha256> --blob-dir /var/lib/artirfs-artifacts` fetches the content-addressed blob and verifies SHA-256.
+- **Run signed jobs:** `node tools/node/worker.mjs --coordinator https://artirfs.com --name friend-1 --key keys/node.key --interval 5000` claims pending jobs (`ping`, `echo`, `hash`, `detector.judge`, `mind.reflect`), runs them (Ollama for judge/reflect jobs), and returns a signed result. The coordinator checks the node's registered key before accepting a claim or result.
+
+### 3. Local two-node proof
+
+After building the web app (`pnpm --filter web build`), run:
+
+`node tools/node/local-test.mjs`
+
+It creates two temporary nodes, starts the built web server on a free local port with a migrated temporary SQLite database, and proves: node registration + capabilities, `/api/nodes`, a donor mirror of an artifact blob by SHA-256, a signed compute job (`echo`), rejection of an unregistered node, ledger sync/verify to the donor, and page/API smoke checks.
+
+### 4. Honest limits today
+
+- The primary web app, SQLite database, Qwen3 brain and teacher API are still single-host / centralized. Donor nodes currently provide mirroring, artifact storage and signed compute jobs; they do not host auth or run a replicated database yet.
+- `ARTIRFS_NODE_ADMIN_KEY` (server env secret) or a teacher session is required to create/list node jobs; worker requests are authenticated with node Ed25519 signatures and a 5-minute clock window.
+- Do not promise Bitcoin-style decentralization. The next steps are peer discovery, multi-node public read replicas, job duplication/quorum for critical decisions, and node-operator trust-point rewards.

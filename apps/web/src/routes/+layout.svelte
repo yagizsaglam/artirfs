@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { page } from "$app/state";
 	import type { LayoutProps } from './$types';
+	import AskCreator from "#lib/AskCreator.svelte";
+	import Recommended from "#lib/Recommended.svelte";
 
 	let { children }: LayoutProps = $props();
 </script>
@@ -11,15 +13,23 @@
 	<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 </svelte:head>
 
-{#if page.url.pathname !== "/"}
+{#if page.url.pathname !== "/" && page.url.pathname !== "/paper" && page.url.pathname !== "/chat"}
 	<nav>
 		<a href="/">artirfs</a>
 		<a href="/artifacts">artifacts</a>
+		<a href="/paper">paper</a>
+		<a href="/chat">chat</a>
+		<a href="/circle">circle</a>
+		<a href="/calculator">calculator</a>
+		<a href="/docs">docs</a>
 		<a href="/vault">vault</a>
 	</nav>
 {/if}
 
 {@render children()}
+
+<AskCreator />
+<Recommended />
 
 <style>
 	nav {

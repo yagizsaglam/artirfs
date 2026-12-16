@@ -4,6 +4,8 @@ import { json } from "@sveltejs/kit";
 import { getAuth } from "#lib/server/auth";
 import { getDb, schema } from "@artirfs/db";
 import { z } from "zod";
+import { logSecurityEvent } from "#lib/server/security";
+import { checkRateLimit, rateLimitKey } from "#lib/server/rate-limit";
 
 const ideaSchema = z.object({
 	message: z.string().min(1).max(2000)
@@ -47,8 +49,31 @@ export const POST = async ({ request }) => {
 		return json({ error: "verify your email first" }, { status: 403 });
 	}
 
+	const limit = checkRateLimit(rateLimitKey("ideas-post", session.user.id), 20, 3_600_000);
+	if (!limit.ok) {
+		await logSecurityEvent({
+			type: "rate_limited",
+			severity: "medium",
+			userId: session.user.id,
+			path: "/api/ideas",
+			headers: request.headers,
+			detail: "ideas rate limit exceeded"
+		});
+		return json({ error: "too many ideas — wait a bit" }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } });
+	}
 	const parsed = ideaSchema.safeParse(await request.json().catch(() => null));
 	if (!parsed.success) return json({ error: "invalid body" }, { status: 400 });
+	if (parsed.data.message.includes("```")) {
+		await logSecurityEvent({
+			type: "code_blocked",
+			severity: "medium",
+			userId: session.user.id,
+			path: "/api/ideas",
+			headers: request.headers,
+			detail: "code fence rejected in idea"
+		});
+		return json({ error: "plain words only — no code blocks" }, { status: 400 });
+	}
 
 	const db = getDb();
 	await db.insert(schema.idea).values({

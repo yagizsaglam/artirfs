@@ -1,4 +1,6 @@
+import { timingSafeEqual } from "node:crypto";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import type { BetterAuthPlugin } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { getDb } from "@artirfs/db";
@@ -6,6 +8,7 @@ import * as schema from "@artirfs/db/schema";
 import { captcha, haveIBeenPwned, twoFactor } from "better-auth/plugins";
 import argon2 from "argon2";
 import { z } from "zod";
+import { logSecurityEvent } from "#lib/server/security";
 
 const envSchema = z.object({
 	BETTER_AUTH_SECRET: z.string().min(20),
@@ -43,6 +46,31 @@ export function createAuth() {
 		secret: getEnv().BETTER_AUTH_SECRET,
 		baseURL: getEnv().BETTER_AUTH_URL,
 		plugins: buildPlugins(),
+		hooks: {
+			before: async (ctx) => {
+				const previewCode = process.env.ARTIRFS_PREVIEW_CODE;
+				if (!previewCode) return;
+				const hookCtx = ctx as unknown as { path?: string; headers?: HeadersInit };
+				if (hookCtx.path !== "/sign-up/email") return;
+				const headers = new Headers(hookCtx.headers);
+				const provided = headers.get("x-artirfs-invite-code") ?? "";
+				const expected = Buffer.from(previewCode);
+				const got = Buffer.from(provided);
+				const ok = got.length === expected.length && timingSafeEqual(got, expected);
+				if (!ok) {
+					await logSecurityEvent({
+						type: "invite_denied",
+						severity: "medium",
+						path: "/api/auth/sign-up/email",
+						headers,
+						detail: provided ? "wrong first-circle invite code" : "missing first-circle invite code"
+					});
+					throw new APIError("BAD_REQUEST", {
+						message: "first-circle invite code required — ask the creator for access"
+					});
+				}
+			}
+		},
 		database: drizzleAdapter(getDb(), {
 			provider: "sqlite",
 			schema

@@ -42,6 +42,18 @@ describe("buildDigest", () => {
 		expect(recent[1]).toContain("2026-12-03");
 	});
 
+	it("includes recent lessons when present", () => {
+		const dir = tempRepo();
+		const ldir = path.join(dir, "docs", "lessons");
+		fs.mkdirSync(ldir, { recursive: true });
+		fs.writeFileSync(path.join(ldir, "README.md"), "how lessons work");
+		fs.writeFileSync(path.join(ldir, "2026-12-16-schoolroom.md"), "lesson: say I do not know honestly");
+		const digest = buildDigest(dir);
+		expect(digest).toContain("## lessons");
+		expect(digest).toContain("say I do not know honestly");
+		expect(digest).not.toContain("how lessons work");
+	});
+
 	it("handles a repo without ledger or reflections", () => {
 		const dir = tempRepo();
 		const digest = buildDigest(dir);

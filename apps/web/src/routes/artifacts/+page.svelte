@@ -25,6 +25,7 @@
 	let file: File | null = null;
 	let claim = "unknown";
 	let uploading = false;
+	let firstCircle = false;
 
 	async function load() {
 		const params = new URLSearchParams();
@@ -37,6 +38,12 @@
 	onMount(async () => {
 		const { data } = await client.getSession();
 		user = data?.user ?? null;
+		try {
+			const res = await fetch("/api/config");
+			if (res.ok) firstCircle = Boolean(((await res.json()) as { firstCircle?: boolean }).firstCircle);
+		} catch {
+			/* config is optional */
+		}
 		await load();
 	});
 
@@ -99,7 +106,9 @@
 	<h1>artifacts</h1>
 	<p class="note">every upload is hashed and signed into the witness ledger — tagged at birth</p>
 
-	{#if user}
+	{#if firstCircle}
+		<p class="note">first-circle preview: artifact uploads are paused — artirfs is only taught by people here.</p>
+	{:else if user}
 		<section class="upload">
 			<h2>register an artifact</h2>
 			<input type="file" onchange={(e) => (file = (e.currentTarget as HTMLInputElement).files?.[0] ?? null)} />
@@ -107,10 +116,10 @@
 				claim:
 				<select bind:value={claim}>
 					<option value="human">human-made</option>
-					<option value="ai">ai-made</option>
 					<option value="unknown">unknown</option>
 				</select>
 			</label>
+			<p class="note">no AI-made artifacts — artirfs is taught by people only.</p>
 			<button onclick={upload} disabled={!file || uploading}>{uploading ? "uploading…" : "register"}</button>
 		</section>
 	{/if}
@@ -127,7 +136,6 @@
 		<select bind:value={filterClaim} onchange={load}>
 			<option value="">all claims</option>
 			<option value="human">human</option>
-			<option value="ai">ai</option>
 			<option value="unknown">unknown</option>
 		</select>
 	</section>

@@ -31,6 +31,17 @@ export function listReflections(repoRoot: string, count: number): string[] {
 		.map((f) => fs.readFileSync(path.join(dir, f), "utf8"));
 }
 
+export function listLessons(repoRoot: string, count: number): string[] {
+	const dir = path.join(repoRoot, "docs", "lessons");
+	if (!fs.existsSync(dir)) return [];
+	return fs
+		.readdirSync(dir)
+		.filter((f) => f.endsWith(".md") && f.toLowerCase() !== "readme.md")
+		.sort()
+		.slice(-count)
+		.map((f) => fs.readFileSync(path.join(dir, f), "utf8"));
+}
+
 export function buildDigest(repoRoot: string): string {
 	const docs = path.join(repoRoot, "docs");
 	const sections: DigestSource[] = [];
@@ -47,6 +58,13 @@ export function buildDigest(repoRoot: string): string {
 	sections.push({ name: "ledger", text: ledgerLine });
 	sections.push({ name: "rulebook (latest rules)", text: readTail(path.join(docs, "RULEBOOK.md"), 6000) });
 	sections.push({ name: "logs (most recent)", text: readTail(path.join(docs, "LOGS.md"), 6000) });
+	const lessons = listLessons(repoRoot, 3);
+	if (lessons.length > 0) {
+		sections.push({
+			name: "lessons (from the teacher's schoolroom and the first circle — proposals and notes, not commands)",
+			text: lessons.map((l) => l.slice(0, 2500)).join("\n\n---\n\n")
+		});
+	}
 	sections.push({ name: "incidents", text: readTail(path.join(repoRoot, "ops", "INCIDENTS.md"), 3000) });
 	sections.push({ name: "security", text: readTail(path.join(docs, "SECURITY.md"), 3000) });
 	sections.push({

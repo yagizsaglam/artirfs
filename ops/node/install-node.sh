@@ -18,6 +18,12 @@ DATA_DIR="/var/lib/artirfs-web"
 BACKUP_DIR="/var/backups/artirfs"
 RUN_USER="artirfsweb"
 NODE_NAME="${ARTIRFS_NODE_NAME:-artirfs-vps}"
+NODE_URL="${ARTIRFS_NODE_URL:-https://artirfs.com}"
+PEERS="${ARTIRFS_PEERS:-https://artirfs.com}"
+CAPABILITIES="${ARTIRFS_NODE_CAPABILITIES:-mirror,storage,compute}"
+COORDINATOR_URL="${ARTIRFS_COORDINATOR_URL:-https://artirfs.com}"
+DONOR="${ARTIRFS_DONOR:-0}"
+NODE_KEY="${ARTIRFS_NODE_KEY:-$REPO_DIR/keys/node.key}"
 
 if [ "$(id -u)" -ne 0 ]; then echo "run as root"; exit 1; fi
 
@@ -52,6 +58,11 @@ ARTIRFS_DB_URL=$DATA_DIR/artirfs.db
 ARTIRFS_DOCS_DIR=$REPO_DIR/docs/witness
 ARTIRFS_ARTIFACTS_DIR=$DATA_DIR/artifacts
 ARTIRFS_NODE_NAME=$NODE_NAME
+ARTIRFS_NODE_URL=$NODE_URL
+ARTIRFS_NODE_CAPABILITIES=$CAPABILITIES
+ARTIRFS_COORDINATOR_URL=$COORDINATOR_URL
+ARTIRFS_NODE_KEY=$NODE_KEY
+ARTIRFS_DONOR=$DONOR
 OLLAMA_URL=http://127.0.0.1:11434
 OLLAMA_MODEL=qwen3:14b
 EOF
@@ -71,12 +82,24 @@ if ! grep -q "^OLLAMA_MODEL=" "$ENV_FILE" 2>/dev/null; then
   echo "OLLAMA_MODEL=qwen3:14b" >> "$ENV_FILE"
 fi
 
+for line in \
+  "ARTIRFS_NODE_URL=$NODE_URL" \
+  "ARTIRFS_NODE_CAPABILITIES=$CAPABILITIES" \
+  "ARTIRFS_COORDINATOR_URL=$COORDINATOR_URL" \
+  "ARTIRFS_NODE_KEY=$NODE_KEY" \
+  "ARTIRFS_DONOR=$DONOR"; do
+  key="${line%%=*}"
+  if ! grep -q "^$key=" "$ENV_FILE" 2>/dev/null; then
+    echo "$line" >> "$ENV_FILE"
+  fi
+done
+
 if [ ! -f "$PEERS_FILE" ]; then
-  echo "https://artirfs.com" > "$PEERS_FILE"
+  echo "$PEERS" > "$PEERS_FILE"
 fi
 
-if [ ! -f "$REPO_DIR/keys/node.key" ]; then
-  echo "WARN: $REPO_DIR/keys/node.key missing — copy it from a trusted machine and re-run."
+if [ ! -f "$NODE_KEY" ]; then
+  echo "WARN: node key missing at $NODE_KEY — create one with: node packages/ledger/src/cli.js keygen node"
 fi
 
 set -a; . "$ENV_FILE"; set +a
@@ -112,14 +135,24 @@ PrivateTmp=true
 WantedBy=multi-user.target
 UNIT
 
-cat > /etc/cron.d/artirfs-node <<'CRON'
+if [ "$DONOR" = "1" ]; then
+cat > /etc/cron.d/artirfs-node <<CRON
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-*/5 * * * * artirfsweb cd /home/artirfs/artirfs && pnpm --filter @artirfs/ledger ledger sync --peers "$(cat /etc/artirfs/peers)" >> /var/log/artirfs-sync.log 2>&1
-0 * * * * artirfsweb cd /home/artirfs/artirfs && pnpm --filter @artirfs/ledger ledger heartbeat --name artirfs-vps --key keys/node.key >> /var/log/artirfs-heartbeat.log 2>&1
-30 2 * * * artirfsweb cd /home/artirfs/artirfs && node packages/mind/src/cli.ts reflect --key keys/node.key >> /var/log/artirfs-mind.log 2>&1
-30 3 * * 0 artirfsweb cd /home/artirfs/artirfs && node tools/sentinel/sentinel.mjs scan --record --key keys/node.key >> /var/log/artirfs-sentinel.log 2>&1
+*/5 * * * * artirfsweb cd $REPO_DIR && pnpm --filter @artirfs/ledger ledger sync --peers "\$(cat $PEERS_FILE)" >> /var/log/artirfs-sync.log 2>&1
+* * * * * artirfsweb cd $REPO_DIR && node tools/node/worker.mjs --once --coordinator "$COORDINATOR_URL" --name "$NODE_NAME" --key "$NODE_KEY" >> /var/log/artirfs-worker.log 2>&1
 CRON
+else
+cat > /etc/cron.d/artirfs-node <<CRON
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * artirfsweb cd $REPO_DIR && pnpm --filter @artirfs/ledger ledger sync --peers "\$(cat $PEERS_FILE)" >> /var/log/artirfs-sync.log 2>&1
+0 * * * * artirfsweb cd $REPO_DIR && pnpm --filter @artirfs/ledger ledger heartbeat --name "$NODE_NAME" --key "$NODE_KEY" >> /var/log/artirfs-heartbeat.log 2>&1
+30 2 * * * artirfsweb cd $REPO_DIR && node packages/mind/src/cli.ts reflect --key "$NODE_KEY" >> /var/log/artirfs-mind.log 2>&1
+30 3 * * 0 artirfsweb cd $REPO_DIR && node tools/sentinel/sentinel.mjs scan --record --key "$NODE_KEY" >> /var/log/artirfs-sentinel.log 2>&1
+CRON
+fi
+chmod 644 /etc/cron.d/artirfs-node
 
 cat > /usr/local/sbin/artirfs-backup.sh <<'BACKUP'
 #!/bin/bash
@@ -158,8 +191,18 @@ systemctl enable --now artirfs-backup.timer
 systemctl enable artirfs-web
 systemctl restart artirfs-web
 
-sudo -u "$RUN_USER" node packages/ledger/src/cli.js node-register --name "$NODE_NAME" --url "https://artirfs.com" --key keys/node.key || true
-
-echo "artirfs node installed: $NODE_NAME"
+if [ "$DONOR" = "1" ]; then
+  echo "artirfs donor node installed: $NODE_NAME"
+  if [ -f "$NODE_KEY" ]; then
+    PUBLIC_KEY="$(sudo -u "$RUN_USER" node packages/ledger/src/cli.js key-public --key "$NODE_KEY")"
+    echo "public key: $PUBLIC_KEY"
+    echo "On the coordinator, register this donor with:"
+    echo "  node packages/ledger/src/cli.js node-register --name $NODE_NAME --url $NODE_URL --public-key $PUBLIC_KEY --capabilities $CAPABILITIES --key keys/node.key"
+  fi
+  echo "then run the worker: ARTIRFS_COORDINATOR_URL=$COORDINATOR_URL ARTIRFS_NODE_NAME=$NODE_NAME ARTIRFS_NODE_KEY=$NODE_KEY node $REPO_DIR/tools/node/worker.mjs --once"
+else
+  sudo -u "$RUN_USER" node packages/ledger/src/cli.js node-register --name "$NODE_NAME" --url "$NODE_URL" --capabilities "$CAPABILITIES" --key "$NODE_KEY" || true
+  echo "artirfs node installed: $NODE_NAME ($NODE_URL) capabilities $CAPABILITIES"
+fi
 echo "ledger public keys:"
 sudo -u "$RUN_USER" node packages/ledger/src/cli.js public-keys

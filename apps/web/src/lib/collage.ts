@@ -2,7 +2,10 @@ import { REF, MARK, WIDE, TALL, POOL, DRAW } from "./collage-data";
 
 export interface Item {
 	n: number;
+	src?: string;
 	d?: number;
+	w?: number;
+	h?: number;
 	cx: number;
 	cy: number;
 	s: number;
@@ -11,6 +14,13 @@ export interface Item {
 	cr: number;
 	cb: number;
 	z: number;
+}
+
+export interface PoolPhoto {
+	n: number;
+	w: number;
+	h: number;
+	src?: string;
 }
 
 export interface Frame {
@@ -34,8 +44,10 @@ const PM = new Map(POOL.map((p) => [p.n, p]));
 const DM = new Map(DRAW.map((p) => [p.n, p]));
 
 export const pad = (n: number): string => String(n).padStart(4, "0");
-export const srcOf = (it: Item): string => (it.d ? "d/" : "p/") + pad(it.n) + ".webp";
+export const srcOf = (it: Item): string =>
+	it.src ?? (it.d ? "d/" : "p/") + pad(it.n) + ".webp";
 export const arOf = (it: Item): number => {
+	if (it.w && it.h) return it.w / it.h;
 	const p = it.d ? DM.get(it.n) : PM.get(it.n);
 	return p ? p.w / p.h : 1;
 };
@@ -43,6 +55,20 @@ export const isTall = (): boolean => window.innerWidth < window.innerHeight;
 export const frameFor = (tall: boolean): Frame =>
 	tall ? { W: REF.W, H: (REF.W * 844) / 390, M: REF.W } : { W: REF.W, H: REF.H, M: Math.min(REF.W, REF.H) };
 export const itemsFor = (tall: boolean): Item[] => (tall && TALL.length > 0 ? [...TALL] : [...WIDE]);
+
+export function randomizePhotos(items: Item[], pool: PoolPhoto[]): Item[] {
+	const picks = [...pool];
+	for (let i = picks.length - 1; i > 0; i--) {
+		const j = Math.floor(Math.random() * (i + 1));
+		[picks[i], picks[j]] = [picks[j], picks[i]];
+	}
+	let k = 0;
+	return items.map((it) => {
+		if (it.d) return { ...it };
+		const p = picks[k++];
+		return p ? { ...it, n: p.n, w: p.w, h: p.h, src: p.src } : { ...it };
+	});
+}
 
 export function dims(tall: boolean, vw: number, vh: number): { f: Frame; k: number; ox: number; oy: number } {
 	const f = frameFor(tall);

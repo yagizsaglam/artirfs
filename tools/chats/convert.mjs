@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 if (args.length < 2) {
@@ -9,11 +11,42 @@ if (args.length < 2) {
 
 const [inFile, outFile] = args;
 
+function escapeRegExp(value) {
+	return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function loadEnvSecrets() {
+	const here = path.dirname(fileURLToPath(import.meta.url));
+	const envFile = process.env.ARTIRFS_REDACT_ENV ?? path.resolve(here, "../../apps/web/.env");
+	if (!existsSync(envFile)) return [];
+	const out = [];
+	for (const line of readFileSync(envFile, "utf8").split("\n")) {
+		const m = line.match(/^([A-Z0-9_]*(?:SECRET|KEY|TOKEN|PASSWORD)[A-Z0-9_]*)=(.*)$/);
+		if (!m) continue;
+		const value = m[2].trim();
+		if (value.length >= 12) out.push(value);
+	}
+	return out;
+}
+
+const ENV_SECRETS = loadEnvSecrets();
+
 const REDACTIONS = [
+	...ENV_SECRETS.map((secret) => [new RegExp(escapeRegExp(secret), "g"), "[redacted env secret]"]),
 	[/key claude dont read its inside the txt file/gi, "[redacted filename]"],
 	[/"key claude" file/gi, "[redacted filename]"],
 	[/the "key claude[^"]*" filename/gi, "[redacted filename]"],
-	[/artirfs-secure-pass-1/g, "[redacted dev password]"]
+	[/artirfs-secure-pass-1/g, "[redacted dev password]"],
+	[/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[redacted private key]"],
+	[/\bsk-[A-Za-z0-9_-]{16,}\b/g, "[redacted api key]"],
+	[/\bre_[A-Za-z0-9_]{16,}\b/g, "[redacted resend key]"],
+	[/\bwhsec_[A-Za-z0-9]{16,}\b/g, "[redacted webhook secret]"],
+	[/\b(?:ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}\b/g, "[redacted github token]"],
+	[/\bgithub_pat_[A-Za-z0-9_]{20,}\b/g, "[redacted github token]"],
+	[/\bAKIA[0-9A-Z]{16}\b/g, "[redacted aws key]"],
+	[/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[redacted jwt]"],
+	[/(Authorization:\s*Bearer\s+)[A-Za-z0-9._-]{12,}/gi, "$1[redacted]"],
+	[/(x-captcha-response["']?\s*[:=]\s*["']?)[A-Za-z0-9._-]{12,}/gi, "$1[redacted]"]
 ];
 
 const redact = (s) => {

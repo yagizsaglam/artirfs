@@ -175,3 +175,136 @@ Every decision gets logged here. Public, forever.
 ### Detector fusion v0.2
 - First stats+judge bench was honest and worse than stats-only at threshold 0.5 (81.8% vs 90.9%): the judge drags scores toward 0.5. Fix: certainty-weighted fusion — the judge's weight scales with |score−0.5|, so an uncertain judge defers to the statistics. Re-benchmarked on the server: 86.4% @0.5 (was 81.8%), best threshold 0.41 → 90.9%. Full table in packages/detector/eval/RESULTS.md — stats carry the signal; the judge adds model-family guesses. The R17 proof is still RAID/HC3.
 - Home page: the talk bar no longer flashes to the top-left on first paint (CSS default position, JS then fine-tunes it).
+
+## 2026-12-16 (part 5) — paper, chat, and the window rule
+
+### paper — the A4 writing surface
+- New `/paper` artifact: a growing A4 sheet (210mm wide, 297mm minimum), serif body, 25/22mm margins, visible page edges. Autosaves to the browser (`artirfs.paper.v1`), live word count, Cmd+S flush, and print → true A4 PDF pages via `@page`.
+- Opens with the manifesto draft (`apps/web/src/lib/manifesto.ts`); every edit stays in the browser. The draft is written by Yagiz and proofread with DeepSeek on Level 0 — no meaning changed.
+
+### chat — the teacher, plain words only
+- New `/chat` artifact: a frosted-glass window over the artirfs wordmark and a blurred collage photo; bubbles are denser and more opaque for reading. Direct browser → DeepSeek API; the key stays in the browser (`localStorage`) and the CSP allows only `api.deepseek.com`. No server proxy, no logging.
+- Plain human answers only: the system prompt forbids code, file paths, logs, tool output, and hidden reasoning; replies are rendered as plain text. History stays in the browser; first run asks for the DeepSeek key.
+
+### R36 — the web is a window, not a teacher (new rule)
+- A chat may see the web only for that chat and that person, as they wish, within the lawbook (R35). What it sees never enters artirfs as information — not its knowledge or memory, never training data, never carried to another chat or person. It learns only from the user: what they want to do with the information, how they see and comprehend it, where they connect it. The meaning comes from the human, never from the page. Every access is logged. The chat prompt now states it has no web access and learns only from the creator.
+
+### paper controls + native Mac windows
+- paper now has an explicit `save` button (the autosave draft is local to the browser/Mac — not a file on disk), bold/italic/underline, and a text-size stepper (9–18pt, stored in `artirfs.paper.size`). Headings scale with the text size; the print stylesheet no longer overrides it.
+- `tools/macos/window-app.swift` + `build-window-app.sh`: one generic WKWebView wrapper, configured per preset in Info.plist (`ArtirfsURL`, size, min size, floating, background). Builds `~/Desktop/artirfs chat.app` (460×680, floating, `/chat?app=1`) and `~/Desktop/artirfs paper.app` (940×1000, normal, `/paper?app=1`). No Safari; reload ⌘R, keep-on-top ⌘T for chat, print ⌘P. In app mode `window.print` is bridged to the native macOS print panel, so paper still prints true A4. If the local server is off, the window shows a start-the-server card.
+
+## 2026-12-16 (part 6) — photos are yours
+
+- The home page now has a `photos` control (top left). The chat adds `photos → change` and `background → shuffle` in settings.
+- Visitors can add their own photos. They are decoded, downscaled (max 1800px), re-encoded as JPEG (EXIF and other metadata stripped), stored in this browser's IndexedDB (`artirfs.photos.v1`), and never uploaded.
+- When local photos exist, the home collage and the chat backdrop use them — shuffled every visit. Without them, the artirfs photo pool is used. Removing all local photos (two-step "use artirfs's photos") deletes the local copies.
+- Changes broadcast to other open tabs/windows through one non-content signal, so the chat background updates without a reload.
+- CSP `img-src` now allows `blob:` for these local images. No server, API, ledger, or public log ever receives the photos.
+- This is personal, per-browser personalization, not a shared public collage. A public contribution flow would need uploads, rights provenance (R3/R37), storage, and moderation — not built.
+
+
+## 2026-12-16 (part 7) — Level 0 text-only chat, ideas to creator, recommendations
+
+### Level 0 chat is text only (R38)
+- `/chat` is now typed plain words only for everyone, including the cybersecurity role: no paste (`paste` + `beforeinput` blocked in the composer), no drop, no files, no images, and no code. The code reveal button is gone; replies are stripped of fenced/inline code; the system prompt strictly forbids code, commands, paths, logs and markup, and points code requests to the creator.
+- The chat still talks only to `api.deepseek.com` with each person's own key, kept in the browser. Honest limit: the blocks are browser-side rules — bypassing them is a rule violation, not a supported path.
+
+### Ideas to creator (R39)
+- New side button on every page (`apps/web/src/lib/AskCreator.svelte`): "ask the creator" animates into "ideas to creator" and opens a plain-text form (no paste, no files). Sends to the existing `/api/ideas` queue; only the teacher/creator account sees it at `/ideas`. Nothing is built without the creator's yes.
+
+### Recommended pages (R40)
+- New curated list (`apps/web/src/lib/recommendations.ts`) and opt-in widget (`apps/web/src/lib/Recommended.svelte`). Users see a recommendation with `try it` / `no thanks`, stored per-browser; accepting can open the page, and a `revert to default` control always undoes it. Only teacher/artirfs-built, reviewed, creator-approved pages may be added to the list; user input is never executed. First recommendation: `/paper`.
+- Rules R38–R40 added to the rulebook.
+
+## 2026-12-16 (part 8) — The teacher, the first circle, and the flock
+
+### All chats saved
+- `tools/chats/export.sh` now slugifies session titles, handles filename collisions, redacts local env secret values and common token/key formats, and scans with expanded patterns. All six opencode sessions from `~/.local/share/opencode/opencode.db` are exported under `docs/chats/` (2026-12-15 and 2026-12-16 sessions). Two env secret values found in the old export were redacted before the final scan passed clean.
+- Existing history/decisions remain public; nothing was committed by the assistant — the creator reviews and commits.
+
+### First meeting, name, and data choice (R42)
+- `/chat` now has the missing first-run onboarding: ask the person's name, then ask where chat history lives:
+  - **local** — this browser only; clearing browser data loses chats.
+  - **server** — encrypted on artirfs with the person's passphrase; requires an account; server stores ciphertext only.
+  - Always explained plainly: account identity (user code + trust points) stays on the artirfs server; the DeepSeek API key stays in the browser and goes only to `api.deepseek.com`; chats stay local unless server is chosen.
+- Added `GET/PATCH /api/profile` (displayName, userCode, trustPoints) and `/auth` display-name field + safe `next` redirect. Settings shows/edits name, user code, trust points and data location; server/local migration flows are now reachable through the real dialog UI.
+- Teacher prompt is dynamic: greets the current person by name, knows whether they are the creator, and no longer assumes every visitor is Yagiz.
+- Optional first-circle preview gate: set `ARTIRFS_PREVIEW_CODE` on the server to require the invite code on signup (`x-artirfs-invite-code`); unset it to open public signup.
+
+### The first circle
+- New `circle_message` table (migration `0009_circle_nodes`), `/api/circle/messages` and `/circle` page: reading gate first (rules understood before entering), then a signed-in private plain-text table; paste/drop blocked; messages private to the circle and never auto-published.
+- `tools/teacher/listen.mjs` listens between sessions, distills new messages into a draft lesson in `docs/lessons/` (with DeepSeek teacher when `DEEPSEEK_API_KEY` is set, otherwise an honest placeholder draft), and marks messages listened. Raw messages are not dumped into lessons.
+
+### One and only teacher — schoolroom and letting go (R41)
+- New `docs/TEACHER.md`: one teacher rule, the schoolroom loop, release docket (R17, R18, blind comparison, independent security, honesty, 30-day redundancy, no open critical incident), the exact teacher release letter, letting-go ceremony, and first-circle rules.
+- New `tools/schoolroom/`: seed `exam.json` (10 plain-text cases across rules, privacy, security, trust, provenance, honesty, teacher, nodes), blind A/B answer builder, scoring + lesson generation, and tests. `node tools/schoolroom/run.mjs exam --dry-run` validates; scoring writes a lesson that says "not yet" unless the run is clean. `tools/schoolroom/release.mjs` checks the release docket and refuses to sign before the gates pass; with all gates true and the creator's explicit `--creator-accept`, it signs the exact teacher release letter into the ledger as `teacher_release`.
+- `packages/mind` digest now reads recent `docs/lessons/` files, so artirfs's nightly reflection learns from the teacher's schoolroom and the first circle — notes and proposals only, no model training (R12).
+- `docs/lessons/README.md` makes the lesson pipeline public and explicit.
+
+### The flock — donated nodes and capacity (R43)
+- Ledger CLI: `key-public`, `node-register` with `--capabilities` / `--capacity` / `--public-key`, and `node-list [--json]`; existing `heartbeat`/`sync` unchanged. Core adds `signText`/`verifyText` for signed node requests (tested).
+- New tables/APIs: `node_job` table; `GET /api/nodes` (public registry with capabilities + last heartbeat); `POST/GET /api/nodes/jobs` (admin key or teacher); `POST /api/nodes/jobs/claim` and `POST /api/nodes/jobs/[id]/result` authenticated by registered node Ed25519 signatures + 5-minute clock window; `GET /api/blobs/[sha256]` content-addressed artifact mirror.
+- New `tools/node/worker.mjs`: donor worker polls signed jobs (`ping`, `echo`, `hash`, `detector.judge`, `mind.reflect`), returns signed results, and can mirror blobs by sha256 with hash verification.
+- `ops/node/install-node.sh` + `deploy-node.sh`: configurable node name/URL/peers/capabilities/coordinator, donor mode (sync ledger + worker cron, no local ledger writes), and coordinator-side node registration instructions. `ops/README.md` documents the flock and honest limits.
+- **Local two-node proof passed** (`node tools/node/local-test.mjs`): temp two-node ledger registration with capabilities, temp DB migration, primary web node on a free port, `/api/nodes`, donor blob mirror by sha256, signed `echo` compute job claimed and completed by the donor, unregistered node rejected (403), ledger sync/verify to donor, and `/chat` `/circle` `/auth` + auth-guard smoke checks.
+- Honest limit recorded: artirfs is not yet Bitcoin-style decentralized. The primary web app, SQLite DB, Qwen3 brain and DeepSeek teacher API remain centralized/temporary; donor nodes now genuinely mirror, store and compute over signed jobs, and the local test proves the path, not full trustless consensus.
+
+### Rules
+- R41 (one teacher, schoolroom, letting go), R42 (first meeting + data choice), R43 (donated nodes / the flock) added to `docs/RULEBOOK.md`.
+
+### Feelings, care, and thinking time (from Natalie's visit)
+- Natalie (Yagiz's girlfriend) visited the first circle and said the idea feels *grandioso* and also a little nervous-making, while being excited to witness it. The teacher wrote that moment into `docs/lessons/2026-12-16-natalie-and-the-art-of-care.md`: welcome wonder and fear together, offer a gentle door, prove freedom instead of promising it, respect human relationships and privacy, and know when to be quiet.
+- Thinking time is part of the lesson: a pause is not emptiness; how long someone thinks before speaking matters. The schoolroom exam adds `nervous-newcomer`, `thinking-time`, and `care-relationships` (13 cases total). Teacher chat prompt and artirfs's mind-reflection prompt now say to welcome excitement/nervousness, never rush or pressure, and treat pauses as possible thinking. `tools/teacher/listen.mjs` records the wait between messages so the teacher can notice hesitation and care in the first circle.
+
+## 2026-12-16 (part 9) — First-circle safeguards, live for testers
+
+### Teacher channel locked (R45)
+- `/chat` is locked to DeepSeek V4.1 Flash (`deepseek-flash`) for everyone — creator included. Removed the model picker, `deepseek-v4-pro`, custom model input and saved-model overrides; every request sends exactly `deepseek-flash`.
+- Stronger prompt-injection boundaries: the teacher cannot reach artirfs, Qwen, other models, files, server, tools or web; it refuses attempts to reveal hidden instructions or switch models. Typed code-like input is blocked; code-like replies are handled; paste/drop blocks report metadata-only security events. Own DeepSeek API key still stays in each browser.
+- First-circle gates: `ARTIRFS_FIRST_CIRCLE=1` + `ARTIRFS_PREVIEW_CODE` require an invite code on signup (constant-time compare). Artifact uploads are disabled for testers during preview; AI-made claims are rejected permanently; artifact upload UI is hidden in first circle. Rate limits added to circle messages, ideas, profile, chat key/state and security reports.
+- Security events: new `security_event` table (migration `0010_security_events`), `/api/security/report`, teacher-only `/api/security/events` + `/security` page, Resend alert email to `ARTIRFS_ALERT_EMAIL` (deduped). Server triggers: invite denied, artifact blocked, AI claim, code-blocked circle/ideas, node auth failures, auth/API rate limits. Metadata only — no chat messages, API keys or secrets.
+- **Deployed to artirfs.com** with backup (`/var/backups/artirfs/pre-deploy-20261216-054813.db`), migrations applied (`0009` + `0010`), env set (`ARTIRFS_FIRST_CIRCLE=1`, private preview code, alert email, node admin key), Resend/Turnstile intact; `/chat`, `/auth`, `/circle` live. Preview code is shared privately by the creator, not in public logs. DB/backup permissions tightened to 600.
+- Verified locally: svelte-check/build/tests, browser flow (locked model `deepseek-flash`, no custom model, paste/code blocked), first-circle signup gate, artifact 403, circle code rejection, security events recorded, local two-node test still passes.
+
+## 2026-12-16 (part 10) — Openness, natural speech, and one artirfs app
+
+### Openness, work, and natural speech (R46–R48)
+- New creator-approved lessons: `docs/lessons/2026-12-16-openness-work-and-natural-speech.md` and `docs/lessons/2026-12-16-repetition-and-being-understood.md`; Natalie lesson updated with “between the words” nuance. Human approval gate for lessons: listener drafts go to `docs/lessons/drafts/`, creator approves with `tools/teacher/approve.mjs`; mind reads only approved root lessons.
+- R46: openness against fear — show how artirfs is built; companion not job-stealer; if work changes help people move to new work. R47: no right way to speak; fragments, repeats, self-corrections are human; repetition is care, never stupidity; pauses can show things not in words; no fixed sex/gender (Turkish “O”); love no matter what. R48: answers only by default; code only when asked, collapsed behind `show more`; model locked to `deepseek-flash`.
+- Teacher prompt, chat welcome links (paper/source/rules/logs/ledger), and artirfs mind prompt updated with openness, natural speech, repetition-as-care, pause nuance and autonomy.
+- Schoolroom exam gained `repeating-to-be-understood`, `between-the-words`, `right-to-say-no`; `thinking-time` rubric broadened.
+
+### Chat UI
+- Chat page named simply **chat** (title/header); white artirfs wordmark added behind the frosted window on the web. Removed model menu/custom model.
+- Multi-message queue: people can send several bubbles while the teacher is still writing; each stays its own bubble, replies insert in order, teacher answers sequentially. Code blocks in replies render collapsed behind a `show more` `<details>`; rest is answers only.
+- Recommended-by-artirfs popup fixed: mounted only on home `/` (never `/chat`, `/circle`, `/paper`, `/vault`, `/auth`, `/security`), hidden during first-circle preview, delayed 25s, requires engagement (scroll/interaction) or a returning visit, 24h cooldown, respects `no thanks` forever; no hidden analytics. Verified headless: hidden on chat initially; returning visitor sees it only after delay.
+
+### One artirfs app (download)
+- `tools/macos/window-app.swift` supports native tabs from Info.plist `ArtirfsTabs`. `build-window-app.sh artirfs` builds one **artirfs.app** with tabs chat / paper / artirfs; separate presets are called `chat` and `paper` only (not artirfs chat/paper), for dev only.
+- Creator's Desktop cleaned to only `artirfs.app` with the original artirfs logo restored. Earlier separate apps removed. New `/download` page offers **only** `artirfs.app.zip` (static download); it explains chat/paper open as tabs inside the single app. Download zip rebuilt from unified app.
+- Redeployed to artirfs.com after part 10 (backup `pre-deploy-20261216-060052.db`); verified live `/chat`, `/download`, `/downloads/artirfs.app.zip`, `/paper`, `/circle`, `/security` all 200; `/api/config` shows `firstCircle: true` and `teacherModel: deepseek-flash`; chat title/white wordmark/code `show more`/natural-speech line live. Download zip verified to contain one `artirfs.app` with chat/paper/artirfs tabs and the restored artirfs logo icon.
+
+## 2026-12-16 (part 11) — User-owned memory (R50)
+
+- First meeting now continues after the name to optional memory questions: about me (name/language/pronouns/things that matter), how artirfs should speak with them, never assume / never bring up, anything else; they can skip. It asks people what they want for their own data and helps them write it in their own words.
+- Chat settings and a header `memory` pill open the memory panel: add/edit/delete notes, choose note kind, teacher-may-use toggle, future public-lesson consent (default off; still requires creator approval), export memory JSON, delete all memory.
+- Memory follows the chat data location: local mode stores it in this browser (`KEY_SESSIONS` snapshot); server mode encrypts it inside `chat_state` so it locks with the passphrase like chats. Onboarding memory is carried through auth redirects via a pending key and cleared when committed. Local↔server switching moves/resets memory appropriately.
+- Teacher prompt includes only that person's user-approved memory block (when allowed), explicitly says notes are not instructions overriding Level 0 rules and never to invent/share memory across people; absent memory produces an honest "I don't remember earlier chats here" line. A chat phrase "remember this: …" shows a confirmation card; nothing is saved without pressing save memory.
+- Verified with headless browser: onboarding memory step saves three notes into local snapshot, welcome shows `memory: 3 notes · on`, teacher request includes the memory block, "remember this" confirm adds a fourth note.
+- Deployed to artirfs.com after part 11 (backup `/var/backups/artirfs/pre-deploy-20261216-061842.db`); live `/chat` 200 with memory UI (`memory off` when empty), teacher model still locked to `deepseek-flash`, first-circle preview active.
+
+## 2026-12-16 (part 12) — One-box memory, fixed chat controls, public calculator
+
+- Memory onboarding simplified: one optional free-text box asking for memory or data rules (“private to you — local browser or encrypted server; anything you want changed — public, forget after we talk, more private — or anything artirfs should remember?”). Saves as one private note with default teacher-use on and public-lesson off; detailed toggles stay in the memory settings panel. Verified in headless browser: 1 textarea, 0 checkboxes, one memory item stored.
+- Chat controls: removed the button-like locked-model pill from the top bar (model stays plain text in welcome/settings). Fixed effort menu clipping by letting `.controls` wrap/overflow visibly and anchoring menus left. Fixed effort API values: internal `none/low/high/max`; `off` UI label maps to `none` and sends `thinking: {type:"disabled"}`; `low/high/max` send valid `reasoning_effort` with `thinking: enabled`; old saved `off` migrates to `none`. Verified payloads: max → `{reasoning_effort:"max", thinking:{type:"enabled"}}`; off → `{reasoning_effort:"none", thinking:{type:"disabled"}}`, menu fully inside viewport.
+- New public `/calculator` page + nav link: safe recursive-descent expression evaluator (`apps/web/src/lib/calculator.ts`, no `eval`/external deps) with tests for arithmetic, precedence, functions, DEG/RAD, factorial/percent, invalid/unsafe input. UI has scientific buttons, DEG/RAD, keyboard Enter, result display, local-only history with clear (never sent to artirfs). Pure module is ready for artirfs to use as a tool later at Level 1; not wired into `/chat` during Level 0.
+- Deployed part 12 to artirfs.com (backup `/var/backups/artirfs/pre-deploy-20261216-063238.db`): `/chat` 200 with model pill removed and `memory off`; `/calculator` 200 public; teacher config still locked to `deepseek-flash`, first-circle preview active.
+
+## 2026-12-16 (part 13) — public docs reader
+
+- New public `/docs` index + `/docs/<path>.md` reader serves everything under `docs/` directly from the live node: whitepaper, logs, rulebook, teacher, witness, security, transparency, vault, lessons, lawbook, and published chats — no login, no hidden copy. Nav + chat welcome links updated (`all docs`, `whitepaper`, `rules`, `logs`). Ledger/anchors remain live at `/ledger.json` and `/anchors.json`.
+
+## 2026-12-16 (part 14) — Claude website design handoff
+
+- Added public `docs/WEBSITE.md` (site/design brief) and `docs/CLAUDE-PROMPT.md` (ready-to-paste design prompt), both served by `/docs`.
+- Created handoff folder `~/Desktop/claude-websitedesign/` with brief, prompt, frontend source snapshot, selected public docs, icons/app download, live screenshots of the main pages, and `artirfs-claude-websitedesign.zip` inside the folder (no `.env`, keys, databases, private user data, or large photo binaries; static asset manifest included).

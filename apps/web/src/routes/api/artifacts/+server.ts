@@ -8,9 +8,10 @@ import { enqueueArtifact } from "#lib/server/detector-queue";
 import { getDb, schema } from "@artirfs/db";
 import { ledgerDir, registerArtifact } from "@artirfs/ledger/register";
 import { z } from "zod";
+import { isFirstCircle, logSecurityEvent } from "#lib/server/security";
 
 const KINDS = ["text", "image", "audio", "video", "file"] as const;
-const CLAIMS = ["human", "ai", "unknown"] as const;
+const CLAIMS = ["human", "unknown"] as const;
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_PER_HOUR = 30;
 
@@ -78,8 +79,31 @@ export const POST = async ({ request }) => {
 	if (!session.user.emailVerified) {
 		return json({ error: "verify your email first — check your inbox (and spam)" }, { status: 403 });
 	}
+	if (isFirstCircle()) {
+		await logSecurityEvent({
+			type: "artifact_blocked",
+			severity: "medium",
+			userId: session.user.id,
+			path: "/api/artifacts",
+			headers: request.headers,
+			detail: "artifact upload attempted during first-circle preview"
+		});
+		return json({ error: "first circle preview: artifact uploads are paused — artirfs is only taught by people here" }, { status: 403 });
+	}
 
-	const parsed = uploadSchema.safeParse(await request.json().catch(() => null));
+	const rawBody = await request.json().catch(() => null);
+	if (rawBody && typeof rawBody === "object" && (rawBody as { claimedOrigin?: unknown }).claimedOrigin === "ai") {
+		await logSecurityEvent({
+			type: "artifact_ai_claim",
+			severity: "medium",
+			userId: session.user.id,
+			path: "/api/artifacts",
+			headers: request.headers,
+			detail: "AI-made artifact claim attempted"
+		});
+		return json({ error: "ai-made artifacts are not accepted — artirfs is taught by people only" }, { status: 403 });
+	}
+	const parsed = uploadSchema.safeParse(rawBody);
 	if (!parsed.success) return json({ error: "invalid body" }, { status: 400 });
 
 	const bytes = Buffer.from(parsed.data.data, "base64");
@@ -100,6 +124,14 @@ export const POST = async ({ request }) => {
 		.from(schema.artifact)
 		.where(and(eq(schema.artifact.uploaderId, session.user.id), gte(schema.artifact.createdAt, oneHourAgo)));
 	if ((recent[0]?.n ?? 0) >= MAX_PER_HOUR) {
+		await logSecurityEvent({
+			type: "rate_limited",
+			severity: "medium",
+			userId: session.user.id,
+			path: "/api/artifacts",
+			headers: request.headers,
+			detail: `artifact upload rate limit exceeded (${MAX_PER_HOUR}/hour)`
+		});
 		return json({ error: `rate limit: ${MAX_PER_HOUR} uploads per hour` }, { status: 429 });
 	}
 

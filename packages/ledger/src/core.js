@@ -87,6 +87,31 @@ export async function verifySignature(entry, sig) {
 	}
 }
 
+export async function signText(text, secretKey) {
+	const s = await sodium();
+	const sig = s.crypto_sign_detached(Buffer.from(String(text), "utf8"), toBytes(s, secretKey));
+	const pk = s.crypto_sign_ed25519_sk_to_pk(toBytes(s, secretKey));
+	return {
+		alg: "ed25519",
+		key: s.to_base64(pk, s.base64_variants[B64]),
+		sig: s.to_base64(sig, s.base64_variants[B64])
+	};
+}
+
+export async function verifyText(text, signature) {
+	if (!signature || signature.alg !== "ed25519" || !signature.key || !signature.sig) return false;
+	const s = await sodium();
+	try {
+		return s.crypto_sign_verify_detached(
+			toBytes(s, signature.sig),
+			Buffer.from(String(text), "utf8"),
+			toBytes(s, signature.key)
+		);
+	} catch {
+		return false;
+	}
+}
+
 export async function verifyMultisig(entry, trustedKeys, threshold) {
 	let count = 0;
 	const seen = new Set();

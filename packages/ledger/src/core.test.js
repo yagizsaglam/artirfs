@@ -8,8 +8,10 @@ import {
 	pickBestChain,
 	publicFromSecret,
 	signEntry,
+	signText,
 	verifyChain,
-	verifySignature
+	verifySignature,
+	verifyText
 } from "./core.js";
 
 async function buildChain(n = 3) {
@@ -123,6 +125,14 @@ describe("witness ledger", () => {
 	it("rejects non-hex and oversized anchors", () => {
 		expect(() => opReturnHex("zz")).toThrow();
 		expect(() => opReturnHex("ab".repeat(80))).toThrow();
+	});
+
+	it("signs and verifies text for node authentication", async () => {
+		const k = await keygen();
+		const sig = await signText("artirfs-node-claim:donor:123", k.secret);
+		expect(sig.key).toBe(k.public);
+		expect(await verifyText("artirfs-node-claim:donor:123", sig)).toBe(true);
+		expect(await verifyText("artirfs-node-claim:donor:124", sig)).toBe(false);
 	});
 
 	it("derives the public key from a secret", async () => {
