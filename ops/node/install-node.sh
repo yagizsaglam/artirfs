@@ -98,6 +98,9 @@ set -a; . "$ENV_FILE"; set +a
 
 cd "$REPO_DIR"
 DB_URL="${ARTIRFS_DB_URL:-$DATA_DIR/artirfs.db}"
+if [ -x "$REPO_DIR/ops/server/setup-territory-disk.sh" ]; then
+  bash "$REPO_DIR/ops/server/setup-territory-disk.sh" || echo "WARN: territory disk quota setup failed"
+fi
 if ! sudo -u "$RUN_USER" env ARTIRFS_DB_URL="$DB_URL" pnpm install --frozen-lockfile; then
   sudo -u "$RUN_USER" env ARTIRFS_DB_URL="$DB_URL" pnpm install
 fi

@@ -8,7 +8,8 @@ The shell is the membrane between artirfs's math judgment core and the world: co
 
 - `packages/core` — weightless mathematics-only judgment core (no pretrained weights/neural core/datasets). It can say **SOLVE**, **DONT_SOLVE**, **ASK**, **TEACH**, **SUGGEST_HUMAN_ACT**, **LOOK_UP**, **CHOOSE_OWN_WORK**, **REST**; solving is never rewarded.
 - `packages/shell` — territory verification, controlled-opening membrane, solo lockdown, self-seal prototype.
-- `territory.json` + `territory.sha256` — signed-consent resource boundary (see `docs/TERRITORY.md`).
+- `territory.json` + `territory.sha256` — signed-consent resource boundary (see `docs/TERRITORY.md`); verified at service startup (fail-closed) and live at `/api/territory`.
+- Live request membrane in `apps/web/src/hooks.server.ts`; 512 MiB ext4 loop quota on `/var/lib/artirfs-web`.
 
 ## Controlled openings
 

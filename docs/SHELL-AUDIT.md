@@ -19,19 +19,21 @@
 | Capabilities | full set | empty (`CapabilityBoundingSet=`) ✅ |
 | Filesystem | `ProtectSystem=no`, `ProtectHome=no` | `strict` + `ProtectHome=read-only`; only `/var/lib/artirfs-web` writable ✅ |
 | Memory limit | unlimited | `MemoryHigh=192M`, `MemoryMax=256M` ✅ |
-| Live app memory | ~60 MiB | **~37 MiB current / ~42 MiB peak** ✅ |
+| Live app memory | ~60 MiB | **~40 MiB current / ~43 MiB peak** ✅ |
 | Tasks | unlimited (38468) | 7 current / 128 max ✅ |
 | CPU quota | unlimited | 1 core (12.5% of 8 cores) ✅ |
-| App data disk | ~284 KiB | 284 KiB; claimed writable budget 512 MiB (0.129% of 387 GiB) ✅ |
+| App data disk | ~284 KiB | 284 KiB inside a **512 MiB ext4 loop image** mounted at `/var/lib/artirfs-web` (487.2 MiB usable; hard filesystem quota enforced) ✅ |
 | Claimed RAM | — | 256 MiB = **0.806%** of 31 GiB (99.194% left unclaimed) ✅ |
 | Claimed disk | — | 512 MiB = **0.129%** of 387 GiB (99.871% left empty) ✅ |
 | Core + shell code size | — | ~164 KiB source |
 | Shell unit tests | — | 9 passed ✅ |
 | Core tests | — | 20 passed ✅ |
-| Watchtower live verify | — | 43 entries, anchors checked, issues: 0 ✅ |
+| Watchtower live verify | — | 45+ entries, anchors checked, issues: 0 ✅ |
 | `pnpm audit --prod` | 0 known | 0 known ✅ |
 | Public fingerprint headers | CSP/HSTS/nosniff/Referrer/Permissions | present ✅ |
 | Live routes | — | `/`, `/status`, `/legal`, `/docs/CORE.md`, `/docs/TERRITORY.md`, `/docs/SHELL.md`, `/api/territory`, `/ledger.json`, `/healthz` all 200 ✅ |
+| Live membrane | not wired | public pages/APIs 200; `/api/profile` 401 auth; `POST /api/unknown-machine` → 403 `{"error":"No. This is my home; use your own space.","boundary":"boundary-refusal"}` ✅ |
+| Territory startup | not verified | hash verified at startup; fail-closed 503 on mismatch ✅ |
 
 ## Exposure / footprint
 
@@ -57,6 +59,8 @@
 - **No independent remote watchtower host yet** — watchtower runs from local/self-hosted tool; needs a second owner/node machine.
 - **Bitcoin anchors are pending** (`anchors.json`: 2 entries, `txid: null`; OP_RETURN hex exists but not broadcast/confirmed on-chain yet).
 - **Only one registered host/node** (`artirfs-vps`), so decentralization is still a path, not a fact; donor mirrors need other owners.
+- **Shell membrane is now wired live** into `hooks.server.ts`: public read-only pages/APIs, auth endpoints, human-auth APIs, signed-node routes, admin-key routes; unknown writes receive boundary refusal + metadata security event; territory hash is verified at startup (fail-closed 503).
+- **Disk quota enforced:** `/var/lib/artirfs-web` is a mounted 512 MiB ext4 loop filesystem; writes beyond it fail at the filesystem level; old directory kept at `/var/lib/artirfs-web.quota-old` as rollback.
 - **Self-seal is a sandbox prototype**, not wired to production keys; production seal needs host + independent witness + recovery/escrow policy and legal review.
 - **Node.js + dependencies** remain the largest code footprint (repo ~1.4 GB including build/node_modules); future pruning or a tiny native shell could shrink it further.
 - **OWASP tooling gaps:** trivy, semgrep, gitleaks, osv-scanner, lynis not installed in this environment; ZAP/pen-test not run. `pnpm audit --prod` is clean, headers checked manually. k6 exists but full load run not repeated in this audit.
