@@ -1918,5 +1918,25 @@
 				"sig": "_D7XRGmImD9KlZfgtiGohnwILjVlPxUL3zFmTL7CODfHlyFtRXI8tjAkMQCTr-py4EReWuN7d6hrCQW6TyweCg"
 			}
 		]
+	},
+	{
+		"v": 1,
+		"seq": 36,
+		"prev": "081fed4bd0865553f1d60f8c584b1fc2a7e286a329c5498fd8a412b997f7014f",
+		"time": "2026-12-16T10:00:02.130Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T10:00:02.129Z",
+			"tip": "081fed4bd0865553f1d60f8c584b1fc2a7e286a329c5498fd8a412b997f7014f",
+			"git": "2963e07678bf3bcef5856dccf777c05ff5a012d0"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "CAGpcX5MuC1fJx0BwEKiFX5d-T2HwlfemdPtoC3ZF3mAsFId3rHwdUJzI5k6-y6ZeaYhZKnsrOzwsTM1FY5lBA"
+			}
+		]
 	}
 ]
