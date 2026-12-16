@@ -66,3 +66,8 @@ Implemented: public home defaults `--paper:#000`, `--ink:#fff`, `--drawing-inver
 - Hover: only the hovered photo shakes slightly; other items effectively still; quick settle; smaller hover lift.
 - Click: all items move to every side around the viewport edges (not only corners), leaving the center to the artirfs wordmark and talk bar; 3D tilt per side; toggle/Esc restores.
 - Talk bar expansion: capped to stable initial photo-cluster width (1063px at 1440px viewport, inside photo bounds 125–1261) and centered both axes.
+
+## Revision — footer text only + fade out at the edges
+
+- Footer links reduced to plain text `Legal · Security · Status · Download` (no glass frame/background/border/shadow/padding), equal left/bottom distance preserved.
+- Click-to-edges now fades photos/drawings out after moving them to the sides; click again/Esc brings them back.

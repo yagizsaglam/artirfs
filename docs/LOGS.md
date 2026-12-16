@@ -368,3 +368,9 @@ Every decision gets logged here. Public, forever.
 - Click-to-edges fixed: replaced nearest-corner targets with perimeter framing — every photo/drawing goes to the nearest of all four sides (top/right/bottom/left), evenly distributed along each side, tilted as 3D cards, with central wordmark/talk zone empty; verified 10 left / 10 right / 4 top / 4 bottom / 0 central at desktop; click again/Esc restores.
 - Expanded talk bar width now measured from the stable initial photo bounds (symmetric width inside photo footprint, margin 10px) instead of nearly full viewport: at 1440×1000 it expands to ~1063px (left 189, right 1251), still exactly centred vertically (centerY 500) and horizontally.
 - Board screenshots refreshed after deploy; drawings auto-cleared for next revision.
+
+## 2026-12-16 (part 24) — Footer links plain text; click-to-edges fades images away
+
+- Footer links `Legal · Security · Status · Download` are now bare text only (no pill, border, background, blur, shadow, padding or transform), still at equal left/bottom edge distance; white ink on black public home, theme-aware via `--ink`.
+- Click-to-edges transition now fades every photo/drawing out after it moves to the side (transform 0.95s, opacity 0 with 0.3s delay / 0.55s ease), pointer-events off while hidden; click again/Esc restores them smoothly; reduced-motion fades without transform.
+- Verified local headless: links bg transparent/none + border none + no shadow/backdrop; click opacity 0 with corner-out; toggle restores opacity 1.

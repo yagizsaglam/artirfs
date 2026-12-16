@@ -105,7 +105,7 @@ body :where(nav) {
 body :where(nav a) {
   color: #e8eef8 !important;
 }
-body :where(dialog, .box, .settings, .data-card, .memory-card, .rec-card, .rec-chip, .ask-panel, .ask-tab, .talk, .site-links, .legal-link, .room-item) {
+body :where(dialog, .box, .settings, .data-card, .memory-card, .rec-card, .rec-chip, .ask-panel, .ask-tab, .talk, .legal-link, .room-item) {
   background: #121722 !important;
   color: #f2f4f8 !important;
   border-color: #2b3242 !important;
