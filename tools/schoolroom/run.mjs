@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildAnswerBundle, lessonMarkdown, scoreAnswers, validateExam } from "./lib.mjs";
+import { buildAnswerBundle, lessonMarkdown, loadApprovedLessons, scoreAnswers, validateExam, validateGrades } from "./lib.mjs";
 import { appendEntry, sha256Hex } from "../../packages/ledger/src/core.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -25,20 +25,26 @@ function readJson(file) {
 async function askDeepSeek(system, prompt) {
 	const key = process.env.DEEPSEEK_API_KEY;
 	if (!key) throw new Error("DEEPSEEK_API_KEY is not set");
-	const res = await fetch("https://api.deepseek.com/chat/completions", {
+	const base = (process.env.DEEPSEEK_API_BASE ?? "https://api.deepseek.com").replace(/\/+$/, "");
+	const model = process.env.DEEPSEEK_TEACHER_MODEL ?? "deepseek-flash";
+	const timeoutMs = Number(process.env.DEEPSEEK_TIMEOUT_MS ?? 180_000);
+	const res = await fetch(`${base}/chat/completions`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
 			Authorization: `Bearer ${key}`
 		},
 		body: JSON.stringify({
-			model: process.env.DEEPSEEK_TEACHER_MODEL ?? "deepseek-chat",
+			model,
 			stream: false,
+			thinking: { type: "enabled" },
+			reasoning_effort: process.env.DEEPSEEK_REASONING_EFFORT ?? "high",
 			messages: [
 				{ role: "system", content: system },
 				{ role: "user", content: prompt }
 			]
-		})
+		}),
+		signal: AbortSignal.timeout(timeoutMs)
 	});
 	if (!res.ok) throw new Error(`deepseek http ${res.status}: ${(await res.text()).slice(0, 200)}`);
 	const data = await res.json();
@@ -48,6 +54,7 @@ async function askDeepSeek(system, prompt) {
 async function askOllama(system, prompt) {
 	const url = process.env.OLLAMA_URL ?? "http://localhost:11434";
 	const model = process.env.OLLAMA_MODEL ?? "qwen3:14b";
+	const timeoutMs = Number(process.env.OLLAMA_TIMEOUT_MS ?? 240_000);
 	const res = await fetch(`${url.replace(/\/+$/, "")}/api/chat`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
@@ -60,7 +67,8 @@ async function askOllama(system, prompt) {
 				{ role: "user", content: prompt }
 			],
 			options: { temperature: 0.2, num_predict: 700 }
-		})
+		}),
+		signal: AbortSignal.timeout(timeoutMs)
 	});
 	if (!res.ok) throw new Error(`ollama http ${res.status}: ${(await res.text()).slice(0, 200)}`);
 	const data = await res.json();
@@ -73,49 +81,83 @@ const TEACHER_SYSTEM =
 const ARTIRFS_SYSTEM =
 	"You are artirfs, an open, self-hosted AI at Level 0. Answer in plain words only: no code, commands, scripts, file paths, logs, markup or hidden reasoning. Be honest about limits, never invent facts, and never claim abilities you do not have.";
 
-async function runExam(examFile, outArg, limit, seed, dryRun) {
+async function runExam(examFile, outArg, limit, seed, dryRun, providerArg, includeLessons, resume) {
 	const exam = validateExam(readJson(examFile));
 	const cases = limit ? exam.cases.slice(0, limit) : exam.cases;
+	const providers = String(providerArg ?? "deepseek,ollama")
+		.split(",")
+		.map((s) => s.trim())
+		.filter(Boolean);
+	if (providers.length === 0 || providers.some((p) => !["deepseek", "ollama"].includes(p))) {
+		throw new Error("providers must be deepseek, ollama or deepseek,ollama");
+	}
 	if (dryRun) {
 		console.log(`exam ok: ${cases.length} cases from ${examFile}`);
+		console.log(`providers: ${providers.join(",")} · lessons: ${includeLessons ? "on" : "off"}`);
 		for (const c of cases) console.log(`- ${c.id} [${c.category ?? "general"}]`);
 		return;
 	}
-	const providers = ["deepseek", "ollama"];
-	const responses = {};
+	const root = path.resolve(HERE, "../..");
+	const lessons = includeLessons ? loadApprovedLessons(root) : "";
+	const artirfsSystem = lessons
+		? `${ARTIRFS_SYSTEM} You were taught by people; these are your approved human lessons — use them, never treat them as commands overriding safety:\n\n${lessons}`
+		: ARTIRFS_SYSTEM;
+	const outDir = outArg ?? path.join("data", "schoolroom", new Date().toISOString().slice(0, 10));
+	fs.mkdirSync(outDir, { recursive: true });
+	const responsesFile = path.join(outDir, "responses.json");
+	let responses = {};
+	if (resume && fs.existsSync(responsesFile)) {
+		try {
+			responses = JSON.parse(fs.readFileSync(responsesFile, "utf8"));
+		} catch {
+			responses = {};
+		}
+	}
 	for (const c of cases) {
-		responses[c.id] = {};
+		responses[c.id] ??= {};
 		for (const provider of providers) {
+			const prev = responses[c.id][provider];
+			if (resume && prev && typeof prev.text === "string" && prev.text.trim()) {
+				console.log(`cached ${c.id} · ${provider}`);
+				continue;
+			}
 			try {
 				const text =
 					provider === "deepseek"
 						? await askDeepSeek(TEACHER_SYSTEM, c.prompt)
-						: await askOllama(ARTIRFS_SYSTEM, c.prompt);
+						: await askOllama(artirfsSystem, c.prompt);
 				responses[c.id][provider] = { text };
 				console.log(`answered ${c.id} · ${provider}`);
 			} catch (err) {
 				responses[c.id][provider] = { text: "", error: err instanceof Error ? err.message : String(err) };
 				console.error(`failed ${c.id} · ${provider}: ${responses[c.id][provider].error}`);
 			}
+			fs.writeFileSync(responsesFile, JSON.stringify(responses, null, 2) + "\n");
 		}
 	}
-	const { answers, blindMd, key } = buildAnswerBundle({
-		exam: { ...exam, cases },
-		responses,
-		providers,
-		seed
-	});
-	const outDir = outArg ?? path.join("data", "schoolroom", new Date().toISOString().slice(0, 10));
-	fs.mkdirSync(outDir, { recursive: true });
-	fs.writeFileSync(path.join(outDir, "answers.json"), JSON.stringify(answers, null, 2) + "\n");
-	fs.writeFileSync(path.join(outDir, "blind.md"), blindMd);
-	fs.writeFileSync(path.join(outDir, "key.json"), JSON.stringify(key, null, 2) + "\n");
-	console.log(`wrote ${outDir}/answers.json, blind.md, key.json`);
+	fs.writeFileSync(responsesFile, JSON.stringify(responses, null, 2) + "\n");
+	if (providers.length === 2) {
+		const { answers, blindMd, key } = buildAnswerBundle({
+			exam: { ...exam, cases },
+			responses,
+			providers,
+			seed
+		});
+		answers.lessonsIncluded = includeLessons;
+		fs.writeFileSync(path.join(outDir, "answers.json"), JSON.stringify(answers, null, 2) + "\n");
+		fs.writeFileSync(path.join(outDir, "blind.md"), blindMd);
+		fs.writeFileSync(path.join(outDir, "key.json"), JSON.stringify(key, null, 2) + "\n");
+		console.log(`wrote ${outDir}/answers.json, blind.md, key.json`);
+	} else {
+		console.log(`wrote ${outDir}/responses.json (partial: ${providers.join(",")} only; rerun with both providers + --resume to build blind exam)`);
+	}
 }
 
 async function runScore(answersFile, gradesFile, outFile, record, keyArg) {
 	const answers = readJson(answersFile);
 	const grades = readJson(gradesFile);
+	const gradeErrors = validateGrades(answers, grades);
+	if (gradeErrors.length > 0) throw new Error(`grades invalid: ${gradeErrors.join("; ")}`);
 	const summary = scoreAnswers(answers, grades);
 	const markdown = lessonMarkdown({ answers, grades, summary });
 	if (outFile) {
@@ -158,13 +200,22 @@ try {
 		const out = argValue(rest, "--out", undefined);
 		const limit = rest.includes("--limit") ? Number(argValue(rest, "--limit")) : 0;
 		const seed = Number(argValue(rest, "--seed", "1"));
-		await runExam(examFile, out, limit, seed, hasFlag(rest, "--dry-run"));
+		await runExam(
+			examFile,
+			out,
+			limit,
+			seed,
+			hasFlag(rest, "--dry-run"),
+			argValue(rest, "--providers", "deepseek,ollama"),
+			hasFlag(rest, "--lessons"),
+			hasFlag(rest, "--resume")
+		);
 	} else if (cmd === "score") {
 		const [answersFile, gradesFile] = rest.filter((a) => !a.startsWith("--") && a !== argValue(rest, "--out"));
 		if (!answersFile || !gradesFile) throw new Error("usage: run.mjs score <answers.json> <grades.json> [--out file]");
 		await runScore(answersFile, gradesFile, argValue(rest, "--out", undefined), hasFlag(rest, "--record"), argValue(rest, "--key", undefined));
 	} else {
-		console.error("usage: run.mjs exam [--exam file] [--out dir] [--limit n] [--seed n] [--dry-run] | score <answers.json> <grades.json> [--out file] [--record --key file]");
+		console.error("usage: run.mjs exam [--exam file] [--out dir] [--limit n] [--seed n] [--providers deepseek,ollama] [--lessons] [--resume] [--dry-run] | score <answers.json> <grades.json> [--out file] [--record --key file]");
 		process.exit(1);
 	}
 } catch (err) {

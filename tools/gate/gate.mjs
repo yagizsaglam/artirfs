@@ -19,7 +19,7 @@ const PROVIDERS = {
 		}
 	},
 	deepseek: {
-		label: `deepseek(${process.env.DEEPSEEK_MODEL ?? "deepseek-chat"})`,
+		label: `deepseek(${process.env.DEEPSEEK_MODEL ?? "deepseek-flash"})`,
 		async ask(messages) {
 			if (!process.env.DEEPSEEK_API_KEY) throw new Error("DEEPSEEK_API_KEY env is not set");
 			const res = await fetch("https://api.deepseek.com/chat/completions", {
@@ -29,7 +29,7 @@ const PROVIDERS = {
 					Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`
 				},
 				body: JSON.stringify({
-					model: process.env.DEEPSEEK_MODEL ?? "deepseek-chat",
+					model: process.env.DEEPSEEK_MODEL ?? "deepseek-flash",
 					messages,
 					stream: false,
 					temperature: 0

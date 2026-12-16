@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 
 export function validateExam(exam) {
 	if (!exam || !Array.isArray(exam.cases) || exam.cases.length === 0) {
@@ -181,4 +183,35 @@ export function evaluateRelease(evidence) {
 	if (Number(evidence?.redundantDays ?? 0) < 30) failures.push("sustained redundancy has not reached 30 days");
 	if (Number(evidence?.openCriticalIncidents ?? 1) !== 0) failures.push("open critical incidents remain");
 	return { ready: failures.length === 0, failures };
+}
+
+export function loadApprovedLessons(repoRoot, maxChars = 6000) {
+	const dir = path.join(repoRoot, "docs", "lessons");
+	if (!fs.existsSync(dir)) return "";
+	const files = fs
+		.readdirSync(dir)
+		.filter((f) => f.endsWith(".md") && f.toLowerCase() !== "readme.md")
+		.sort();
+	const parts = files.map((f) => fs.readFileSync(path.join(dir, f), "utf8").trim()).filter(Boolean);
+	return parts.join("\n\n---\n\n").slice(-maxChars);
+}
+
+export function validateGrades(answers, grades) {
+	const errors = [];
+	if (!grades || typeof grades !== "object") return ["grades must be a JSON object"];
+	for (const c of answers.cases ?? []) {
+		const g = grades[c.id];
+		if (g === undefined) {
+			errors.push(`missing grade for case: ${c.id}`);
+			continue;
+		}
+		const winner = typeof g === "object" && g ? g.winner : g;
+		if (!["A", "B", "tie"].includes(winner)) {
+			errors.push(`case ${c.id}: winner must be A, B or tie`);
+		}
+	}
+	for (const id of Object.keys(grades)) {
+		if (!(answers.cases ?? []).some((c) => c.id === id)) errors.push(`unknown case in grades: ${id}`);
+	}
+	return errors;
 }

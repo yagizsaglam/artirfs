@@ -308,3 +308,9 @@ Every decision gets logged here. Public, forever.
 
 - Added public `docs/WEBSITE.md` (site/design brief) and `docs/CLAUDE-PROMPT.md` (ready-to-paste design prompt), both served by `/docs`.
 - Created handoff folder `~/Desktop/claude-websitedesign/` with brief, prompt, frontend source snapshot, selected public docs, icons/app download, live screenshots of the main pages, and `artirfs-claude-websitedesign.zip` inside the folder (no `.env`, keys, databases, private user data, or large photo binaries; static asset manifest included).
+
+## 2026-12-16 (part 15) — Schoolroom tooling hardened for first real exam
+
+- Updated `tools/schoolroom/run.mjs`, `tools/schoolroom/lib.mjs`, `tools/teacher/listen.mjs`, `tools/gate/gate.mjs`: default teacher model is now `deepseek-flash` (no legacy `deepseek-chat`); DeepSeek/Ollama calls have timeouts; `--providers`, `--lessons`, `--resume` supported; raw responses checkpoint after every case (`responses.json`) so long CPU Qwen runs resume; partial Qwen-only baseline can be completed later with DeepSeek + `--resume` into blind answers/`key.json`/`blind.md`.
+- Added approved-lessons loader (root `docs/lessons/*.md` only, excludes README/drafts) for taught-vs-baseline schoolroom runs; added strict blind-grade validation; added tests covering both via mock HTTP provider server (`tools/schoolroom/run.test.mjs`).
+- First real exam attempt was interrupted by a network/hostel change: the SSH tunnel dropped after ~5 min and left an orphaned Qwen request on the VPS; stopped `qwen3:14b` to free CPU/RAM. No answers lost — `responses.json` only contains an error entry and will retry on `--resume`. To run: reconnect SSH tunnel or execute on a stable connection, with creator's `DEEPSEEK_API_KEY` provided privately.

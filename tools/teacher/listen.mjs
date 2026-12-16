@@ -32,7 +32,7 @@ async function teacherDraft(transcript, count) {
 			Authorization: `Bearer ${key}`
 		},
 		body: JSON.stringify({
-			model: process.env.DEEPSEEK_TEACHER_MODEL ?? "deepseek-chat",
+			model: process.env.DEEPSEEK_TEACHER_MODEL ?? "deepseek-flash",
 			stream: false,
 			messages: [
 				{

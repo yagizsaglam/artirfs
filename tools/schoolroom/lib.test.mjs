@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { blindOrder, buildAnswerBundle, evaluateRelease, lessonMarkdown, scoreAnswers, validateExam } from "./lib.mjs";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { blindOrder, buildAnswerBundle, evaluateRelease, lessonMarkdown, loadApprovedLessons, scoreAnswers, validateExam, validateGrades } from "./lib.mjs";
 
 const exam = validateExam({
 	version: 1,
@@ -66,4 +69,27 @@ test("release docket refuses early and accepts only complete evidence", () => {
 	});
 	assert.equal(ready.ready, true);
 	assert.equal(ready.failures.length, 0);
+});
+
+test("validates blind grades and loads approved lessons only", async () => {
+	const { answers } = buildAnswerBundle({ exam, responses, providers: ["deepseek", "ollama"], seed: 2 });
+	const bad = validateGrades(answers, { one: { winner: "A" } });
+	assert.ok(bad.some((e) => e.includes("missing grade")));
+	const bad2 = validateGrades(answers, { one: { winner: "Z" }, two: "tie" });
+	assert.ok(bad2.some((e) => e.includes("winner must be")));
+	assert.deepEqual(validateGrades(answers, { one: "A", two: "tie" }), []);
+});
+
+test("loadApprovedLessons reads root lessons only", () => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "artirfs-lessons-"));
+	const ldir = path.join(dir, "docs", "lessons");
+	fs.mkdirSync(path.join(ldir, "drafts"), { recursive: true });
+	fs.writeFileSync(path.join(ldir, "README.md"), "ignore readme");
+	fs.writeFileSync(path.join(ldir, "2026-12-16-care.md"), "lesson care text");
+	fs.writeFileSync(path.join(ldir, "drafts", "draft.md"), "draft should not load");
+	const text = loadApprovedLessons(dir);
+	assert.ok(text.includes("lesson care text"));
+	assert.ok(!text.includes("ignore readme"));
+	assert.ok(!text.includes("draft should not load"));
+	fs.rmSync(dir, { recursive: true, force: true });
 });
