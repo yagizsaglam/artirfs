@@ -1036,8 +1036,8 @@
 				background 0.35s ease;
 		}
 		.talk.expanded {
-			top: 50%;
-			transform: translate(-50%, -50%) perspective(700px) rotateX(0deg);
+			top: var(--talk-top, calc(50% + 64px));
+			transform: translateX(-50%) perspective(700px) rotateX(0deg);
 			width: var(--talk-expanded-width, min(860px, calc(100vw - 48px)));
 			max-width: calc(100vw - 32px);
 			min-height: 58px;

@@ -399,3 +399,7 @@ Every decision gets logged here. Public, forever.
 - Replaced side/corner turning framing with radial horizontal+vertical+depth motion only: each photo/drawing moves outward in all directions from its stable position (spread 0.68–1.08 of viewport boundary, some stay inside/some touch or slip past edges, max 1.08 slightly beyond), recedes in Z depth (-40 to -180px) under a 1400px stage perspective; no rotateX/rotateY/2D rotation/scale tilt.
 - Smooth return fixed: base and moved transforms now share the same `translate3d(...) rotate(...)` function list so CSS interpolates cleanly; `.returning` uses matching 1.05s transform / 0.65s opacity transition; timer/class cleanup avoids re-press conflicts. Verified out 500/1100/1900ms positions and back 250/550/1150ms return cleanly to exact start positions.
 - All 28 images stay around the viewport (none fully thrown offscreen; some cards touch/cross edges), center clear; fade remains (0.85s delay, 0.85s duration) after slow 1.5s movement.
+
+## 2026-12-16 (part 29) — Talk bar expands from its own place, not over the wordmark
+
+- Expanded talk bar no longer jumps to vertical center over the artirfs emblem: it stays anchored at `--talk-top` below the wordmark, and grows big horizontally (capped to stable photo bounds) and thicker downward for multiline text; only transform is horizontal centering + slight 3D tilt removal.
