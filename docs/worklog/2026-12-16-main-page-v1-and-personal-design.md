@@ -85,3 +85,8 @@ Implemented: public home defaults `--paper:#000`, `--ink:#fff`, `--drawing-inver
 - Talk bar wraps long text downward and grows thicker; Enter sends, Shift+Enter newline; arrow button stays removed.
 - Home talk bar now blocks paste/drop in code, reports metadata-only security events, shows warning; server rejects invalid control characters/code fences; `/security` lists hardcoded rules.
 - Transparent glass bar restored; writing text/placeholder is full ink (white on dark public home, black on light personal designs), opacity 1.
+
+## Revision — radial depth-only exit + smooth return
+
+- Photos now move outward in all directions with horizontal/vertical/depth (Z) motion only, no turning/rotation; mostly stay on screen with some touching/crossing edges; depth recede -40..-180px.
+- Return motion smoothed with matching transform function lists and 1.05s return transition; verified monotonic smooth return to original positions.

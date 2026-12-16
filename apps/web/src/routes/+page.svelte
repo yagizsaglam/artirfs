@@ -658,6 +658,7 @@
 		els.forEach((el) => {
 			el.style.removeProperty("--room-tx");
 			el.style.removeProperty("--room-ty");
+			el.style.removeProperty("--room-tz");
 			el.style.removeProperty("--room-rot");
 			el.style.removeProperty("--room-rx");
 			el.style.removeProperty("--room-ry");
@@ -675,7 +676,7 @@
 		edgeTimer = setTimeout(() => {
 			els.forEach((el) => el.classList.remove("returning"));
 			edgeTimer = undefined;
-		}, 900);
+		}, 1150);
 	}
 
 	function closeRoom() {
@@ -691,77 +692,43 @@
 		const vh = window.innerHeight;
 		const midX = vw / 2;
 		const midY = vh / 2;
-		const entries: { el: HTMLElement; rect: DOMRect; side: "top" | "right" | "bottom" | "left"; along: number; index: number }[] = [];
-		els.forEach((el, index) => {
+		let index = 0;
+		els.forEach((el) => {
 			const left = parseFloat(el.style.left) || 0;
 			const top = parseFloat(el.style.top) || 0;
 			const width = parseFloat(el.style.width) || el.offsetWidth;
 			const height = parseFloat(el.style.height) || el.offsetHeight;
-			const rect = { left, top, width, height };
 			const cx = left + width / 2;
 			const cy = top + height / 2;
-			const dx = (cx - midX) / Math.max(1, midX);
-			const dy = (cy - midY) / Math.max(1, midY);
-			const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
-			let side: "top" | "right" | "bottom" | "left";
-			if (deg >= 315 || deg < 45) side = "right";
-			else if (deg >= 45 && deg < 135) side = "bottom";
-			else if (deg >= 135 && deg < 225) side = "left";
-			else side = "top";
-			const along = side === "top" || side === "bottom" ? cx / vw : cy / vh;
-			entries.push({ el, rect: rect as DOMRect, side, along, index });
+			let dx = cx - midX;
+			let dy = cy - midY;
+			let len = Math.hypot(dx, dy);
+			if (len < 1) {
+				const angle = ((index * 137.5 + 23) * Math.PI) / 180;
+				dx = Math.cos(angle);
+				dy = Math.sin(angle);
+				len = 1;
+			}
+			const ux = dx / len;
+			const uy = dy / len;
+			const edgeX = Math.abs(ux) < 1e-4 ? Infinity : midX / Math.abs(ux);
+			const edgeY = Math.abs(uy) < 1e-4 ? Infinity : midY / Math.abs(uy);
+			const boundary = Math.min(edgeX, edgeY);
+			// mostly stay on screen; a few touch or slip slightly past the edges
+			const spread = 0.68 + ((index * 7) % 5) * 0.1;
+			const radius = Math.max(boundary * spread, len * 1.08);
+			const targetX = midX + ux * radius;
+			const targetY = midY + uy * radius;
+			// backwards in depth only; no turning, no rotation
+			const depth = -(40 + ((index * 11) % 6) * 28);
+			el.style.setProperty("--room-tx", `${(targetX - cx).toFixed(1)}px`);
+			el.style.setProperty("--room-ty", `${(targetY - cy).toFixed(1)}px`);
+			el.style.setProperty("--room-tz", `${depth}px`);
+			el.style.setProperty("--room-rot", "0deg");
+			el.style.removeProperty("--room-rx");
+			el.style.removeProperty("--room-ry");
+			index++;
 		});
-		const groups: Record<"top" | "right" | "bottom" | "left", typeof entries> = {
-			top: [],
-			right: [],
-			bottom: [],
-			left: []
-		};
-		for (const entry of entries) groups[entry.side].push(entry);
-		for (const side of ["top", "right", "bottom", "left"] as const) {
-			const list = groups[side].sort((a, b) => a.along - b.along || a.index - b.index);
-			const n = list.length;
-			list.forEach((entry, idx) => {
-				const { el, rect, index } = entry;
-				const fraction = n <= 1 ? 0.5 : 0.06 + (idx / (n - 1)) * 0.88;
-				const jitter = (((index * 37) % 11) / 11 - 0.5) * 0.035;
-				const along = Math.max(0.03, Math.min(0.97, fraction + jitter));
-				const depth = 0.68 + (index % 3) * 0.05;
-				let targetX: number;
-				let targetY: number;
-				let rot: number;
-				let rx = 0;
-				let ry = 0;
-				if (side === "left") {
-					targetX = -rect.width * depth;
-					targetY = vh * along;
-					rot = -(7 + (index % 4) * 3);
-					ry = 14 + (index % 3) * 5;
-				} else if (side === "right") {
-					targetX = vw + rect.width * depth;
-					targetY = vh * along;
-					rot = 7 + (index % 4) * 3;
-					ry = -(14 + (index % 3) * 5);
-				} else if (side === "top") {
-					targetX = vw * along;
-					targetY = -rect.height * depth;
-					rot = (index % 2 ? 1 : -1) * (5 + (index % 3) * 2);
-					rx = 14 + (index % 3) * 5;
-				} else {
-					targetX = vw * along;
-					targetY = vh + rect.height * depth;
-					rot = (index % 2 ? -1 : 1) * (5 + (index % 3) * 2);
-					rx = -(14 + (index % 3) * 5);
-				}
-				const cx = rect.left + rect.width / 2;
-				const cy = rect.top + rect.height / 2;
-				el.style.setProperty("--room-tx", `${(targetX - cx).toFixed(1)}px`);
-				el.style.setProperty("--room-ty", `${(targetY - cy).toFixed(1)}px`);
-				el.style.setProperty("--room-rot", `${rot}deg`);
-				el.style.setProperty("--room-rx", `${rx}deg`);
-				el.style.setProperty("--room-ry", `${ry}deg`);
-			});
-		}
 	}
 
 	function roomCardStyle(item: RoomItem): string {
@@ -911,6 +878,7 @@
 			inset: 0;
 			z-index: 1;
 			overflow: hidden;
+			perspective: 1400px;
 		}
 		.it {
 			position: absolute;
@@ -918,7 +886,7 @@
 			user-select: none;
 			-webkit-user-select: none;
 			opacity: 1;
-			transform: translate3d(var(--shx, 0px), var(--shy, 0px), 0) rotate(var(--shr, 0deg));
+			transform: translate3d(var(--shx, 0px), var(--shy, 0px), 0px) rotate(var(--shr, 0deg));
 			transition: opacity 0.5s ease;
 			will-change: transform;
 		}
@@ -1166,25 +1134,16 @@
 				font-size: 11px;
 			}
 		}
-		.room-out .it {
-			pointer-events: none;
-			transition: transform 1.65s cubic-bezier(0.25, 0.55, 0.25, 1), opacity 0.7s ease 0.8s;
-			transform: translate3d(var(--room-tx, 0px), var(--room-ty, 0px), 0)
-				perspective(900px) rotateX(var(--room-rx, 0deg)) rotateY(var(--room-ry, 0deg))
-				rotate(var(--room-rot, 0deg)) scale(0.62);
-			opacity: 0;
-		}
+		.room-out .it,
 		.corner-out .it {
 			pointer-events: none;
-			transition: transform 1.65s cubic-bezier(0.25, 0.55, 0.25, 1), opacity 0.7s ease 0.8s;
-			transform: translate3d(var(--room-tx, 0px), var(--room-ty, 0px), 0)
-				perspective(900px) rotateX(var(--room-rx, 0deg)) rotateY(var(--room-ry, 0deg))
-				rotate(var(--room-rot, 0deg)) scale(0.72);
+			transition: transform 1.5s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.85s ease 0.85s;
+			transform: translate3d(var(--room-tx, 0px), var(--room-ty, 0px), var(--room-tz, 0px)) rotate(0deg);
 			opacity: 0;
 		}
 		.it.returning {
 			pointer-events: none;
-			transition: transform 0.85s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.55s ease !important;
+			transition: transform 1.05s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.65s ease !important;
 		}
 		.corner-out .it .clip {
 			box-shadow:
