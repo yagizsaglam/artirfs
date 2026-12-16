@@ -2131,5 +2131,42 @@
 				"sig": "uCoUgKJc1gcLV5eyDLFWcqf1Ef6uMvjLKp5gyNbkvkFbeoVDPfQE8Riav7oe2nHvvsTjLM7TYAfntXgPf0WPAQ"
 			}
 		]
+	},
+	{
+		"v": 1,
+		"seq": 47,
+		"prev": "5023cebb07928d53a47b81a816c8b9c3a39c4a2a08363825b87024ae18368da2",
+		"time": "2026-12-16T18:00:01.469Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T18:00:01.469Z",
+			"tip": "5023cebb07928d53a47b81a816c8b9c3a39c4a2a08363825b87024ae18368da2",
+			"git": "c25992798e45569442ab4c33da999994547bf353"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "VeAUo5XBG6xRgSc_7EetA5ME_SJoUEwaSQsTyvHxBnWwb-DtK7f6kr_jSu3uems15vd-02IfRvtfvDsOnIhxBg"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 48,
+		"prev": "4ed7a92b74010a1fcfad6e5a5a65608fdc62533ce9a895599eeed40c09a6a47c",
+		"time": "2026-12-16T18:47:38.913Z",
+		"kind": "decision",
+		"payload": {
+			"decision": "phase2: live /core judgment playground + /api/core/judge, formal judgment schoolroom 22/22, logic truth-table proofs, human-approved teaching module"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "rnWBDP8wfIRkryDZtqJ__uneWM__3EWqtfmG0gCZiOudWPT3_S_pULHPvo3fYhpQYSiYIASbYImDnZFOc9i6Dw"
+			}
+		]
 	}
 ]
