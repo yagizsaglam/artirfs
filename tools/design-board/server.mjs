@@ -28,6 +28,13 @@ let lastCapture = 0;
 let lastCaptureLog = "";
 let captureError = "";
 let chatCache = { at: 0, data: null };
+let resetAt = null;
+try {
+	const meta = JSON.parse(fs.readFileSync(path.join(DIR, "board-meta.json"), "utf8"));
+	if (typeof meta.resetAt === "string") resetAt = meta.resetAt;
+} catch {
+	/* first run */
+}
 
 function sendJson(res, status, body) {
 	res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
@@ -157,7 +164,7 @@ function exportSessionToFile(sessionId) {
 
 async function exportChat() {
 	const now = Date.now();
-	if (chatCache.data && now - chatCache.at < 6000) return chatCache.data;
+	if (chatCache.data && now - chatCache.at < 2500) return chatCache.data;
 	const list = await execFileAsync(OPENCODE, ["session", "list"], 10000, PROJECT_DIR);
 	const sessionId = list
 		.split("\n")
@@ -273,6 +280,7 @@ async function handleApi(req, res, url) {
 			lastCapture,
 			pageVersions: pageVersions(),
 			captureError,
+			resetAt,
 			sharedDir: SHARED_DIR
 		});
 	}
@@ -330,6 +338,19 @@ async function handleApi(req, res, url) {
 		} catch (err) {
 			return sendJson(res, 400, { ok: false, error: err instanceof Error ? err.message : "bad go request" });
 		}
+	}
+	if (req.method === "POST" && url.pathname === "/api/reset") {
+		const cleared = {
+			version: 1,
+			currentPage: "home",
+			viewport: "desktop",
+			zoom: null,
+			annotations: {}
+		};
+		resetAt = new Date().toISOString();
+		try { fs.writeFileSync(path.join(DIR, "board-meta.json"), JSON.stringify({ resetAt }, null, 2) + "\n"); } catch {}
+		const saved = writeSharedState(cleared, { resetAt, cleared: true, source: "reset" });
+		return sendJson(res, 200, { ok: true, resetAt, savedAt: saved.savedAt, sharedDir: SHARED_DIR });
 	}
 	if (req.method === "GET" && url.pathname === "/api/state") {
 		for (const file of [path.join(DIR, "live-state.json"), path.join(SHARED_DIR, "live-board.json")]) {

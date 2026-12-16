@@ -3,14 +3,14 @@
 <head>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<title>artirfs design board</title>
+	<title>artirfs design board — Paint</title>
 	<link rel="stylesheet" href="./style.css" />
 </head>
 <body>
 	<header class="topbar">
 		<div class="brand">
-			<strong>artirfs design board</strong>
-			<span class="sub">draw · postcard · explain — live newest version + our chat</span>
+			<strong>artirfs design board — Paint</strong>
+			<span class="sub">a webdesign tool by Yagiz and DeepSeek</span>
 			<span id="sync-status" class="sync-status">connecting…</span>
 		</div>
 		<div class="top-actions">
@@ -27,43 +27,100 @@
 	</header>
 
 	<div class="layout">
-		<aside class="sidebar">
-			<h2>pages</h2>
-			<div id="page-list" class="page-list"></div>
-			<h2>view</h2>
-			<div class="segmented" id="viewport-toggle">
-				<button type="button" data-viewport="desktop" class="on">desktop</button>
-				<button type="button" data-viewport="mobile">mobile</button>
-			</div>
-			<h2>note stickers / postcards</h2>
-			<div id="postcard-list" class="postcard-list"></div>
-			<div class="hint">
-				<p><strong>pencil</strong>: draw freehand</p>
-				<p><strong>line</strong>: click start, click end (or drag)</p>
-				<p><strong>circle</strong>: drag around the area</p>
-				<p><strong>arrow</strong>: drag from source to target</p>
-				<p><strong>note sticker</strong>: click anywhere on the page to pin a note</p>
-			</div>
+		<aside class="sidebar paint-sidebar">
+			<section class="panel">
+				<h2>tools</h2>
+				<div class="tools" id="tool-buttons">
+					<button type="button" data-tool="pencil" class="on" title="pencil (P)">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 5l3-3 3 3-3 3-3-3z" /></svg>
+						<span>pencil</span>
+					</button>
+					<button type="button" data-tool="eraser" title="eraser (E)">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l8-9 6 5-8 9H7l-2-5zM3 21h18" /></svg>
+						<span>eraser</span>
+					</button>
+					<button type="button" data-tool="line" title="line (L)">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L20 4" /></svg>
+						<span>line</span>
+					</button>
+					<button type="button" data-tool="rect" title="rectangle (R)">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" /></svg>
+						<span>rect</span>
+					</button>
+					<button type="button" data-tool="circle" title="ellipse (O)">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="6" /></svg>
+						<span>ellipse</span>
+					</button>
+					<button type="button" data-tool="arrow" title="arrow (A)">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L20 4M13 4h7v7" /></svg>
+						<span>arrow</span>
+					</button>
+					<button type="button" data-tool="postcard" class="wide" title="text / note sticker (T)">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14M8 19h8" /></svg>
+						<span>text / note</span>
+					</button>
+				</div>
+			</section>
+
+			<section class="panel">
+				<h2>colors</h2>
+				<div class="palette" id="palette">
+					<button type="button" data-color="#000000" style="--c:#000000" class="on" aria-label="black"></button>
+					<button type="button" data-color="#808080" style="--c:#808080" aria-label="gray"></button>
+					<button type="button" data-color="#800000" style="--c:#800000" aria-label="maroon"></button>
+					<button type="button" data-color="#808000" style="--c:#808000" aria-label="olive"></button>
+					<button type="button" data-color="#008000" style="--c:#008000" aria-label="green"></button>
+					<button type="button" data-color="#008080" style="--c:#008080" aria-label="teal"></button>
+					<button type="button" data-color="#000080" style="--c:#000080" aria-label="navy"></button>
+					<button type="button" data-color="#800080" style="--c:#800080" aria-label="purple"></button>
+					<button type="button" data-color="#808040" style="--c:#808040" aria-label="olive dark"></button>
+					<button type="button" data-color="#004040" style="--c:#004040" aria-label="teal dark"></button>
+					<button type="button" data-color="#0080ff" style="--c:#0080ff" aria-label="blue light"></button>
+					<button type="button" data-color="#004080" style="--c:#004080" aria-label="blue dark"></button>
+					<button type="button" data-color="#4000ff" style="--c:#4000ff" aria-label="violet"></button>
+					<button type="button" data-color="#804000" style="--c:#804000" aria-label="brown"></button>
+					<button type="button" data-color="#ffffff" style="--c:#ffffff" aria-label="white"></button>
+					<button type="button" data-color="#c0c0c0" style="--c:#c0c0c0" aria-label="silver"></button>
+					<button type="button" data-color="#e11d48" style="--c:#e11d48" aria-label="red"></button>
+					<button type="button" data-color="#ff0000" style="--c:#ff0000" aria-label="bright red"></button>
+					<button type="button" data-color="#ffff00" style="--c:#ffff00" aria-label="yellow"></button>
+					<button type="button" data-color="#00ff00" style="--c:#00ff00" aria-label="lime"></button>
+					<button type="button" data-color="#00ffff" style="--c:#00ffff" aria-label="cyan"></button>
+					<button type="button" data-color="#0000ff" style="--c:#0000ff" aria-label="blue"></button>
+					<button type="button" data-color="#ff00ff" style="--c:#ff00ff" aria-label="magenta"></button>
+					<button type="button" data-color="#ffff80" style="--c:#ffff80" aria-label="pale yellow"></button>
+					<button type="button" data-color="#00ff80" style="--c:#00ff80" aria-label="spring green"></button>
+					<button type="button" data-color="#80ffff" style="--c:#80ffff" aria-label="pale cyan"></button>
+					<button type="button" data-color="#8080ff" style="--c:#8080ff" aria-label="pale blue"></button>
+					<button type="button" data-color="#ff0080" style="--c:#ff0080" aria-label="pink"></button>
+				</div>
+				<label class="stroke">brush size <input id="stroke-size" type="range" min="1" max="14" value="4" /></label>
+			</section>
+
+			<section class="panel">
+				<h2>pages</h2>
+				<div id="page-list" class="page-list"></div>
+				<h2>view</h2>
+				<div class="segmented" id="viewport-toggle">
+					<button type="button" data-viewport="desktop" class="on">desktop</button>
+					<button type="button" data-viewport="mobile">mobile</button>
+				</div>
+			</section>
+
+			<section class="panel">
+				<h2>note stickers</h2>
+				<div id="postcard-list" class="postcard-list"></div>
+				<div class="hint">
+					<p><strong>pencil / eraser</strong>: draw freehand. <strong>eraser</strong> removes only your drawings.</p>
+					<p><strong>line / rect / ellipse / arrow</strong>: drag on the page.</p>
+					<p><strong>text / note</strong>: click anywhere on the page to pin a note.</p>
+					<p>draw, write, press <strong>go → renew</strong>. the teacher reads newest screenshots + notes + chat.</p>
+				</div>
+			</section>
 		</aside>
 
 		<main class="workspace">
 			<div class="toolbar">
-				<div class="tools" id="tool-buttons">
-					<button type="button" data-tool="pencil" class="on">pencil</button>
-					<button type="button" data-tool="line">line</button>
-					<button type="button" data-tool="circle">circle</button>
-					<button type="button" data-tool="arrow">arrow</button>
-					<button type="button" data-tool="postcard">note sticker</button>
-				</div>
-				<div class="palette" id="palette">
-					<button type="button" data-color="#e11d48" style="--c:#e11d48" class="on" aria-label="red"></button>
-					<button type="button" data-color="#111111" style="--c:#111111" aria-label="black"></button>
-					<button type="button" data-color="#2563eb" style="--c:#2563eb" aria-label="blue"></button>
-					<button type="button" data-color="#059669" style="--c:#059669" aria-label="green"></button>
-					<button type="button" data-color="#d97706" style="--c:#d97706" aria-label="orange"></button>
-					<button type="button" data-color="#ffffff" style="--c:#ffffff" aria-label="white"></button>
-				</div>
-				<label class="stroke">size <input id="stroke-size" type="range" min="1" max="14" value="4" /></label>
 				<div class="zoom">
 					<button id="zoom-out" type="button">−</button>
 					<span id="zoom-label">100%</span>
@@ -89,13 +146,18 @@
 					</div>
 				</div>
 			</div>
+
+			<footer class="statusbar">
+				<span id="paint-status">pencil · ready</span>
+				<span>left click draw · notes save automatically · Esc closes dialog</span>
+			</footer>
 		</main>
 
 		<aside class="chat-panel" id="chat-panel">
 			<header class="chat-head">
 				<div>
 					<h2>our chat</h2>
-					<span id="chat-meta">current session</span>
+					<span id="chat-meta">auto-refresh · current session</span>
 				</div>
 				<button id="btn-chat-refresh" type="button">refresh</button>
 			</header>
@@ -108,7 +170,7 @@
 	<div id="postcard-modal" class="modal hidden">
 		<div class="modal-card">
 			<header>
-				<h2 id="postcard-modal-title">postcard</h2>
+				<h2 id="postcard-modal-title">note sticker</h2>
 				<button type="button" id="postcard-cancel-x">close</button>
 			</header>
 			<label>

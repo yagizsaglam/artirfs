@@ -22,7 +22,7 @@
 		annotations: {}
 	};
 	let tool = "pencil";
-	let color = "#e11d48";
+	let color = "#000000";
 	let stroke = 4;
 	let activeShape = null;
 	let pointerDown = false;
@@ -37,6 +37,9 @@
 	let currentImageVersion = null;
 	let chatLoading = false;
 	let chatLoaded = false;
+	let chatScrolledOnce = false;
+	const RESET_KEY = "artirfs.designboard.resetAt.v1";
+	let lastSeenResetAt = null;
 
 	const img = $("page-image");
 	const canvas = $("draw-canvas");
@@ -122,6 +125,54 @@
 		}
 	}
 
+	function applyServerReset(serverResetAt, notify = true) {
+		if (!serverResetAt) return false;
+		let stored = null;
+		try { stored = localStorage.getItem(RESET_KEY); } catch {}
+		if (stored === serverResetAt) {
+			lastSeenResetAt = serverResetAt;
+			return false;
+		}
+		const hadContent = hasAnnotations(state);
+		if (stored === null && !hadContent) {
+			try { localStorage.setItem(RESET_KEY, serverResetAt); } catch {}
+			lastSeenResetAt = serverResetAt;
+			return false;
+		}
+		state = {
+			version: 1,
+			currentPage: state.currentPage || "home",
+			viewport: state.viewport === "mobile" ? "mobile" : "desktop",
+			zoom: null,
+			annotations: {}
+		};
+		undoStack = [];
+		redoStack = [];
+		activeShape = null;
+		lastSeenResetAt = serverResetAt;
+		try {
+			localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+			localStorage.setItem(RESET_KEY, serverResetAt);
+		} catch {}
+		hideModal();
+		renderSidebar();
+		updateHistoryButtons();
+		refreshCurrent();
+		if (notify && hadContent) toast("fresh canvas — previous drawings cleared.");
+		return true;
+	}
+
+	async function syncResetFromServer() {
+		try {
+			const res = await fetch("/api/status", { cache: "no-store" });
+			if (!res.ok) return;
+			const data = await res.json();
+			if (data.resetAt) applyServerReset(data.resetAt, false);
+		} catch {
+			/* offline */
+		}
+	}
+
 	function setSyncStatus(text) {
 		const el = $("sync-status");
 		if (el) el.textContent = text;
@@ -133,6 +184,7 @@
 			if (!res.ok) return;
 			const data = await res.json();
 			pageVersions = data.pageVersions || {};
+			if (data.resetAt) applyServerReset(data.resetAt, true);
 			if (data.capturing) setSyncStatus("capturing newest live version…");
 			else if (data.captureError) setSyncStatus("capture warning — check last-capture.log");
 			else if (data.lastCapture) setSyncStatus(`newest version synced ${new Date(data.lastCapture).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
@@ -312,12 +364,26 @@
 		c.lineCap = "round";
 		c.lineJoin = "round";
 		c.lineWidth = Math.max(1, (shape.width || 0.004) * width);
+		if (shape.type === "eraser") {
+			if (!shape.points?.length) { c.restore(); return; }
+			c.globalCompositeOperation = "destination-out";
+			c.lineWidth = Math.max(6, (shape.width || 0.004) * width * 2.2);
+			c.beginPath();
+			c.moveTo(shape.points[0].x * width, shape.points[0].y * height);
+			for (let i = 1; i < shape.points.length; i++) c.lineTo(shape.points[i].x * width, shape.points[i].y * height);
+			c.stroke();
+			c.restore();
+			return;
+		}
 		if (shape.type === "pencil") {
 			if (!shape.points?.length) { c.restore(); return; }
 			c.beginPath();
 			c.moveTo(shape.points[0].x * width, shape.points[0].y * height);
 			for (let i = 1; i < shape.points.length; i++) c.lineTo(shape.points[i].x * width, shape.points[i].y * height);
 			c.stroke();
+		} else if (shape.type === "rect") {
+			const x1 = shape.x1 * width, y1 = shape.y1 * height, x2 = shape.x2 * width, y2 = shape.y2 * height;
+			c.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
 		} else if (shape.type === "line" || shape.type === "arrow") {
 			const x1 = shape.x1 * width, y1 = shape.y1 * height, x2 = shape.x2 * width, y2 = shape.y2 * height;
 			c.beginPath();
@@ -394,18 +460,19 @@
 			type: tool,
 			color,
 			width: normStroke(),
-			...(tool === "pencil" ? { points: [p] } : { x1: p.x, y1: p.y, x2: p.x, y2: p.y })
+			...(tool === "pencil" || tool === "eraser" ? { points: [p] } : { x1: p.x, y1: p.y, x2: p.x, y2: p.y })
 		};
 		redraw();
 	});
 	canvas.addEventListener("pointermove", (e) => {
 		if (!activeShape || !pointerDown) return;
 		const p = pointFromEvent(e);
-		if (activeShape.type === "pencil") activeShape.points.push(p);
+		if (activeShape.type === "pencil" || activeShape.type === "eraser") activeShape.points.push(p);
 		else {
 			activeShape.x2 = p.x;
 			activeShape.y2 = p.y;
 		}
+		setPaintStatus(`${TOOL_LABELS[tool] || tool} · x ${(p.x * 100).toFixed(0)}% y ${(p.y * 100).toFixed(0)}%`);
 		redraw();
 	});
 	function finishShape(e) {
@@ -414,11 +481,11 @@
 		try { canvas.releasePointerCapture(e.pointerId); } catch {}
 		const shape = activeShape;
 		activeShape = null;
-		const tiny = shape.type === "pencil"
+		const tiny = shape.type === "pencil" || shape.type === "eraser"
 			? shape.points.length < 2
 			: Math.hypot((shape.x2 - shape.x1), (shape.y2 - shape.y1)) < 0.004;
 		if (tiny) {
-			if (shape.type === "pencil") {
+			if (shape.type === "pencil" || shape.type === "eraser") {
 				shape.points.push({ x: shape.points[0].x + 0.001, y: shape.points[0].y + 0.001 });
 			} else {
 				shape.x2 = shape.x1 + 0.02;
@@ -513,11 +580,31 @@
 	}
 
 	// UI wiring
+	const TOOL_LABELS = { pencil: "pencil", eraser: "eraser", line: "line", rect: "rectangle", circle: "ellipse", arrow: "arrow", postcard: "text / note" };
+	const TOOL_KEYS = { p: "pencil", e: "eraser", l: "line", r: "rect", o: "circle", a: "arrow", t: "postcard" };
+	function setPaintStatus(text) {
+		const el = $("paint-status");
+		if (el) el.textContent = text;
+	}
+	function selectTool(next) {
+		if (!Object.prototype.hasOwnProperty.call(TOOL_LABELS, next)) return;
+		tool = next;
+		document.querySelectorAll("#tool-buttons button").forEach((x) => x.classList.toggle("on", x.dataset.tool === next));
+		setPaintStatus(`${TOOL_LABELS[next]} · ready`);
+	}
 	document.querySelectorAll("#tool-buttons button").forEach((b) => {
-		b.onclick = () => {
-			tool = b.dataset.tool;
-			document.querySelectorAll("#tool-buttons button").forEach((x) => x.classList.toggle("on", x === b));
-		};
+		b.onclick = () => selectTool(b.dataset.tool);
+	});
+	window.addEventListener("keydown", (e) => {
+		if (e.metaKey || e.ctrlKey || e.altKey) return;
+		const tag = (e.target && e.target.tagName) || "";
+		if (tag === "INPUT" || tag === "TEXTAREA") return;
+		if (e.key === "Escape") {
+			hideModal();
+			return;
+		}
+		const next = TOOL_KEYS[e.key.toLowerCase()];
+		if (next) selectTool(next);
 	});
 	document.querySelectorAll("#palette button").forEach((b) => {
 		b.onclick = () => {
@@ -633,7 +720,12 @@
 		out.height = img.naturalHeight + noteH;
 		const c = out.getContext("2d");
 		c.drawImage(img, 0, 0);
-		for (const shape of anno.shapes) drawShape(c, shape, img.naturalWidth, img.naturalHeight);
+		const layer = document.createElement("canvas");
+		layer.width = img.naturalWidth;
+		layer.height = img.naturalHeight;
+		const lc = layer.getContext("2d");
+		for (const shape of anno.shapes) drawShape(lc, shape, img.naturalWidth, img.naturalHeight);
+		c.drawImage(layer, 0, 0);
 		anno.postcards.forEach((p, i) => {
 			const x = p.x * img.naturalWidth, y = p.y * img.naturalHeight;
 			c.beginPath();
@@ -699,7 +791,7 @@
 			const data = await res.json();
 			if (!res.ok || !data.ok) throw new Error(data.error || "could not load chat");
 			const messages = data.messages || [];
-			const wasAtBottom = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 120 : true;
+			const wasAtBottom = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 160 : true;
 			if (box) {
 				box.innerHTML = "";
 				for (const msg of messages) {
@@ -719,9 +811,12 @@
 					div.appendChild(text);
 					box.appendChild(div);
 				}
-				if (wasAtBottom) box.scrollTop = box.scrollHeight;
+				if (!chatScrolledOnce || wasAtBottom) {
+					box.scrollTop = box.scrollHeight;
+					chatScrolledOnce = true;
+				}
 			}
-			$("chat-meta").textContent = `${data.session?.title || "current chat"} · ${messages.length} messages`;
+			$("chat-meta").textContent = `auto-refresh · ${data.session?.title || "current chat"} · ${messages.length} messages`;
 			chatLoaded = true;
 		} catch (err) {
 			if (box && !chatLoaded) box.innerHTML = `<p class="hint">${escapeChatText(err instanceof Error ? err.message : "chat unavailable")}</p>`;
@@ -802,6 +897,7 @@
 
 	load();
 	(async () => {
+		await syncResetFromServer();
 		await restoreStateFromServer();
 		renderSidebar();
 		updateHistoryButtons();
@@ -818,7 +914,7 @@
 			chatLoaded = false;
 			void loadChat(true);
 		}
-	}, 8000);
+	}, 5000);
 	window.addEventListener("focus", () => {
 		void pollStatus();
 		chatLoaded = false;

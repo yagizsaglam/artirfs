@@ -39,3 +39,8 @@
 - Yagiz asked to reopen the controller board showing the newest live version every time, add our chat to the page, and work in a fast loop: he draws/writes/explains, says GO, the teacher renews, he redraws and teaches again.
 - Added `tools/design-board/server.mjs`: local controller server on 127.0.0.1:8787 serving the board; `/api/status` (newest screenshot versions), `/api/refresh` (fresh capture from live artirfs.com, optionally page/viewport), `/api/chat` (current opencode session user/assistant text, redacted), `/api/state` (autosave live notes), `/api/go` (revision snapshot). Board shows chat panel, sync status, refresh button, GO button; startup auto-captures newest screenshots; live notes saved to `first website/live-board.json` and `live-notes.md`.
 - Reopened updated board for Yagiz; fresh screenshots captured; existing annotations restored from the GO snapshot (7 postcards, 23 shapes on home desktop). Empty-browser overwrite guard added so fresh tabs cannot wipe saved notes.
+
+## Paint-style controller + fresh canvas update (same day)
+
+- Yagiz asked: clear all his drawings every time a revision is solved; make the drawing tool like old Microsoft Paint; make the chat panel show the exact current DeepSeek chat with auto-refresh; keep the newest live version loading automatically; call it a webdesign tool by Yagiz and DeepSeek.
+- Added classic Paint-style UI/toolbox/palette, rectangle and eraser tools, exact current-session chat panel with auto-refresh/scroll-to-newest, `POST /api/reset` + `resetAt` polling so all boards clear automatically after a solve, and reset the live board for the next revision round.
