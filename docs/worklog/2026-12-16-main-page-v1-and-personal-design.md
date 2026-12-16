@@ -44,3 +44,9 @@
 
 - Yagiz asked: clear all his drawings every time a revision is solved; make the drawing tool like old Microsoft Paint; make the chat panel show the exact current DeepSeek chat with auto-refresh; keep the newest live version loading automatically; call it a webdesign tool by Yagiz and DeepSeek.
 - Added classic Paint-style UI/toolbox/palette, rectangle and eraser tools, exact current-session chat panel with auto-refresh/scroll-to-newest, `POST /api/reset` + `resetAt` polling so all boards clear automatically after a solve, and reset the live board for the next revision round.
+
+## Live HTML inside the design board (same day)
+
+- Yagiz asked for the real interactive HTML inside the tool so he can move/click every button, test whether it works, then tell the teacher what to fix.
+- Embedded `https://artirfs.com<route>` live iframe inside the Paint board; default tool is `test live — press buttons` (V); other tools overlay annotation canvas. Live frame scales to screenshot geometry and refreshes with newest version.
+- Removed frame denial and allowed local board origin via CSP frame-ancestors (`http://127.0.0.1:8787`, `http://localhost:8787`) in app hooks/vite config and Caddy; local board-only framing, other origins still blocked. Fixed chat panel flex height so exact current chat auto-scrolls to newest messages.

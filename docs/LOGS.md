@@ -346,3 +346,10 @@ Every decision gets logged here. Public, forever.
 - Chat panel shows the exact current DeepSeek/opencode session (user + assistant text, auto-refresh every 5s, scrolls to newest, redaction) so Yagiz can keep working in the same chat while the board updates.
 - Live newest-version capture every open/refresh (`server.mjs`, `/api/status`, `/api/refresh`), autosaved notes (`first website/live-board.json` + `live-notes.md`), GO snapshots (`live-go.json` + `revisions/`), and overwrite guard for fresh browsers.
 - Added fresh-canvas reset (`POST /api/reset`, `resetAt` broadcast): after a revision is solved and deployed, the teacher clears all drawings/postcards for the next round; open boards auto-clear via polling. Current board reset after this update; history remains in GO snapshots/worklog.
+
+## 2026-12-16 (part 21) — Live interactive HTML inside the Paint board
+
+- Design board now runs the **real live artirfs HTML** in an interactive iframe instead of only a screenshot: new default `test live — press buttons` tool (V) makes every live button/input/animation/scroll clickable; choosing pencil/eraser/text/etc. puts the transparent annotation canvas above and pauses pointer events on the frame so drawing over the live page still works. Live iframe layout is scaled to match the current screenshot geometry and reloads with the newest version.
+- Header change: removed `X-Frame-Options: DENY` (app hooks + Caddy) and set CSP `frame-ancestors 'self' http://127.0.0.1:8787 http://localhost:8787` so only the local Yagiz+DeepSeek design board can frame artirfs pages; public site still blocks other framers. Caddy backup at `/etc/caddy/Caddyfile.before-board-frame` on the VPS; repo `ops/server/Caddyfile` updated.
+- Fixed chat panel height/scroll so it stays constrained to the window and always scrolls to the newest message; live chat continues auto-refreshing from the exact current opencode session.
+- Verified live iframe renders real homepage animations and click moves photos to corners; Paint UI, chat scroll, newest screenshots and fresh-canvas reset remain working.

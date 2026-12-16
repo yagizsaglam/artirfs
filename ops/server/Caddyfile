@@ -6,7 +6,6 @@ artirfs.com, www.artirfs.com {
 		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		X-Content-Type-Options "nosniff"
-		X-Frame-Options "DENY"
 	}
 
 	@health path /healthz
