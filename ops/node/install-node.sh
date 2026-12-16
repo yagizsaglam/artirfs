@@ -63,8 +63,6 @@ ARTIRFS_NODE_CAPABILITIES=$CAPABILITIES
 ARTIRFS_COORDINATOR_URL=$COORDINATOR_URL
 ARTIRFS_NODE_KEY=$NODE_KEY
 ARTIRFS_DONOR=$DONOR
-OLLAMA_URL=http://127.0.0.1:11434
-OLLAMA_MODEL=qwen3:14b
 EOF
   echo "created $ENV_FILE — add TURNSTILE_SECRET_KEY, PUBLIC_TURNSTILE_SITE_KEY and RESEND_API_KEY by hand (R15: secrets never in the repo)"
 fi
@@ -74,12 +72,6 @@ if ! grep -q "^BODY_SIZE_LIMIT=" "$ENV_FILE" 2>/dev/null; then
 fi
 if ! grep -q "^ARTIRFS_ARTIFACTS_DIR=" "$ENV_FILE" 2>/dev/null; then
   echo "ARTIRFS_ARTIFACTS_DIR=$DATA_DIR/artifacts" >> "$ENV_FILE"
-fi
-if ! grep -q "^OLLAMA_URL=" "$ENV_FILE" 2>/dev/null; then
-  echo "OLLAMA_URL=http://127.0.0.1:11434" >> "$ENV_FILE"
-fi
-if ! grep -q "^OLLAMA_MODEL=" "$ENV_FILE" 2>/dev/null; then
-  echo "OLLAMA_MODEL=qwen3:14b" >> "$ENV_FILE"
 fi
 
 for line in \

@@ -1,0 +1,19 @@
+{
+	"name": "@artirfs/core",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"bin": {
+		"core": "./src/cli.ts"
+	},
+	"scripts": {
+		"test": "vitest run",
+		"core": "node src/cli.ts"
+	},
+	"devDependencies": {
+		"vitest": "^5.1.2"
+	}
+}

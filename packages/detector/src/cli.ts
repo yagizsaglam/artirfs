@@ -23,7 +23,7 @@ async function analyze() {
 		console.error("usage: detector analyze --text '<text>' | --file <path> [--no-judge]");
 		process.exit(1);
 	}
-	const verdict = await detect(text, { judge: !hasFlag("--no-judge") });
+	const verdict = await detect(text);
 	console.log(JSON.stringify(verdict, null, 2));
 }
 
@@ -37,11 +37,11 @@ async function bench() {
 		.split("\n")
 		.filter(Boolean)
 		.map((l) => JSON.parse(l));
-	const withJudge = hasFlag("--judge");
+	const withJudge = false;
 
 	const results = [];
 	for (const s of samples) {
-		const v = await detect(s.text, { judge: withJudge });
+		const v = await detect(s.text);
 		results.push({ label: s.label, source: s.source, aiScore: v.aiScore, confidence: v.confidence, modelGuess: v.modelGuess });
 	}
 
@@ -80,7 +80,7 @@ async function bench() {
 		JSON.stringify(
 			{
 				detector: "identify-v0.1",
-				mode: withJudge ? "stats+judge" : "stats-only",
+				mode: "stats-only (no pretrained judge)",
 				samples: results.length,
 				perClass,
 				accuracyAt50: correctAt(0.5),

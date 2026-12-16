@@ -150,7 +150,7 @@ export function lessonMarkdown({ answers, grades, summary, date = new Date().toI
 		lines.push("");
 	}
 	const byProvider = summary.byProvider;
-	const artirfs = byProvider.ollama ?? byProvider.artirfs;
+	const artirfs = byProvider.artirfs ?? byProvider.core;
 	const teacher = byProvider.deepseek ?? byProvider.teacher;
 	const ready = Boolean(artirfs && teacher && artirfs.losses === 0 && artirfs.wins >= teacher.wins && artirfs.errors === 0);
 	lines.push("## Release signal");

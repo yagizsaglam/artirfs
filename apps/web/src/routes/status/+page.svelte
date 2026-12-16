@@ -27,16 +27,16 @@
 			<p><code>deepseek-flash</code> · hosted chat/API only · no DeepSeek weights.</p>
 		</article>
 		<article class="card">
-			<span class="label">artirfs brain</span>
-			<strong>Qwen3 14B</strong>
-			<p>Self-hosted · Apache-2.0 · taught by people, not trained on AI data.</p>
+			<span class="label">artirfs mind</span>
+			<strong>Weightless math judgment core</strong>
+			<p>No pretrained weights · no datasets · exact proof kernel · chooses solve / ask / teach / look up / refuse / do nothing. <a href="/docs/CORE.md">core doc</a></p>
 		</article>
 		<article class="card">
 			<span class="label">Readiness</span>
-			<strong>Level 0 · pending</strong>
+			<strong>Level 0 · judgment core v0.1</strong>
 			<p>
-				First schoolroom exam has 32 answers and is <strong>awaiting blind grading</strong>. No readiness
-				percentage is claimed before real grading; see <a href="/docs/TEACHER.md">the teacher</a>.
+				No readiness percentage is claimed. The old Qwen baseline is archived; the new core is tested on judgement
+				cases (solve vs ask vs teach vs refuse vs do nothing), not solve count. See <a href="/docs/TEACHER.md">the teacher</a>.
 			</p>
 		</article>
 		<article class="card">

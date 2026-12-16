@@ -4,12 +4,13 @@
 
 artirfs is an open, self-hosted system that owns itself. Level 0: the base systems are built. Level 1: artirfs wakes up — only artirfs edits itself, people give ideas, and it can even change its own name.
 
-- Brain: Qwen3 14B (Apache-2.0), self-hosted, no other AI, no training, no datasets
+- Mind: weightless mathematics-only judgment core — no pretrained weights, no neural core, no datasets; decides solve / ask / teach / refuse / do nothing
+- Teacher (Level 0): DeepSeek V4.1 Flash via hosted API as teacher/translator only; Qwen3 14B archived
 - Rules: see [docs/RULEBOOK.md](docs/RULEBOOK.md)
 - Decisions: see [docs/LOGS.md](docs/LOGS.md)
 - The one teacher and the schoolroom: see [docs/TEACHER.md](docs/TEACHER.md)
 - Licenses: see [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md)
-- Model weights, exact file hashes: see [THIRD_PARTY.md](THIRD_PARTY.md)
+- Model/weights history: see [THIRD_PARTY.md](THIRD_PARTY.md) and [docs/CORE.md](docs/CORE.md)
 
 ## Layout
 

@@ -1,0 +1,57 @@
+export type TrustStatus = "proved" | "taught" | "observed" | "unknown";
+export type ContextConsent = "granted" | "withheld";
+
+export type Claim = {
+	id: string;
+	statement: string;
+	status: TrustStatus;
+	source: string;
+	proofSteps?: string[];
+	approvedBy?: string;
+	observedAt?: string;
+};
+
+export type ContextNote = {
+	id: string;
+	text: string;
+	consent: ContextConsent;
+	source: "person" | "observation";
+};
+
+export function createKnowledgeBase(seed: Claim[] = []) {
+	const claims: Claim[] = [...seed];
+	return {
+		claims,
+		add(claim: Claim): Claim {
+			if (claims.some((c) => c.id === claim.id)) throw new Error(`duplicate claim id: ${claim.id}`);
+			claims.push(claim);
+			return claim;
+		},
+		get(id: string): Claim | undefined {
+			return claims.find((c) => c.id === id);
+		},
+		trustOf(id: string): TrustStatus {
+			return claims.find((c) => c.id === id)?.status ?? "unknown";
+		},
+		isUsableAsFact(id: string): boolean {
+			return this.trustOf(id) === "proved" || this.trustOf(id) === "taught";
+		},
+		provenClaims() {
+			return claims.filter((c) => c.status === "proved");
+		},
+		taughtClaims() {
+			return claims.filter((c) => c.status === "taught");
+		},
+		hasContradiction(a: string, b: string): boolean {
+			const normalize = (s: string) => s.replace(/\s+/g, "").replace(/^not\(?(.+?)\)?$/i, "!$1");
+			return normalize(a) === `!${normalize(b)}` || normalize(b) === `!${normalize(a)}`;
+		}
+	};
+}
+
+export type KnowledgeBase = ReturnType<typeof createKnowledgeBase>;
+
+/** The core may use only notes the person explicitly gave consent to use. */
+export function consentedContext(notes: ContextNote[]): ContextNote[] {
+	return notes.filter((n) => n.consent === "granted" && n.source === "person");
+}

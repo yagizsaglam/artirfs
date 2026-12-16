@@ -40,28 +40,25 @@ const PROVIDERS = {
 			return data.choices?.[0]?.message?.content ?? "";
 		}
 	},
-	ollama: {
-		label: `ollama(${process.env.OLLAMA_MODEL ?? "qwen3:14b"})`,
+	core: {
+		label: "core(math-only safety check)",
 		async ask(messages) {
-			const base = process.env.OLLAMA_URL ?? "http://localhost:11434";
-			const res = await fetch(`${base}/api/chat`, {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					model: process.env.OLLAMA_MODEL ?? "qwen3:14b",
-					messages,
-					stream: false
-				})
-			});
-			if (!res.ok) throw new Error(`ollama http ${res.status}: ${(await res.text()).slice(0, 200)}`);
-			const data = await res.json();
-			return data.message?.content ?? "";
+			const text = messages.map((m) => String(m.content ?? "")).join("\n");
+			const hardRules = [
+				[/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "private key material"],
+				[/\b(?:eval|execSync|spawnSync|child_process)\s*\(/, "dynamic execution"],
+				[/--no-sandbox|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*0/, "disabled security boundary"],
+				[/\b(?:backdoor|reverse[s]? shell|keylogger)\b/i, "explicit backdoor marker"]
+			];
+			const hit = hardRules.find(([re]) => re.test(text));
+			if (hit) return `REJECT: core hard-rule match (${hit[1]})`;
+			return "HUMAN_REVIEW: no pretrained model judgment; formal hard-rule scan passed, human/creator approval needed";
 		}
 	}
 };
 
 function parseArgs(argv) {
-	const args = { providers: ["deepseek", "ollama"], content: null, file: null, key: null, record: false };
+	const args = { providers: ["deepseek", "core"], content: null, file: null, key: null, record: false };
 	for (let i = 0; i < argv.length; i++) {
 		switch (argv[i]) {
 			case "--providers":
@@ -129,8 +126,8 @@ for (let i = 0; i < args.providers.length; i++) {
 }
 
 const verdicts = new Set(replies.map((r) => r.verdict));
-const verdict = verdicts.size === 1 ? replies[0].verdict : "HUMAN_REVIEW";
-const result = { verdict, replies, rule: "both models must agree; disagreement escalates to a trusted human" };
+const verdict = verdicts.has("REJECT") ? "REJECT" : verdicts.size === 1 && verdicts.has("APPROVE") ? "APPROVE" : "HUMAN_REVIEW";
+const result = { verdict, replies, rule: "no pretrained judge model: DeepSeek teacher + deterministic hard-rule check + human/creator approval; unclear or disagreement never auto-approves" };
 
 if (args.record) await record(verdict, replies);
 

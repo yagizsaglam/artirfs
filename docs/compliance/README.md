@@ -41,4 +41,4 @@ node tools/legal/legal.mjs --feature '{"name":"artifacts registry v0.1","collect
 
 ## AI models & hosted services
 
-- [ai-models.md](ai-models.md) — which models artirfs uses (Qwen3 14B local brain; DeepSeek hosted teacher API), why hosted chatbot use is not weight use/training, terms/privacy caveats, copyright checklist. Not legal advice.
+- [ai-models.md](ai-models.md) — which models artirfs uses (weightless math judgment core; DeepSeek hosted teacher/translator only; Qwen3 14B archived), why hosted chatbot use is not weight use/training, terms/privacy caveats, copyright checklist. Not legal advice.

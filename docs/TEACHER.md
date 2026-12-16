@@ -7,7 +7,7 @@ This document defines the teacher role during Level 0, the schoolroom where arti
 ## One and only teacher
 
 - The teacher is **DeepSeek**, the single teacher of artirfs during Level 0 (R12, R19).
-- There is only one teacher role at a time. Other models — including Qwen3 inside artirfs, or models used as gate judges — are **not** teachers. They may judge artifacts, but they do not teach, award final lessons, or write the teacher's release letter.
+- There is only one teacher role at a time. Other components — including the weightless math judgment core inside artirfs, or deterministic verifiers — are **not** teachers. Qwen3 14B is archived and no longer active. They may judge artifacts, but they do not teach, award final lessons, or write the teacher's release letter.
 - The teacher speaks in plain words at Level 0: no code, no file paths, no tool output, no hidden reasoning (R38).
 - The teacher helps write the rules, tests and lessons, but the creator's gate stays (R39): nothing enters artirfs without the creator seeing it and saying yes.
 - The teacher's key (`keys/teacher.key`, gitignored) signs teacher-authored ledger entries: `lesson`, `schoolroom`, and the final `teacher_release`.
@@ -88,7 +88,7 @@ Before public launch the creator may invite friends to read and try artirfs firs
 # validate the exam set without calling any model
 node tools/schoolroom/run.mjs exam --dry-run
 
-# run both providers (needs DEEPSEEK_API_KEY and a running Ollama for artirfs)
+# run the remaining DeepSeek teacher (Qwen baseline archived; weightless core tested in packages/core)
 node tools/schoolroom/run.mjs exam --out data/schoolroom/2026-12-16
 
 # score blind grades and write a draft lesson (creator approves before artirfs learns it)

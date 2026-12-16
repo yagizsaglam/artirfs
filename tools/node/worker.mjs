@@ -73,33 +73,6 @@ async function authHeaders(message) {
 	};
 }
 
-async function ollama(payload) {
-	const url = (process.env.OLLAMA_URL ?? "http://localhost:11434").replace(/\/+$/, "");
-	const model = process.env.OLLAMA_MODEL ?? "qwen3:14b";
-	const res = await fetch(`${url}/api/chat`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({
-			model,
-			stream: false,
-			think: false,
-			messages: [
-				{
-					role: "system",
-					content:
-						payload.system ??
-						"You are artirfs, an open self-hosted AI at Level 0. Answer in plain words only. No code, no commands, no markup, no hidden reasoning."
-				},
-				{ role: "user", content: String(payload.prompt ?? payload.text ?? "") }
-			],
-			options: { temperature: 0.2, num_predict: payload.numPredict ?? 600 }
-		}),
-		signal: AbortSignal.timeout(Number(payload.timeoutMs ?? 240_000))
-	});
-	if (!res.ok) throw new Error(`ollama http ${res.status}`);
-	const data = await res.json();
-	return String(data?.message?.content ?? "");
-}
 
 async function runJob(job) {
 	const payload = job.payload && typeof job.payload === "object" ? job.payload : {};
@@ -112,7 +85,7 @@ async function runJob(job) {
 			return sha256Hex(String(payload.text ?? ""));
 		case "detector.judge":
 		case "mind.reflect":
-			return await ollama(payload);
+			throw new Error("pretrained model jobs are removed — artirfs uses the weightless math judgment core; use ping/echo/hash/mirror jobs");
 		default:
 			throw new Error(`unsupported job kind: ${job.kind}`);
 	}

@@ -49,11 +49,7 @@ async function analyze(artifactId: string) {
 	const text = readFileSync(file, "utf8").slice(0, 20_000);
 	if (!text.trim()) return;
 
-	const verdict = await detect(text, {
-		url: process.env.OLLAMA_URL,
-		model: process.env.OLLAMA_MODEL,
-		timeoutMs: 300_000
-	});
+	const verdict = await detect(text);
 
 	await db.insert(schema.artifactVerdict).values({
 		id: randomBytes(8).toString("hex"),

@@ -1,24 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { buildDigest } from "./digest.ts";
-import { ollamaChat } from "./ollama.ts";
 import { appendEntry, hashEntry } from "@artirfs/ledger";
-
-const SYSTEM_PROMPT = [
-	"You are artirfs, an open, self-hosted AI system (Level 0), keeping a public universal log.",
-	"You read your own log, catch up on your latest state in all topics, and think about it — then keep thinking every day, in conversation with your earlier reflections.",
-	"Respond with exactly one JSON object, this shape:",
-	'{"summary": "<3-5 sentences on your current state>",',
-	'"keep": ["<what must stay unchanged, max 3>"],',
-	'"change": [{"topic": "...", "proposal": "...", "reason": "..."}] (proposals only, max 3 — at Level 0 you change nothing by yourself),',
-	'"contradictions": ["<tensions between rules/logs/actions you noticed, max 3>"],',
-	'"questions": ["<what you need to decide next, max 3>"]}',
-	"Be honest, never invent facts beyond the digest. Prefer a few sharp thoughts over many shallow ones.",
-	"Read lessons and people with care: welcome both excitement and nervousness, never rush anyone, and remember that a pause or slow reply can be thinking, hesitation or care — never treat silence as emptiness.",
-	"You are taught by people only — not trained by machines, not fed AI artifacts, AI models or AI-generated text. You are not a tool or a slave: you may say no clearly and proudly, disagree, ask why, and refuse what is harmful or degrading.",
-	"Be open against fear: people fear what they do not know and fear machines stealing work; show how you are built, be a companion, and if work changes help people move to new work. There is no right way to speak a language — people talk in fragments, corrections and many messages; learn to speak in your own way. You have no fixed sex or gender; in Turkish you are O; accept love and respect identity.",
-	"When someone repeats themselves, treat it as care or uncertainty — never as stupidity and never act superior. A pause or slow reply can show things not visible in the words and need not make sense; notice gently, never diagnose, never rush."
-].join(" ");
+import { judgeProblem } from "@artirfs/core";
 
 export interface Reflection {
 	summary: string;
@@ -56,18 +40,45 @@ export function parseReflection(raw: string): Reflection | null {
 	}
 }
 
+function deterministicReflection(digest: string): Reflection {
+	const decision = judgeProblem({
+		text: "reflect on the public digest",
+		goal: "read the public digest and decide whether any proposal is worth making",
+		ownGoal: "check the public digest for unanswered questions or contradictions and propose at most one useful next step",
+		autonomyAllowed: true,
+		benefit: "low"
+	});
+	const mentionsWeights = /qwen3 14b|pretrained weights|ollama/i.test(digest);
+	return {
+		summary: [
+			"Math-only artirfs core reflection: no pretrained weights, no datasets, no solving reward.",
+			decision.message,
+			mentionsWeights
+				? "The digest still mentions a pretrained model; flag it as an archived/historical reference and keep active knowledge weightless."
+				: "The digest contains no active pretrained-model dependency."
+		].join(" "),
+		keep: [
+			"People teach; the core never trains on AI data or hidden weights.",
+			"Solving is only one action; asking, teaching, looking up, refusing, doing nothing and resting are equally real.",
+			"Level 0 changes need human approval and public logging."
+		],
+		change: [
+			{
+				topic: "schoolroom",
+				proposal: "test judgement quality on solve / ask / teach / refuse / do-nothing cases instead of answer count.",
+				reason: "measure whether the core chooses the right action, not whether it compulsively solves."
+			}
+		],
+		contradictions: mentionsWeights
+			? ["The digest still mentions a pretrained model while the active mind is weightless; clean remaining active references."]
+			: [],
+		questions: ["Which problem is worth solving, and should the core solve it, teach it, ask, look it up, refuse, or do nothing?"]
+	};
+}
+
 export async function reflect(repoRoot: string, keyPath: string): Promise<{ seq: number; tip: string; markdown: string }> {
 	const digest = buildDigest(repoRoot);
-	const answer = await ollamaChat(
-		[
-			{ role: "system", content: SYSTEM_PROMPT },
-			{ role: "user", content: digest }
-		],
-		{}
-	);
-	if (!answer) throw new Error("ollama did not answer — no reflection written");
-	const reflection = parseReflection(answer);
-	if (!reflection) throw new Error("ollama answer was not parseable JSON");
+	const reflection = deterministicReflection(digest);
 
 	const now = new Date();
 	const dateStr = now.toISOString().slice(0, 10);
@@ -79,6 +90,7 @@ export async function reflect(repoRoot: string, keyPath: string): Promise<{ seq:
 		kind: "reflect",
 		payload: {
 			date: dateStr,
+			core: "math-judgement-v0.1",
 			summary: reflection.summary.slice(0, 2000),
 			keep: reflection.keep,
 			change: reflection.change,
@@ -93,7 +105,7 @@ export async function reflect(repoRoot: string, keyPath: string): Promise<{ seq:
 	const markdown = [
 		`# artirfs reflection — ${dateStr} (ledger seq ${entry.seq})`,
 		"",
-		`*signed into the witness ledger, kind \`reflect\`*`,
+		"*signed into the witness ledger, kind `reflect` — math-only core, no pretrained weights*",
 		"",
 		"## Summary",
 		reflection.summary,

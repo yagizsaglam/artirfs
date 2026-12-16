@@ -4,7 +4,9 @@
 
 **R37:** every model or dataset we run is recorded here with its license, source, exact file hash, and any changes. The full license text ships in `licenses/`. Nothing runs without a recorded license.
 
-## Qwen3 14B — artirfs's brain and gate
+> **2026-12-16 archive notice:** Qwen3 14B is no longer artirfs's brain or gate. artirfs moved to a weightless mathematics-only judgment core ([docs/CORE.md](docs/CORE.md)) with no pretrained weights or neural core. The Qwen entry below is kept as public history; the model is stopped and removed from active server use. No model weights are active in artirfs now.
+
+## Qwen3 14B — archived brain (removed from active use)
 
 | | |
 |---|---|
@@ -17,7 +19,7 @@
 | Changes | none — Qwen's official GGUF, unmodified; run by Ollama |
 | NOTICE | none in the Qwen repository (Apache-2.0 license text only) |
 | Distribution | not distributed — the model runs only on artirfs's own server (see `ops/README.md`); text outputs are not model weights. The license text is kept here so any future distribution is already compliant. |
-| Used by | the brain (`ollama`) and the dual-model gate (`tools/gate/gate.mjs`) |
+| Used by | archived/removed — was the Level 0 brain and gate; replaced by the weightless math core |
 
 Verify on the server:
 

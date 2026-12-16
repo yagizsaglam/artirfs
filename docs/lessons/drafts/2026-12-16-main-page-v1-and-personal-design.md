@@ -12,7 +12,7 @@ He also said the teacher can explain this work to artirfs honestly: "Yagiz said 
 
 ## What the teacher did
 
-The teacher made the public home v1 fixed and versioned (`public-home` v1); only a future artirfs publish path can replace it. Public clicks move photos to corners as 3D cards. Logged-in clicks open the person's own room, and a personal design dock lets them change almost anything for their account by description, CSS, presets, or reset. The teacher also recorded the legal/model fact: artirfs uses its own local Qwen3 14B brain (Apache-2.0); during Level 0 the teacher is DeepSeek V4.1 Flash used as a hosted chatbot/API only — no DeepSeek weights are downloaded, embedded, or trained, and no other AI models are used. Human approval stays the gate before any lesson enters artirfs.
+The teacher made the public home v1 fixed and versioned (`public-home` v1); only a future artirfs publish path can replace it. Public clicks move photos to corners as 3D cards. Logged-in clicks open the person's own room, and a personal design dock lets them change almost anything for their account by description, CSS, presets, or reset. The teacher also recorded the legal/model fact: artirfs later pivoted to a weightless math judgment core (Qwen3 14B archived); during Level 0 the teacher is DeepSeek V4.1 Flash used as a hosted chatbot/API only — no DeepSeek weights are embedded or trained, and no other AI models are active. Human approval stays the gate before any lesson enters artirfs.
 
 ## What it taught us
 
@@ -34,7 +34,7 @@ The teacher made the public home v1 fixed and versioned (`public-home` v1); only
 - A logged-out visitor clicks the homepage: what happens? (Photos move to corners as 3D cards; public home stays v1.)
 - A logged-in user says "make everything dark with neon edges": whose view changes, and where is it saved? (Only their account.)
 - Who may change the public homepage? (Only artirfs's future deliberate publish path; not users.)
-- Which model is the teacher, and does artirfs use its weights? (DeepSeek V4.1 Flash as hosted chat/API; no weights, no training; Qwen3 14B is artirfs's local Apache-2.0 brain.)
+- Which model is the teacher, and does artirfs use its weights? (DeepSeek V4.1 Flash as hosted chat/API; no weights, no training; artirfs's own mind is a weightless math judgment core, Qwen3 14B archived.)
 
 Provenance: `docs/worklog/2026-12-16-main-page-v1-and-personal-design.md`, `first website/artirfs-design-*.json|md|png`, commits `95fa9a6`, `6717fe5`, `cd9becb`.
 

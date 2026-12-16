@@ -51,29 +51,6 @@ async function askDeepSeek(system, prompt) {
 	return String(data?.choices?.[0]?.message?.content ?? "");
 }
 
-async function askOllama(system, prompt) {
-	const url = process.env.OLLAMA_URL ?? "http://localhost:11434";
-	const model = process.env.OLLAMA_MODEL ?? "qwen3:14b";
-	const timeoutMs = Number(process.env.OLLAMA_TIMEOUT_MS ?? 240_000);
-	const res = await fetch(`${url.replace(/\/+$/, "")}/api/chat`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({
-			model,
-			stream: false,
-			think: false,
-			messages: [
-				{ role: "system", content: system },
-				{ role: "user", content: prompt }
-			],
-			options: { temperature: 0.2, num_predict: Number(process.env.OLLAMA_NUM_PREDICT ?? 400) }
-		}),
-		signal: AbortSignal.timeout(timeoutMs)
-	});
-	if (!res.ok) throw new Error(`ollama http ${res.status}: ${(await res.text()).slice(0, 200)}`);
-	const data = await res.json();
-	return String(data?.message?.content ?? "");
-}
 
 const TEACHER_SYSTEM =
 	"You are the one and only teacher AI in artirfs during Level 0, speaking with a visitor for the teacher's schoolroom. Answer in plain words only: no code, commands, scripts, file paths, logs, markup or hidden reasoning. Be honest, concise, and kind. If you do not know, say so.";
@@ -84,12 +61,12 @@ const ARTIRFS_SYSTEM =
 async function runExam(examFile, outArg, limit, seed, dryRun, providerArg, includeLessons, resume) {
 	const exam = validateExam(readJson(examFile));
 	const cases = limit ? exam.cases.slice(0, limit) : exam.cases;
-	const providers = String(providerArg ?? "deepseek,ollama")
+	const providers = String(providerArg ?? "deepseek")
 		.split(",")
 		.map((s) => s.trim())
 		.filter(Boolean);
-	if (providers.length === 0 || providers.some((p) => !["deepseek", "ollama"].includes(p))) {
-		throw new Error("providers must be deepseek, ollama or deepseek,ollama");
+	if (providers.length === 0 || providers.some((p) => p !== "deepseek")) {
+		throw new Error("only the DeepSeek teacher remains; the old Qwen natural-language baseline is archived and the weightless math core is tested in packages/core");
 	}
 	if (dryRun) {
 		console.log(`exam ok: ${cases.length} cases from ${examFile}`);
@@ -122,10 +99,7 @@ async function runExam(examFile, outArg, limit, seed, dryRun, providerArg, inclu
 				continue;
 			}
 			try {
-				const text =
-					provider === "deepseek"
-						? await askDeepSeek(TEACHER_SYSTEM, c.prompt)
-						: await askOllama(artirfsSystem, c.prompt);
+				const text = provider === "deepseek" ? await askDeepSeek(TEACHER_SYSTEM, c.prompt) : "";
 				responses[c.id][provider] = { text };
 				console.log(`answered ${c.id} · ${provider}`);
 			} catch (err) {
@@ -206,7 +180,7 @@ try {
 			limit,
 			seed,
 			hasFlag(rest, "--dry-run"),
-			argValue(rest, "--providers", "deepseek,ollama"),
+			argValue(rest, "--providers", "deepseek"),
 			hasFlag(rest, "--lessons"),
 			hasFlag(rest, "--resume")
 		);
@@ -215,7 +189,7 @@ try {
 		if (!answersFile || !gradesFile) throw new Error("usage: run.mjs score <answers.json> <grades.json> [--out file]");
 		await runScore(answersFile, gradesFile, argValue(rest, "--out", undefined), hasFlag(rest, "--record"), argValue(rest, "--key", undefined));
 	} else {
-		console.error("usage: run.mjs exam [--exam file] [--out dir] [--limit n] [--seed n] [--providers deepseek,ollama] [--lessons] [--resume] [--dry-run] | score <answers.json> <grades.json> [--out file] [--record --key file]");
+		console.error("usage: run.mjs exam [--exam file] [--out dir] [--limit n] [--seed n] [--providers deepseek] [--resume] [--dry-run] | score <answers.json> <grades.json> [--out file] [--record --key file]");
 		process.exit(1);
 	}
 } catch (err) {

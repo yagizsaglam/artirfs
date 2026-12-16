@@ -8,8 +8,9 @@ Every piece of software artirfs uses, with its license. Updated whenever somethi
 
 | Piece | License | Used as |
 |---|---|---|
-| Qwen3 14B (Alibaba) | Apache-2.0 | artirfs's brain (model) |
-| Ollama | MIT | model runner |
+| artirfs math judgment core (own code) | MIT | artirfs's mind: weightless proof kernel + judgement rules; no pretrained weights |
+| Qwen3 14B (Alibaba) | Apache-2.0 | archived/removed from active use 2026-12-16; history only |
+| Ollama | MIT | archived/removed — no longer needed by the math core |
 | opencode | MIT | agent harness (artirfs's hands) |
 | SvelteKit | MIT | web framework |
 | TypeScript | Apache-2.0 | language |
@@ -46,13 +47,13 @@ Exact model file, source URL, SHA-256, and verification steps: [THIRD_PARTY.md](
 
 - **Level 0 teacher:** DeepSeek V4.1 Flash (`deepseek-flash`) via the hosted DeepSeek API/chat, using each person's own browser key for the teacher chat and design dock.
 - **No DeepSeek weights:** we do not download, host, modify, fine-tune, embed or distribute DeepSeek weights. DeepSeek is used as a hosted chatbot/API service, not as artirfs's model weights.
-- **No other AI models:** no Claude, OpenAI, Gemini or other model is used for teaching, drafting or building artirfs; artirfs's self-hosted brain remains Qwen3 14B under Apache-2.0.
+- **No other AI models:** no Claude, OpenAI, Gemini or other pretrained model is active for teaching, drafting or building artirfs; artirfs's own mind is now the weightless math judgment core (no pretrained weights); Qwen3 14B is archived and no longer active.
 - **Human approval, not training:** assistant drafts are reviewed, edited and approved by the creator before becoming lessons in `docs/lessons/`; no model training or datasets are built from these outputs (R44).
 - **Terms and privacy:** use of DeepSeek is subject to DeepSeek's Terms of Use, Open Platform Terms of Service and Privacy Policy (official links and review notes in [docs/compliance/ai-models.md](compliance/ai-models.md)); avoid sending secrets or private user data in prompts. This is engineering transparency, not legal advice.
 
 ## Rule R3 — no datasets
 
-No datasets from other AIs are used or accepted unless ownership and rights are proven by the uploader. artirfs's brain is Qwen3 running locally — nothing is fetched or trained from any other AI.
+No datasets from other AIs are used or accepted unless ownership and rights are proven by the uploader. artirfs's mind is the weightless math judgment core — no pretrained weights, no training, nothing fetched or trained from any other AI. Qwen3 14B is archived and no longer active.
 
 **R34 narrows R3 for one purpose only**: open academic benchmark datasets (RAID — Stanford, MIT-style license; HC3 — CC-BY-SA; Ghostbuster — its open license) are allowed to benchmark the Identify detector. They are never fed to artirfs's brain, never used for training, and each one is listed here with its license before use. Logged decision: 2026-12-16 (see LOGS.md).
 

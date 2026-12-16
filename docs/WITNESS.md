@@ -25,7 +25,7 @@ Bitcoin's hardness is economic (51% of hashrate rewrites one chain, temporarily 
 
 ### 3. The dual-model gate (`tools/gate/gate.mjs`)
 
-- Security-sensitive submissions must be judged by **two independent models** (DeepSeek API + self-hosted Qwen3). Both agree → decision. Disagreement → automatic HUMAN_REVIEW.
+- Security-sensitive submissions pass the DeepSeek teacher review + a deterministic core hard-rule check; because there is no second pretrained model now, unclear or clean results escalate to HUMAN_REVIEW / creator sign-off. No other AI models are active.
 - Corrupting one model's weights does nothing if the other disagrees. Diversity is the defense.
 - `--record` appends the verdict (with both replies) to the ledger — every gate decision is public.
 
@@ -66,7 +66,7 @@ pnpm --filter @artirfs/ledger ledger verify --trust <pubkey> --threshold 1
 pnpm --filter @artirfs/ledger ledger seal --key keys/teacher.key
 pnpm --filter @artirfs/ledger ledger check --trust <pubkey> --threshold 1
 pnpm --filter @artirfs/ledger ledger anchor                     # → OP_RETURN hex
-node tools/gate/gate.mjs --providers deepseek,ollama --content "..." --record --key keys/teacher.key
+node tools/gate/gate.mjs --providers deepseek,core --content "..." --record --key keys/teacher.key
 ```
 
 ## Honest limits (this document exists to be attacked)

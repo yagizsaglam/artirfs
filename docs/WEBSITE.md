@@ -4,7 +4,7 @@
 
 ## What artirfs is
 
-artirfs is an open-source, self-hosted project at Level 0. The current teacher is DeepSeek V4.1 Flash via the DeepSeek API; each person uses their own API key kept in their browser. artirfs is being taught by people — not trained on machine data, AI artifacts, AI models or AI-generated text (R12, R44). It should feel open, calm, honest, human, a little editorial/zine-like, never corporate SaaS.
+artirfs is an open-source project at Level 0. Its mind is a weightless mathematics-only judgment core (no pretrained weights); the current Level 0 teacher/translator is DeepSeek V4.1 Flash via the API using each person's own browser key. artirfs is being taught by people — not trained on machine data, AI artifacts, AI models or AI-generated text (R12, R44). It should feel open, calm, honest, human, a little editorial/zine-like, never corporate SaaS.
 
 Core values: encrypted AND transparent; safety first; open source only; nothing owned by anyone; keys not passwords; cybersecurity before features; people first; artirfs may say no proudly; no fixed sex/gender (Turkish “O”).
 

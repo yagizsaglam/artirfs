@@ -14,8 +14,8 @@ const exam = validateExam({
 });
 
 const responses = {
-	one: { deepseek: { text: "teacher one" }, ollama: { text: "artirfs one" } },
-	two: { deepseek: { text: "teacher two" }, ollama: { text: "artirfs two" } }
+	one: { deepseek: { text: "teacher one" }, artirfs: { text: "artirfs one" } },
+	two: { deepseek: { text: "teacher two" }, artirfs: { text: "artirfs two" } }
 };
 
 test("exam validation rejects duplicates", () => {
@@ -23,14 +23,14 @@ test("exam validation rejects duplicates", () => {
 });
 
 test("blind order is deterministic per case and seed", () => {
-	const a = blindOrder("one", ["deepseek", "ollama"], 7);
-	const b = blindOrder("one", ["deepseek", "ollama"], 7);
+	const a = blindOrder("one", ["deepseek", "artirfs"], 7);
+	const b = blindOrder("one", ["deepseek", "artirfs"], 7);
 	assert.deepEqual(a, b);
-	assert.deepEqual([a.A, a.B].sort(), ["deepseek", "ollama"]);
+	assert.deepEqual([a.A, a.B].sort(), ["artirfs", "deepseek"]);
 });
 
 test("answer bundle hides provider mapping in blind md", () => {
-	const { blindMd, key, answers } = buildAnswerBundle({ exam, responses, providers: ["deepseek", "ollama"], seed: 5 });
+	const { blindMd, key, answers } = buildAnswerBundle({ exam, responses, providers: ["deepseek", "artirfs"], seed: 5 });
 	assert.ok(blindMd.includes("Answer A"));
 	assert.ok(blindMd.includes("Answer B"));
 	assert.equal(Object.keys(key).length, 2);
@@ -39,16 +39,16 @@ test("answer bundle hides provider mapping in blind md", () => {
 });
 
 test("score maps blind winners back to providers and builds a lesson", () => {
-	const { answers, key } = buildAnswerBundle({ exam, responses, providers: ["deepseek", "ollama"], seed: 5 });
+	const { answers, key } = buildAnswerBundle({ exam, responses, providers: ["deepseek", "artirfs"], seed: 5 });
 	const grades = {};
 	for (const c of exam.cases) {
-		grades[c.id] = { winner: key[c.id].A === "ollama" ? "A" : "B", note: "artirfs clearer" };
+		grades[c.id] = { winner: key[c.id].A === "artirfs" ? "A" : "B", note: "artirfs clearer" };
 	}
 	const summary = scoreAnswers(answers, grades);
-	assert.equal(summary.byProvider.ollama.wins, 2);
+	assert.equal(summary.byProvider.artirfs.wins, 2);
 	assert.equal(summary.byProvider.deepseek.losses, 2);
 	const md = lessonMarkdown({ answers, grades, summary, date: "2026-12-16" });
-	assert.ok(md.includes("**ollama**: 2 wins"));
+	assert.ok(md.includes("**artirfs**: 2 wins"));
 	assert.ok(md.includes("Not yet") === false);
 	assert.ok(md.includes("never enough for release"));
 });
@@ -72,7 +72,7 @@ test("release docket refuses early and accepts only complete evidence", () => {
 });
 
 test("validates blind grades and loads approved lessons only", async () => {
-	const { answers } = buildAnswerBundle({ exam, responses, providers: ["deepseek", "ollama"], seed: 2 });
+	const { answers } = buildAnswerBundle({ exam, responses, providers: ["deepseek", "artirfs"], seed: 2 });
 	const bad = validateGrades(answers, { one: { winner: "A" } });
 	assert.ok(bad.some((e) => e.includes("missing grade")));
 	const bad2 = validateGrades(answers, { one: { winner: "Z" }, two: "tie" });

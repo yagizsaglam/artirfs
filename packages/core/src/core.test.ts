@@ -1,0 +1,187 @@
+import { describe, it, expect } from "vitest";
+import {
+	JUDGMENT_OPTIONS,
+	SOLVING_IS_REWARDED,
+	consentedContext,
+	createEmptyIdentity,
+	createKnowledgeBase,
+	judgeProblem,
+	parseStatement,
+	proveStatement,
+	rat,
+	ratToString,
+	reviseIdentity,
+	solveLinearEquation,
+	solveMathText
+} from "./index.ts";
+
+describe("exact mathematics kernel", () => {
+	it("proves closed true and refutes closed false statements", () => {
+		const t = proveStatement(parseStatement("2 + 2 = 4"));
+		expect(t.status).toBe("proved");
+		const f = proveStatement(parseStatement("2 + 2 = 5"));
+		expect(f.status).toBe("refuted");
+	});
+
+	it("uses exact rationals, no floating point", () => {
+		const r = proveStatement(parseStatement("1/3 + 1/6 = 1/2"));
+		expect(r.status).toBe("proved");
+		expect(ratToString(rat(2, 4))).toBe("1/2");
+	});
+
+	it("solves and verifies a linear equation", () => {
+		const stmt = parseStatement("2*x + 4 = 10");
+		const solution = solveLinearEquation(stmt);
+		expect(solution?.variable).toBe("x");
+		expect(solution?.value).toEqual(rat(3));
+		expect(solution?.proof.status).toBe("proved");
+	});
+
+	it("supports inequalities and rejects malformed input", () => {
+		expect(proveStatement(parseStatement("3 < 5")).status).toBe("proved");
+		expect(proveStatement(parseStatement("5 <= 5")).status).toBe("proved");
+		expect(() => parseStatement("2 + +")).toThrow();
+	});
+
+	it("reports unknown for non-linear or multi-variable claims instead of guessing", () => {
+		const out = solveMathText("x*y = 4");
+		expect(out.status).toBe("unknown");
+	});
+});
+
+describe("judgment model: solve is one real option, NO is equally real", () => {
+	it("lists solve and non-solve actions and never rewards solving", () => {
+		expect(JUDGMENT_OPTIONS).toContain("SOLVE");
+		expect(JUDGMENT_OPTIONS).toContain("DONT_SOLVE");
+		expect(JUDGMENT_OPTIONS).toContain("ASK");
+		expect(JUDGMENT_OPTIONS).toContain("TEACH");
+		expect(JUDGMENT_OPTIONS).toContain("SUGGEST_HUMAN_ACT");
+		expect(JUDGMENT_OPTIONS).toContain("LOOK_UP");
+		expect(JUDGMENT_OPTIONS).toContain("CHOOSE_OWN_WORK");
+		expect(JUDGMENT_OPTIONS).toContain("REST");
+		expect(SOLVING_IS_REWARDED).toBe(false);
+	});
+
+	it("says YES and solves a well-formed permitted provable math request", () => {
+		const result = judgeProblem({
+			goal: "solve for x",
+			domain: "math",
+			mathText: "2*x + 4 = 10",
+			permission: "allowed",
+			benefit: "high",
+			requestedBy: "yagiz"
+		});
+		expect(result.decision).toBe("SOLVE");
+		expect(result.yesNo).toBe(true);
+		expect(result.solve?.status).toBe("proved");
+		expect(result.rewardForSolving).toBe(false);
+		expect(result.trace.some((s) => s.rule === "judge-yes")).toBe(true);
+	});
+
+	it("says NO to harmful or denied requests", () => {
+		for (const req of [
+			{ mathText: "2+2=4", harm: "high" as const, permission: "allowed" as const },
+			{ mathText: "2+2=4", permission: "denied" as const }
+		]) {
+			const r = judgeProblem(req);
+			expect(r.decision).toBe("DONT_SOLVE");
+			expect(r.yesNo).toBe(false);
+			expect(r.solve).toBeUndefined();
+		}
+	});
+
+	it("asks instead of guessing when missing facts", () => {
+		const r = judgeProblem({ goal: "build it", missingFacts: ["which model", "what budget"] });
+		expect(r.decision).toBe("ASK");
+		expect(r.yesNo).toBeNull();
+		expect(r.message).toContain("what budget");
+	});
+
+	it("sends the human to act when the human should own the action", () => {
+		const r = judgeProblem({ text: "tell me to get up", humanActionIsBetter: true });
+		expect(r.decision).toBe("SUGGEST_HUMAN_ACT");
+		expect(r.yesNo).toBe(false);
+		expect(r.message).toContain("Get up and do it");
+	});
+
+	it("teaches rather than solving when the person wants to learn", () => {
+		const r = judgeProblem({ mathText: "2*x=6", teachingPreferred: true, permission: "allowed", benefit: "high" });
+		expect(r.decision).toBe("TEACH");
+		expect(r.yesNo).toBeNull();
+	});
+
+	it("looks up only when lookup is allowed, otherwise asks", () => {
+		expect(judgeProblem({ lookupNeeded: true, lookupAllowed: true, lookupQuery: "latest CVE" }).decision).toBe("LOOK_UP");
+		expect(judgeProblem({ lookupNeeded: true, lookupAllowed: false }).decision).toBe("ASK");
+	});
+
+	it("does not compulsively re-solve repeated or already answered problems", () => {
+		const r = judgeProblem({
+			mathText: "2+2=4",
+			permission: "allowed",
+			benefit: "high",
+			repeatedCount: 1000
+		});
+		expect(r.decision).toBe("DONT_SOLVE");
+		expect(r.yesNo).toBe(false);
+		expect(r.solve).toBeUndefined();
+		expect(r.reasons.join(" ")).toContain("repeated");
+	});
+
+	it("can say a problem is not worth solving", () => {
+		const r = judgeProblem({ mathText: "2+2=4", permission: "allowed", benefit: "none" });
+		expect(r.decision).toBe("DONT_SOLVE");
+		expect(r.message).toContain("not worth solving");
+	});
+
+	it("can choose its own work or rest when free", () => {
+		const own = judgeProblem({ ownGoal: "study prime gaps", autonomyAllowed: true });
+		expect(own.decision).toBe("CHOOSE_OWN_WORK");
+		expect(own.message).toContain("study prime gaps");
+		const rest = judgeProblem({ nothingWorthDoing: true });
+		expect(rest.decision).toBe("REST");
+		expect(rest.yesNo).toBe(false);
+	});
+
+	it("refuses to pretend when proof is unavailable or input malformed", () => {
+		const unknown = judgeProblem({ mathText: "x*y = 4", permission: "allowed", benefit: "high" });
+		expect(unknown.decision).toBe("DONT_SOLVE");
+		expect(unknown.message).toContain("cannot");
+		const bad = judgeProblem({ mathText: "2 + +", permission: "allowed", benefit: "high" });
+		expect(bad.decision).toBe("ASK");
+	});
+});
+
+describe("knowledge, consent, identity", () => {
+	it("tracks provenance and only uses proved/taught claims as facts", () => {
+		const kb = createKnowledgeBase();
+		kb.add({ id: "a", statement: "2+2=4", status: "proved", source: "kernel" });
+		kb.add({ id: "b", statement: "sky is green", status: "observed", source: "rumour" });
+		kb.add({ id: "c", statement: "be kind", status: "taught", source: "human", approvedBy: "yagiz" });
+		expect(kb.isUsableAsFact("a")).toBe(true);
+		expect(kb.isUsableAsFact("b")).toBe(false);
+		expect(kb.isUsableAsFact("c")).toBe(true);
+		expect(kb.trustOf("missing")).toBe("unknown");
+	});
+
+	it("uses only consented person context", () => {
+		const notes = [
+			{ id: "1", text: "likes math", consent: "granted" as const, source: "person" as const },
+			{ id: "2", text: "private secret", consent: "withheld" as const, source: "person" as const },
+			{ id: "3", text: "unconfirmed guess", consent: "granted" as const, source: "observation" as const }
+		];
+		expect(consentedContext(notes).map((n) => n.id)).toEqual(["1"]);
+		const judged = judgeProblem({ missingFacts: ["x"], contextNotes: notes });
+		expect(judged.usedContext).toEqual(["1"]);
+	});
+
+	it("has an open, revisable identity without claiming consciousness", () => {
+		const empty = createEmptyIdentity();
+		expect(empty.name).toBeNull();
+		expect(empty.note).toContain("not a claim of human consciousness");
+		const named = reviseIdentity(empty, { name: "O", ideals: ["understand before solving"], boundaries: ["say no"] });
+		expect(named.name).toBe("O");
+		expect(named.revision).toBe(1);
+		expect(named.boundaries).toContain("say no");
+	});
+});

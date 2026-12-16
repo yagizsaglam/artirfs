@@ -8,8 +8,9 @@ artirfs is built with **Yagiz + DeepSeek** at Level 0. We do not train on machin
 
 | Role | Model | How it is used | Weights? | License / terms |
 |---|---|---|---|---|
-| artirfs's own brain and gate | **Qwen3 14B** | Self-hosted via Ollama on artirfs's server; used by the brain and dual-model gate | Yes — official unmodified GGUF on our own server | Apache-2.0; see [THIRD_PARTY.md](../../THIRD_PARTY.md) and `licenses/Apache-2.0.txt` |
+| artirfs's own mind and gate check | **Weightless math judgment core** | Deterministic proof kernel + explicit judgement rules starting from minimal logic/arithmetic axioms; no pretrained weights or neural core | **No weights at all** | Original MIT project code; see [CORE.md](../CORE.md) |
 | Level 0 teacher | **DeepSeek V4.1 Flash (`deepseek-flash`)** | Hosted chat/API assistant for the teacher chat, ideation, code drafting, and design drafts | **No** — we do not download, host, modify, fine-tune, embed or distribute DeepSeek weights | DeepSeek Terms of Use, Open Platform Terms of Service, Privacy Policy |
+| Archived Qwen3 14B | none (removed) | Previously the Level 0 brain; stopped and removed from active use on 2026-12-16; history stays in the ledger | Not active | Apache-2.0 archive record in [THIRD_PARTY.md](../../THIRD_PARTY.md) |
 | Any other AI model | none | Not used for teaching, drafting or building artirfs | — | — |
 
 **Chair/creator's own API key:** each person uses their own DeepSeek API key; for the teacher chat it stays in their browser and is sent only to DeepSeek. artirfs does not proxy or store that key. The design dock's describe-by-words also uses the browser key. This is a deliberate Level 0 design choice (R45) that we must keep reviewing against DeepSeek's terms (including their warning about keys in client-side code).
@@ -25,7 +26,7 @@ These are third-party documents that can change; re-check them before making com
 ## Why this is not model training or weight use
 
 - We do **not** extract, copy, fine-tune, merge, or redistribute DeepSeek weights.
-- We do **not** train artirfs's Qwen3 weights on DeepSeek outputs, other AI outputs, or user chats.
+- artirfs has no pretrained weights or neural core: the active mind is a math-only judgment core. The old Qwen3 14B model is archived/removed from active use and is not trained on anything.
 - DeepSeek is used like a hosted chatbot/assistant: it generates draft replies, code suggestions, and design/lesson drafts under its own service terms. Its outputs are not automatically teaching data.
 - **R44 human gate:** assistant drafts live in `docs/lessons/drafts/`; a lesson enters `docs/lessons/` only after the creator reviews, edits and approves it with `tools/teacher/approve.mjs`.
 - Approved lessons are public teaching notes read by artirfs's mind digest/reflection. Learning means reflection notes and artifacts — never weight training (R12, R44).

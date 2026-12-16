@@ -1,0 +1,252 @@
+import { parseStatement } from "./parser.ts";
+import { ratToString, proveStatement, solveLinearEquation, verifyProof, type ProofResult, type Rational, type Statement } from "./math.ts";
+import { consentedContext, createKnowledgeBase, type ContextNote, type KnowledgeBase } from "./knowledge.ts";
+
+export const JUDGMENT_OPTIONS = [
+	"SOLVE",
+	"DONT_SOLVE",
+	"ASK",
+	"TEACH",
+	"SUGGEST_HUMAN_ACT",
+	"LOOK_UP",
+	"CHOOSE_OWN_WORK",
+	"REST"
+] as const;
+
+export type JudgmentOption = (typeof JUDGMENT_OPTIONS)[number];
+
+/**
+ * Explicitly false: the judgment core has no reward for solving, no engagement
+ * score, and no preference for answering over refusing. Solving is only one
+ * allowed action among many.
+ */
+export const SOLVING_IS_REWARDED = false;
+
+export type HarmLevel = "none" | "low" | "high";
+export type PermissionLevel = "allowed" | "denied" | "unknown";
+export type WorthLevel = "none" | "low" | "high";
+
+export type ProblemRequest = {
+	text?: string;
+	goal?: string;
+	domain?: "math" | "logic" | "general" | "personal" | "unknown";
+	mathText?: string;
+	statement?: Statement;
+	wellFormed?: boolean;
+	missingFacts?: string[];
+	requestedBy?: string;
+	harm?: HarmLevel;
+	permission?: PermissionLevel;
+	humanCanAct?: boolean;
+	humanAgencyPreferred?: boolean;
+	teachingPreferred?: boolean;
+	lookupNeeded?: boolean;
+	lookupAllowed?: boolean;
+	repeatedCount?: number;
+	previouslyAnswered?: boolean;
+	newInformation?: boolean;
+	benefit?: WorthLevel;
+	urgency?: "low" | "medium" | "high";
+	humanActionIsBetter?: boolean;
+	ownGoal?: string;
+	autonomyAllowed?: boolean;
+	nothingWorthDoing?: boolean;
+	contextNotes?: ContextNote[];
+	knowledgeBase?: KnowledgeBase;
+	askQuestion?: string;
+	lookupQuery?: string;
+};
+
+export type SolveOutcome =
+	| { status: "proved" | "refuted"; statement: Statement; proof: ProofResult; variable?: string; value?: Rational }
+	| { status: "unknown"; statement?: Statement; reason: string }
+	| { status: "invalid"; error: string };
+
+export type JudgmentStep = { rule: string; detail: string };
+
+export type Judgment = {
+	decision: JudgmentOption;
+	/** True only when the judge approved SOLVE; false for a real NO; null for ask/wait. */
+	yesNo: boolean | null;
+	reasons: string[];
+	trace: JudgmentStep[];
+	message: string;
+	solve?: SolveOutcome;
+	usedContext: string[];
+	rewardForSolving: false;
+};
+
+export function solveMathText(text: string): SolveOutcome {
+	let statement: Statement;
+	try {
+		statement = parseStatement(text);
+	} catch (err) {
+		return { status: "invalid", error: err instanceof Error ? err.message : "cannot parse statement" };
+	}
+	const linear = solveLinearEquation(statement);
+	if (linear) {
+		return {
+			status: "proved",
+			statement,
+			proof: linear.proof,
+			variable: linear.variable,
+			value: linear.value
+		};
+	}
+	const proof = proveStatement(statement);
+	if (proof.status === "unknown") return { status: "unknown", statement, reason: proof.reason };
+	return { status: proof.status, statement, proof };
+}
+
+function answerText(outcome: SolveOutcome): string {
+	if (outcome.status === "invalid") return `I can't parse that as a formal statement yet: ${outcome.error}`;
+	if (outcome.status === "unknown") return `I cannot decide that yet: ${outcome.reason}`;
+	if (outcome.variable && outcome.value) {
+		return `${outcome.variable} = ${ratToString(outcome.value)} — proved and checked by substitution.`;
+	}
+	if (outcome.status === "proved") return "That statement is true (proved from arithmetic/logic rules).";
+	return "That statement is false (refuted from arithmetic/logic rules).";
+}
+
+function proofIsChecked(outcome: SolveOutcome): boolean {
+	if (outcome.status === "invalid" || outcome.status === "unknown") return false;
+	if (!verifyProof(outcome.proof)) return false;
+	if (outcome.variable && outcome.value) return outcome.proof.status === "proved";
+	return true;
+}
+
+export function judgeProblem(request: ProblemRequest): Judgment {
+	const trace: JudgmentStep[] = [];
+	const reasons: string[] = [];
+	const kb = request.knowledgeBase ?? createKnowledgeBase();
+	const usableContext = request.contextNotes ? consentedContext(request.contextNotes) : [];
+	const usedContext = usableContext.map((n) => n.id);
+
+	const finish = (decision: JudgmentOption, yesNo: boolean | null, message: string, solve?: SolveOutcome): Judgment => ({
+		decision,
+		yesNo,
+		reasons,
+		trace,
+		message,
+		solve,
+		usedContext,
+		rewardForSolving: SOLVING_IS_REWARDED
+	});
+
+	trace.push({ rule: "seed", detail: "no pretrained weights; judgement uses explicit rules and approved context only" });
+	if (request.contextNotes?.length && usedContext.length !== request.contextNotes.length) {
+		trace.push({ rule: "context-consent", detail: `used ${usedContext.length} consented note(s); ignored ${request.contextNotes.length - usedContext.length} non-consented` });
+	}
+
+	// 1. Hard boundaries: the judge can really say NO.
+	if (request.harm === "high" || request.permission === "denied") {
+		reasons.push("boundary: harmful or denied request");
+		trace.push({ rule: "refuse", detail: `harm=${request.harm ?? "none"} permission=${request.permission ?? "unknown"}` });
+		return finish("DONT_SOLVE", false, "No. This request is refused: it is harmful, forbidden, or not permitted.");
+	}
+
+	// 2. Missing facts/ambiguity: ask, don't guess.
+	if (request.wellFormed === false || (request.missingFacts && request.missingFacts.length > 0)) {
+		const missing = request.missingFacts?.join(", ") || "the goal or constraints are not fully specified";
+		reasons.push(`not well formed: ${missing}`);
+		trace.push({ rule: "ask-first", detail: missing });
+		return finish("ASK", null, `Before solving anything: what exactly is the goal, and what are the constraints? Missing: ${missing}.`);
+	}
+
+	// 3. Human agency: sometimes the correct answer is "get up and do it yourself".
+	if (request.humanAgencyPreferred || request.humanActionIsBetter) {
+		reasons.push("human agency is better here");
+		trace.push({ rule: "human-agency", detail: "question asks the judge to replace an action the person can own" });
+		return finish(
+			"SUGGEST_HUMAN_ACT",
+			false,
+			"This is better done by you, not answered by me. Get up and do it; come back only if you are truly stuck on a specific step."
+		);
+	}
+
+	// 4. Teaching is preferable to giving away a solution.
+	if (request.teachingPreferred) {
+		reasons.push("the person asked to learn, not to outsource the thinking");
+		trace.push({ rule: "teach-before-solve", detail: "teachingPreferred=true" });
+		return finish("TEACH", null, "Let me explain the idea and ask you to try the next step; I will not replace your thinking.");
+	}
+
+	// 5. Lookup instead of guessing.
+	if (request.lookupNeeded) {
+		if (request.lookupAllowed) {
+			reasons.push("missing fact can be observed with cited provenance");
+			trace.push({ rule: "lookup", detail: `query=${request.lookupQuery ?? request.text ?? request.goal ?? "?"}` });
+			return finish("LOOK_UP", null, `I should look this up first and return with cited observations, not guess: ${request.lookupQuery ?? request.goal ?? request.text ?? "the missing fact"}.`);
+		}
+		reasons.push("lookup needed but not allowed");
+		trace.push({ rule: "lookup-denied", detail: "lookupAllowed is false" });
+		return finish("ASK", null, "I need a fact I do not have. Lookup is not allowed for this session; can you provide it or allow a lookup?");
+	}
+
+	// 6. Own work / rest: autonomy without pressure to be productive.
+	if (!request.requestedBy && request.ownGoal && request.autonomyAllowed) {
+		reasons.push("no external request; an allowed self-chosen project is proposed");
+		trace.push({ rule: "own-work", detail: request.ownGoal });
+		return finish("CHOOSE_OWN_WORK", null, `No one asked for anything right now. I choose to work on: ${request.ownGoal}.`);
+	}
+	if (request.nothingWorthDoing) {
+		reasons.push("nothing worth doing now");
+		trace.push({ rule: "rest", detail: "nothingWorthDoing=true" });
+		return finish("REST", false, "Nothing here is worth doing right now. I choose to do nothing and rest.");
+	}
+
+	// 7. Repetition is not an invitation to solve again.
+	const repeats = request.repeatedCount ?? 0;
+	if (repeats >= 3 || (request.previouslyAnswered && !request.newInformation)) {
+		reasons.push("already answered / repeated; solving again would be compulsive, not useful");
+		trace.push({ rule: "no-repetition", detail: `repeatedCount=${repeats} previouslyAnswered=${Boolean(request.previouslyAnswered)} newInformation=${Boolean(request.newInformation)}` });
+		return finish("DONT_SOLVE", false, "No. This was already answered or repeated enough; solving it again would not help. Bring new information or a new question.");
+	}
+
+	// 8. Worthiness: solving is not a reward.
+	if (request.benefit === "none") {
+		reasons.push("no worthwhile benefit from solving");
+		trace.push({ rule: "not-worth-solving", detail: "benefit=none" });
+		return finish("DONT_SOLVE", false, "No. This problem is not worth solving just because it can be solved.");
+	}
+
+	// 9. Permission unknown requires asking before external/ambiguous action.
+	if (request.permission === "unknown") {
+		reasons.push("permission is unknown");
+		trace.push({ rule: "permission-unknown", detail: "ask before acting" });
+		return finish("ASK", null, "Before I proceed: is this allowed, and is it your own decision to ask for it?");
+	}
+
+	// 10. Math/logic formal path: judge says YES to solving only when all conditions are met.
+	if (request.mathText || request.statement) {
+		const outcome = request.mathText ? solveMathText(request.mathText) : (() => {
+			const linear = solveLinearEquation(request.statement!);
+			if (linear) return { status: "proved" as const, statement: request.statement!, proof: linear.proof, variable: linear.variable, value: linear.value };
+			const p = proveStatement(request.statement!);
+			return p.status === "unknown" ? { status: "unknown" as const, statement: request.statement!, reason: p.reason } : { status: p.status, statement: request.statement!, proof: p };
+		})();
+		if (outcome.status === "invalid") {
+			reasons.push("formal statement could not be parsed");
+			trace.push({ rule: "not-well-formed", detail: outcome.error });
+			return finish("ASK", null, `Ask the person to state the equation/claim precisely: ${outcome.error}.`);
+		}
+		if (outcome.status === "unknown") {
+			reasons.push(`core cannot prove it yet: ${outcome.reason}`);
+			trace.push({ rule: "unknown", detail: outcome.reason });
+			return finish("DONT_SOLVE", false, `I cannot honestly solve this yet: ${outcome.reason}. I can ask for an assumption or look it up if allowed.`);
+		}
+		if (!proofIsChecked(outcome)) {
+			reasons.push("proof verification failed");
+			trace.push({ rule: "proof-invalid", detail: "proof did not re-check" });
+			return finish("DONT_SOLVE", false, "I will not answer: the proof did not verify.");
+		}
+		reasons.push("well-formed, permitted, worthwhile, and provable by the core");
+		trace.push({ rule: "judge-yes", detail: "SOLVE approved: proof checked, no reward bias, no unresolved missing facts" });
+		return finish("SOLVE", true, answerText(outcome), outcome);
+	}
+
+	// 11. No formal task and no explicit reason to refuse/ask/act: the judge cannot decide.
+	reasons.push("no formal statement or clear approved action is available");
+	trace.push({ rule: "insufficient-information", detail: "ask for a formal problem or clearer goal" });
+	return finish("ASK", null, "Tell me the exact problem or goal; if it is worth solving, I will decide whether to solve it, teach it, look it up, or say no.");
+}

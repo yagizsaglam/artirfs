@@ -1,5 +1,11 @@
 import { computeStats, statsHeuristic, type TextStats } from "./stats.ts";
-import { judgeWithOllama, type JudgeOptions, type JudgeResult } from "./judge.ts";
+
+export interface JudgeResult {
+	score: number;
+	family: string;
+	reason: string;
+	model: string;
+}
 
 export const DETECTOR_VERSION = "identify-v0.1";
 
@@ -17,7 +23,7 @@ export interface Verdict {
 	};
 }
 
-export interface DetectOptions extends JudgeOptions {
+export interface DetectOptions {
 	judge?: boolean;
 }
 
@@ -48,16 +54,11 @@ export function fuse(statsScore: number, judge: JudgeResult | null): {
 	};
 }
 
-export async function detect(text: string, opts: DetectOptions = {}): Promise<Verdict> {
+export async function detect(text: string, _opts: DetectOptions = {}): Promise<Verdict> {
 	const stats = computeStats(text);
 	const statsScore = statsHeuristic(stats);
-
-	let judge: JudgeResult | null = null;
-	if (opts.judge ?? true) {
-		judge = await judgeWithOllama(text, opts);
-	}
-
-	const fused = fuse(statsScore, judge);
+	// No pretrained judge model: Identify is deterministic statistics only now.
+	const fused = fuse(statsScore, null);
 
 	return {
 		detector: DETECTOR_VERSION,
@@ -65,9 +66,9 @@ export async function detect(text: string, opts: DetectOptions = {}): Promise<Ve
 		evidence: {
 			stats,
 			statsScore,
-			judge,
+			judge: null,
 			fusion: fused.fusion,
-			error: judge ? undefined : opts.judge === false ? undefined : "ollama judge unreachable"
+			error: "no pretrained judge — deterministic stats-only heuristic"
 		}
 	};
 }

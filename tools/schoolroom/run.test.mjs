@@ -38,8 +38,6 @@ test("exam run uses deepseek-flash, supports mock providers, lessons and resume"
 		})
 	);
 	let deepseekCalls = 0;
-	let ollamaCalls = 0;
-	let sawLessons = false;
 	let sawModel = "";
 	const server = http.createServer((req, res) => {
 		let body = "";
@@ -53,13 +51,6 @@ test("exam run uses deepseek-flash, supports mock providers, lessons and resume"
 				res.end(JSON.stringify({ choices: [{ message: { content: "teacher answer" } }] }));
 				return;
 			}
-			if (req.url === "/api/chat") {
-				ollamaCalls++;
-				if (String(parsed.messages?.[0]?.content ?? "").includes("approved human lessons")) sawLessons = true;
-				res.writeHead(200, { "Content-Type": "application/json" });
-				res.end(JSON.stringify({ message: { content: "artirfs answer" } }));
-				return;
-			}
 			res.writeHead(404);
 			res.end();
 		});
@@ -67,27 +58,17 @@ test("exam run uses deepseek-flash, supports mock providers, lessons and resume"
 	await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 	const port = server.address().port;
 	const base = `http://127.0.0.1:${port}`;
-	const env = {
-		DEEPSEEK_API_KEY: "test-key",
-		DEEPSEEK_API_BASE: base,
-		OLLAMA_URL: base,
-		OLLAMA_MODEL: "qwen3:14b"
-	};
+	const env = { DEEPSEEK_API_KEY: "test-key", DEEPSEEK_API_BASE: base };
 	try {
 		await run(["exam", "--exam", examFile, "--out", outDir, "--providers", "deepseek", "--resume"], env);
 		assert.equal(deepseekCalls, 2);
 		assert.equal(sawModel, "deepseek-flash");
 		assert.ok(fs.existsSync(path.join(outDir, "responses.json")));
 		assert.ok(!fs.existsSync(path.join(outDir, "blind.md")));
-		await run(["exam", "--exam", examFile, "--out", outDir, "--providers", "deepseek,ollama", "--lessons", "--resume"], env);
+		await run(["exam", "--exam", examFile, "--out", outDir, "--providers", "deepseek", "--resume"], env);
 		assert.equal(deepseekCalls, 2, "cached deepseek answers were reused");
-		assert.equal(ollamaCalls, 2);
-		assert.ok(sawLessons, "approved lessons were injected");
-		const answers = JSON.parse(fs.readFileSync(path.join(outDir, "answers.json"), "utf8"));
-		assert.equal(answers.lessonsIncluded, true);
-		assert.equal(answers.cases.length, 2);
-		assert.ok(fs.existsSync(path.join(outDir, "blind.md")));
-		assert.ok(fs.existsSync(path.join(outDir, "key.json")));
+		const responses = JSON.parse(fs.readFileSync(path.join(outDir, "responses.json"), "utf8"));
+		assert.equal(responses.one.deepseek.text, "teacher answer");
 	} finally {
 		server.close();
 		fs.rmSync(tmp, { recursive: true, force: true });

@@ -249,6 +249,12 @@ importers:
         specifier: ^8.3.8
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)
 
+  packages/core:
+    devDependencies:
+      vitest:
+        specifier: '>=4.1.12'
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
   packages/crypto:
     dependencies:
       hash-wasm:
@@ -296,6 +302,9 @@ importers:
 
   packages/mind:
     dependencies:
+      '@artirfs/core':
+        specifier: workspace:*
+        version: link:../core
       '@artirfs/ledger':
         specifier: workspace:*
         version: link:../ledger
