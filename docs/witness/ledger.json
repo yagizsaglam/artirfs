@@ -2188,5 +2188,22 @@
 				"sig": "hvhOXdY8X31VNYC_FCO0MH0zWSZmGFEh0Esm9MCrPJXbH5ItYj3Mlcqj1Nd5kPLiE432Svh9yT6kK5lZToS7AQ"
 			}
 		]
+	},
+	{
+		"v": 1,
+		"seq": 50,
+		"prev": "e3809a795889cd9edd56107a46bfafc6de29c99ae27c10e3a1fcc40aa9f627d8",
+		"time": "2026-12-16T19:03:05.712Z",
+		"kind": "decision",
+		"payload": {
+			"decision": "phase3 baseline audit complete: trivy clean, lynis 62 -> host upgraded, fail2ban jail.local, formal schoolroom 23/23, core inequalities + signed self-seal approvals, independent Mac watchtower tip 49"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "DFO46jh1qQVWJfSgu6XTvNrJa6errCuKnmAHLcIu5wOO_n-CkprLSWGRc2XYYX6xwom-bJLEKc1yJTBhifbTDA"
+			}
+		]
 	}
 ]
