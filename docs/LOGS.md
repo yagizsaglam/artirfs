@@ -324,6 +324,6 @@ Every decision gets logged here. Public, forever.
 
 ## 2026-12-16 (part 17) — Public home v1 fixed + per-account design freedom
 
-- Renewed main page: fixed public home v1 for logged-out visitors (photo collage fly-in, expanding 3D talk bar, legal corner, no sign-in/photos/AskCreator buttons; clicking moves photos to nearest corners as 3D cards). Removed `artirfs.i` / inflated naming from public docs, README, legal page, and rulebook (R55 removed).
+- Renewed main page: fixed public home v1 for logged-out visitors (photo collage fly-in, expanding 3D talk bar, legal corner, no sign-in/photos/AskCreator buttons; clicking moves photos to nearest corners as 3D cards). Removed inflated naming from public docs, README, legal page, and rulebook (R55 removed).
 - Added versioned `site_design` record (`public-home` v1) + reserved `publishPublicHomeDesign` path for a future artirfs model change; logged-out visitors always get the active public version and no account design.
 - Added per-account `user_design` layer + `GET/PUT/DELETE /api/design`, server-loaded design CSS/copy overrides in `+layout.svelte`, and logged-in `design` dock: describe changes in words (locked `deepseek-flash` with browser key), dark mode/presets, direct custom CSS, hide controls, exact copy overrides, reset. Logged-in home click opens the person's own room; designs are private to each account and never affect public home or other users.
