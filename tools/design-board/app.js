@@ -21,7 +21,7 @@
 		zoom: null,
 		annotations: {}
 	};
-	let tool = "pencil";
+	let tool = "interact";
 	let color = "#000000";
 	let stroke = 4;
 	let activeShape = null;
@@ -317,6 +317,11 @@
 		const imgKey = `${state.viewport}-${page.id}`;
 		const ver = pageVersions[imgKey];
 		if (ver) currentImageVersion = ver;
+		const liveFrame = $("live-frame");
+		if (liveFrame) {
+			const version = ver ?? Date.now();
+			liveFrame.src = `https://artirfs.com${page.route}${page.route.includes("?") ? "&" : "?"}board=${encodeURIComponent(version)}`;
+		}
 		const src = `./pages/${imgKey}.png?t=${ver ?? Date.now()}`;
 		img.onload = () => {
 			if (state.zoom === null) {
@@ -326,16 +331,28 @@
 			}
 			applyZoom();
 			resizeCanvas();
+			layoutLiveFrame();
 			renderPins();
 			redraw();
 		};
 		img.src = src;
+	}
+	function layoutLiveFrame() {
+		const frame = $("live-frame");
+		if (!frame || !img.naturalWidth || !img.naturalHeight) return;
+		const wrapW = imageWrap.getBoundingClientRect().width || img.naturalWidth;
+		const scale = wrapW / img.naturalWidth;
+		frame.style.width = `${img.naturalWidth}px`;
+		frame.style.height = `${img.naturalHeight}px`;
+		frame.style.transform = `scale(${scale})`;
+		imageWrap.style.height = `${Math.round(img.naturalHeight * scale)}px`;
 	}
 	function applyZoom() {
 		const zoom = state.zoom ?? 100;
 		const w = Math.max(120, Math.round((img.naturalWidth || 1000) * (zoom / 100)));
 		imageWrap.style.width = `${w}px`;
 		$("zoom-label").textContent = `${zoom}%`;
+		layoutLiveFrame();
 	}
 	function setZoom(next) {
 		state.zoom = Math.max(30, Math.min(300, Math.round(next)));
@@ -448,6 +465,7 @@
 
 	canvas.addEventListener("pointerdown", (e) => {
 		if (e.button !== 0) return;
+		if (tool === "interact") return;
 		const p = pointFromEvent(e);
 		if (tool === "postcard") {
 			createPostcardAt(p);
@@ -580,8 +598,8 @@
 	}
 
 	// UI wiring
-	const TOOL_LABELS = { pencil: "pencil", eraser: "eraser", line: "line", rect: "rectangle", circle: "ellipse", arrow: "arrow", postcard: "text / note" };
-	const TOOL_KEYS = { p: "pencil", e: "eraser", l: "line", r: "rect", o: "circle", a: "arrow", t: "postcard" };
+	const TOOL_LABELS = { interact: "test live", pencil: "pencil", eraser: "eraser", line: "line", rect: "rectangle", circle: "ellipse", arrow: "arrow", postcard: "text / note" };
+	const TOOL_KEYS = { v: "interact", p: "pencil", e: "eraser", l: "line", r: "rect", o: "circle", a: "arrow", t: "postcard" };
 	function setPaintStatus(text) {
 		const el = $("paint-status");
 		if (el) el.textContent = text;
@@ -590,7 +608,14 @@
 		if (!Object.prototype.hasOwnProperty.call(TOOL_LABELS, next)) return;
 		tool = next;
 		document.querySelectorAll("#tool-buttons button").forEach((x) => x.classList.toggle("on", x.dataset.tool === next));
-		setPaintStatus(`${TOOL_LABELS[next]} · ready`);
+		const live = next === "interact";
+		const wrap = $("image-wrap");
+		if (wrap) wrap.classList.toggle("live-mode", live);
+		const frame = $("live-frame");
+		if (frame) frame.style.pointerEvents = live ? "auto" : "none";
+		const c = $("draw-canvas");
+		if (c) c.style.pointerEvents = live ? "none" : "auto";
+		setPaintStatus(live ? "test live · press buttons, move, click the real page" : `${TOOL_LABELS[next]} · ready`);
 	}
 	document.querySelectorAll("#tool-buttons button").forEach((b) => {
 		b.onclick = () => selectTool(b.dataset.tool);
@@ -895,6 +920,9 @@
 		refreshChatNow();
 	};
 
+	const liveFrame = $("live-frame");
+	if (liveFrame) liveFrame.addEventListener("load", () => liveFrame.classList.remove("loading"));
+	selectTool(tool);
 	load();
 	(async () => {
 		await syncResetFromServer();
@@ -919,5 +947,12 @@
 		void pollStatus();
 		chatLoaded = false;
 		void loadChat(true);
+	});
+	window.addEventListener("resize", () => {
+		if (state.zoom === null) {
+			layoutLiveFrame();
+		} else {
+			layoutLiveFrame();
+		}
 	});
 })();

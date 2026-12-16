@@ -31,7 +31,11 @@
 			<section class="panel">
 				<h2>tools</h2>
 				<div class="tools" id="tool-buttons">
-					<button type="button" data-tool="pencil" class="on" title="pencil (P)">
+					<button type="button" data-tool="interact" class="wide on" title="test live page — click, press and scroll the real HTML (V)">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V6a2 2 0 014 0v5m0-3a2 2 0 014 0v4m0-2a2 2 0 014 0v4a7 7 0 01-7 7h-1a6 6 0 01-5-3l-3-5a2 2 0 013-2l2 2z" /></svg>
+						<span>test live — press buttons</span>
+					</button>
+					<button type="button" data-tool="pencil" title="pencil (P)">
 						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 5l3-3 3 3-3 3-3-3z" /></svg>
 						<span>pencil</span>
 					</button>
@@ -111,7 +115,7 @@
 				<h2>note stickers</h2>
 				<div id="postcard-list" class="postcard-list"></div>
 				<div class="hint">
-					<p><strong>pencil / eraser</strong>: draw freehand. <strong>eraser</strong> removes only your drawings.</p>
+					<p><strong>test live</strong>: the real HTML page — click, press buttons, move, scroll, test if it works. <strong>pencil / eraser</strong>: draw over it.</p>
 					<p><strong>line / rect / ellipse / arrow</strong>: drag on the page.</p>
 					<p><strong>text / note</strong>: click anywhere on the page to pin a note.</p>
 					<p>draw, write, press <strong>go → renew</strong>. the teacher reads newest screenshots + notes + chat.</p>
@@ -139,8 +143,9 @@
 
 			<div class="board-scroll" id="board-scroll">
 				<div class="board-stage" id="board-stage">
-					<div class="image-wrap" id="image-wrap">
+					<div class="image-wrap live-mode" id="image-wrap">
 						<img id="page-image" alt="" draggable="false" />
+						<iframe id="live-frame" class="live-frame" title="live artirfs page" allowfullscreen></iframe>
 						<canvas id="draw-canvas"></canvas>
 						<div id="pins" class="pins"></div>
 					</div>

@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
 					'object-src': ['none'],
 					'base-uri': ['self'],
 					'form-action': ['self'],
-					'frame-ancestors': ['none']
+					'frame-ancestors': ['self', 'http://127.0.0.1:8787', 'http://localhost:8787']
 				}
 			}
 			})
