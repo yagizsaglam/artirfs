@@ -35,6 +35,7 @@
 		"better-auth": "^1.7.30",
 		"better-sqlite3": "^12.11.1",
 		"drizzle-orm": "^0.45.4",
-		"zod": "^4.6.7"
+		"zod": "^4.6.7",
+		"@artirfs/shell": "workspace:*"
 	}
 }

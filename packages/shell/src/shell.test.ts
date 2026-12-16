@@ -33,10 +33,12 @@ describe("territory manifest", () => {
 });
 
 describe("shell membrane: controlled openings", () => {
-	it("allows public read-only openings", () => {
-		for (const pathName of ["/", "/docs/CORE.md", "/ledger.json", "/legal", "/status"]) {
+	it("allows public read-only pages, static assets and public read APIs", () => {
+		for (const pathName of ["/", "/docs/CORE.md", "/ledger.json", "/legal", "/status", "/auth", "/chat", "/security", "/api/territory", "/api/config", "/api/artifacts", "/api/auth/get-session"]) {
 			expect(evaluateOpening({ method: "GET", path: pathName }).allowed).toBe(true);
 		}
+		expect(evaluateOpening({ method: "POST", path: "/api/auth/sign-in/email" }).allowed).toBe(true);
+		expect(evaluateOpening({ method: "POST", path: "/api/security/report" }).allowed).toBe(true);
 	});
 
 	it("refuses writes and unknown machine/API calls with a clear boundary message", () => {
@@ -55,6 +57,9 @@ describe("shell membrane: controlled openings", () => {
 		expect(evaluateOpening({ method: "GET", path: "/api/profile", authenticatedHuman: true }).allowed).toBe(true);
 		expect(evaluateOpening({ method: "POST", path: "/api/nodes/jobs/claim", signedNode: false }).status).toBe(403);
 		expect(evaluateOpening({ method: "POST", path: "/api/nodes/jobs/claim", signedNode: true }).allowed).toBe(true);
+		expect(evaluateOpening({ method: "POST", path: "/api/nodes/jobs/abc/result", signedNode: true }).allowed).toBe(true);
+		expect(evaluateOpening({ method: "GET", path: "/api/nodes/jobs", adminKey: true }).allowed).toBe(true);
+		expect(evaluateOpening({ method: "GET", path: "/api/security/events", adminKey: true }).allowed).toBe(true);
 	});
 });
 

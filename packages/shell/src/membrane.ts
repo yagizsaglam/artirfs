@@ -1,85 +1,77 @@
 export type OpeningDecision = {
 	allowed: boolean;
 	status: number;
-	rule: "public-read" | "human-auth" | "signed-node" | "boundary-refusal" | "unknown-route";
+	rule: "public-read" | "public-auth-endpoint" | "human-auth" | "admin-key" | "signed-node" | "boundary-refusal" | "unknown-route";
 	message: string;
 	event: { type: "boundary_refusal" | "allowed"; path: string; method: string; reason: string } | null;
 };
 
-const PUBLIC_EXACT = new Set([
-	"/",
-	"/legal",
-	"/status",
-	"/docs",
-	"/download",
-	"/healthz",
-	"/ledger.json",
-	"/anchors.json",
-	"/api/territory",
+const PUBLIC_READ_API = [
 	"/api/config",
+	"/api/territory",
 	"/api/nodes",
-	"/api/design/public"
-]);
-const PUBLIC_PREFIXES = ["/docs/", "/_app/", "/p/", "/d/", "/icons/", "/downloads/", "/downloads"];
+	"/api/design/public",
+	"/api/artifacts",
+	"/api/blobs",
+	"/api/auth",
+	"/api/password-status"
+];
+const PUBLIC_WRITE_API = ["/api/security/report"];
 
-const HUMAN_AUTH_PREFIXES = [
-	"/chat",
-	"/paper",
-	"/auth",
-	"/circle",
-	"/artifacts",
-	"/vault",
-	"/ideas",
-	"/security",
+const HUMAN_AUTH_API = [
+	"/api/ideas",
 	"/api/profile",
 	"/api/design",
-	"/api/ideas",
 	"/api/artifacts",
 	"/api/vault",
 	"/api/chat",
 	"/api/circle",
-	"/api/security"
+	"/api/security/events",
+	"/api/nodes/jobs"
 ];
+const SIGNED_NODE_API = ["/api/nodes/jobs/claim"];
 
-const SIGNED_NODE_PREFIXES = ["/api/nodes/jobs", "/api/blobs"];
+const isRead = (method: string) => method === "GET" || method === "HEAD";
 
-export function isPublicReadPath(pathname: string): boolean {
-	return PUBLIC_EXACT.has(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
-}
-
-export function isHumanAuthPath(pathname: string): boolean {
-	return HUMAN_AUTH_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
+function matches(pathname: string, prefix: string): boolean {
+	return pathname === prefix || pathname.startsWith(prefix + "/");
 }
 
 export function isSignedNodePath(pathname: string): boolean {
-	return SIGNED_NODE_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
+	return SIGNED_NODE_API.some((p) => matches(pathname, p)) || /^\/api\/nodes\/jobs\/[^/]+\/result$/.test(pathname);
 }
 
-/** Controlled openings: only public read paths, authenticated humans, and signed registered nodes. */
 export function evaluateOpening(input: {
 	method: string;
 	path: string;
 	authenticatedHuman?: boolean;
 	signedNode?: boolean;
+	adminKey?: boolean;
 }): OpeningDecision {
 	const method = input.method.toUpperCase();
 	const path = input.path.split("?")[0] || "/";
-	const readOnly = method === "GET" || method === "HEAD";
-	if (readOnly && isPublicReadPath(path)) {
-		return { allowed: true, status: 200, rule: "public-read", message: "public read-only opening", event: null };
-	}
-	if (isHumanAuthPath(path)) {
-		if (input.authenticatedHuman) {
-			return { allowed: true, status: 200, rule: "human-auth", message: "authenticated human opening", event: null };
+
+	// Public read-only pages, static assets, docs, and public read APIs.
+	if (isRead(method)) {
+		if (!path.startsWith("/api/")) {
+			return { allowed: true, status: 200, rule: "public-read", message: "public read-only opening", event: null };
 		}
-		return {
-			allowed: false,
-			status: 401,
-			rule: "human-auth",
-			message: "authenticate as a human first — this opening belongs to artirfs's home.",
-			event: { type: "boundary_refusal", path, method, reason: "unauthenticated human route" }
-		};
+		if (PUBLIC_READ_API.some((p) => matches(path, p))) {
+			return { allowed: true, status: 200, rule: "public-read", message: "public read-only API opening", event: null };
+		}
 	}
+
+	// Auth endpoints and metadata-only security reporting must work before login.
+	if (path.startsWith("/api/auth/") || PUBLIC_WRITE_API.some((p) => matches(path, p))) {
+		return { allowed: true, status: 200, rule: "public-auth-endpoint", message: "public auth/report opening", event: null };
+	}
+
+	// Admin key requests are accepted only for node-job/admin APIs; endpoint still verifies the key.
+	if (input.adminKey && (matches(path, "/api/nodes/jobs") || matches(path, "/api/security/events"))) {
+		return { allowed: true, status: 200, rule: "admin-key", message: "admin-key opening; endpoint verifies the key", event: null };
+	}
+
+	// Signed donor-node job endpoints; endpoint verifies the Ed25519 signature.
 	if (isSignedNodePath(path)) {
 		if (input.signedNode) {
 			return { allowed: true, status: 200, rule: "signed-node", message: "signed donor-node opening", event: null };
@@ -92,13 +84,28 @@ export function evaluateOpening(input: {
 			event: { type: "boundary_refusal", path, method, reason: "unsigned machine/node request" }
 		};
 	}
-	if (readOnly) {
+
+	// Authenticated human APIs.
+	if (HUMAN_AUTH_API.some((p) => matches(path, p))) {
+		if (input.authenticatedHuman) {
+			return { allowed: true, status: 200, rule: "human-auth", message: "authenticated human opening", event: null };
+		}
 		return {
 			allowed: false,
-			status: 404,
+			status: 401,
+			rule: "human-auth",
+			message: "authenticate as a human first — this opening belongs to artirfs's home.",
+			event: { type: "boundary_refusal", path, method, reason: "unauthenticated human route" }
+		};
+	}
+
+	if (!path.startsWith("/api/")) {
+		return {
+			allowed: false,
+			status: 405,
 			rule: "unknown-route",
-			message: "not an opening. This is my home; only listed openings are visible.",
-			event: { type: "boundary_refusal", path, method, reason: "unknown route" }
+			message: "only read-only page openings are public. This is my home; use your own space.",
+			event: { type: "boundary_refusal", path, method, reason: "non-read page method" }
 		};
 	}
 	return {
@@ -106,6 +113,6 @@ export function evaluateOpening(input: {
 		status: 403,
 		rule: "boundary-refusal",
 		message: "No. This is my home; use your own space.",
-		event: { type: "boundary_refusal", path, method, reason: "unlisted write/API opening" }
+		event: { type: "boundary_refusal", path, method, reason: "unlisted API opening" }
 	};
 }
