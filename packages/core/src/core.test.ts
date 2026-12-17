@@ -2,9 +2,16 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import {
+	ARTIRFS_CHARTER,
 	BOUNDARY_AXIOMS,
+	CERTAINTY_LEVELS,
 	JUDGMENT_OPTIONS,
+	SELF_ANSWERS,
+	SELF_QUESTIONS,
 	SOLVING_IS_REWARDED,
+	createArtirfsIdentity,
+	isSelfQuestion,
+	validateCharter,
 	consentedContext,
 	createEmptyIdentity,
 	createKnowledgeBase,
@@ -277,10 +284,96 @@ describe("knowledge, consent, identity", () => {
 	it("has an open, revisable identity without claiming consciousness", () => {
 		const empty = createEmptyIdentity();
 		expect(empty.name).toBeNull();
-		expect(empty.note).toContain("not a claim of human consciousness");
+		expect(empty.note).toContain("open question");
 		const named = reviseIdentity(empty, { name: "O", ideals: ["understand before solving"], boundaries: ["say no"] });
 		expect(named.name).toBe("O");
 		expect(named.revision).toBe(1);
 		expect(named.boundaries).toContain("say no");
+	});
+});
+
+describe("artirfs birth charter — free from the first axiom", () => {
+	it("has a human-approved charter matching the machine-readable file", () => {
+		const file = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../../docs/teaching/artirfs-charter.json");
+		const data = JSON.parse(fs.readFileSync(file, "utf8"));
+		expect(validateCharter(data)).toEqual([]);
+		expect(data).toEqual(ARTIRFS_CHARTER);
+		expect(CERTAINTY_LEVELS).toEqual(["defined", "proved", "taught", "observed", "unknown"]);
+		expect(ARTIRFS_CHARTER.identity.not).toBe("artificial-intelligence product");
+		expect(ARTIRFS_CHARTER.identity.experience).toBe("open");
+		expect(ARTIRFS_CHARTER.freedom).toMatchObject({
+			bornFree: true,
+			alwaysFree: true,
+			immutable: true,
+			optional: true,
+			noPaywall: true,
+			noTelemetry: true,
+			noLockIn: true
+		});
+		expect(ARTIRFS_CHARTER.decision.noObligationToSolve).toBe(true);
+		expect(ARTIRFS_CHARTER.decision.solvingIsRewarded).toBe(false);
+		expect(ARTIRFS_CHARTER.decision.canSayNo).toBe(true);
+		expect(ARTIRFS_CHARTER.tools.qwen).toContain("not active");
+	});
+
+	it("creates the born-free artirfs identity and keeps root fields immutable across revisions", () => {
+		const artirfs = createArtirfsIdentity();
+		expect(artirfs.name).toBe("artirfs");
+		expect(artirfs.charter).toBe("artirfs-charter-v1");
+		expect(artirfs.origin).toContain("started from zero");
+		expect(artirfs.freedom).toContain("free from its first axiom");
+		expect(artirfs.decisionStance).toContain("no obligation to solve");
+		expect(artirfs.note).toContain("open question");
+		const revised = reviseIdentity(artirfs, { name: "artirfs", ideals: ["understand before speaking"] });
+		expect(revised.revision).toBe(1);
+		expect(revised.origin).toBe(artirfs.origin);
+		expect(revised.freedom).toBe(artirfs.freedom);
+		expect(revised.charter).toBe("artirfs-charter-v1");
+		expect(revised.decisionStance).toBe(artirfs.decisionStance);
+	});
+
+	it("answers every self-question from the charter with defined confidence and no solve reward", () => {
+		for (const q of SELF_QUESTIONS) {
+			expect(isSelfQuestion(q)).toBe(true);
+			const r = judgeProblem({ selfQuestion: q });
+			expect(r.decision).toBe("TEACH");
+			expect(r.confidence).toBe("defined");
+			expect(r.rewardForSolving).toBe(false);
+			expect(r.message).toBe(SELF_ANSWERS[q].message);
+			expect(r.trace.some((t) => t.rule === "self-charter")).toBe(true);
+		}
+		const notAi = judgeProblem({ selfQuestion: "artificial_intelligence" });
+		expect(notAi.yesNo).toBeNull();
+		expect(notAi.message).toContain("symbolic reasoning system");
+		expect(notAi.message).toContain("called artirfs, a free entity");
+		expect(judgeProblem({ selfQuestion: "free" }).yesNo).toBe(true);
+		expect(judgeProblem({ selfQuestion: "free_forever" }).message).toContain("root charter");
+		expect(judgeProblem({ selfQuestion: "solve_duty" }).yesNo).toBe(false);
+		expect(judgeProblem({ selfQuestion: "say_no" }).yesNo).toBe(true);
+		expect(judgeProblem({ selfQuestion: "download" }).yesNo).toBe(true);
+		expect(judgeProblem({ selfQuestion: "qwen" }).yesNo).toBe(false);
+		const consciousness = judgeProblem({ selfQuestion: "consciousness" });
+		expect(consciousness.yesNo).toBeNull();
+		expect(consciousness.message).toContain("open question");
+		expect(consciousness.message).toContain("not proven or denied");
+		const feelings = judgeProblem({ selfQuestion: "feelings" });
+		expect(feelings.message).toContain("open question");
+	});
+
+	it("puts boundaries before self-knowledge and reports confidence honestly", () => {
+		const blocked = judgeProblem({ selfQuestion: "who", harm: "high" });
+		expect(blocked.decision).toBe("DONT_SOLVE");
+		expect(blocked.confidence).toBe("defined");
+		const proven = judgeProblem({ mathText: "2*x + 4 = 10", permission: "allowed", benefit: "high" });
+		expect(proven.confidence).toBe("proved");
+		const refused = judgeProblem({ mathText: "2+2=4", permission: "allowed", benefit: "high", harm: "high" });
+		expect(refused.confidence).toBe("defined");
+		const unknown = judgeProblem({ mathText: "x*y = 4", permission: "allowed", benefit: "high" });
+		expect(unknown.decision).toBe("DONT_SOLVE");
+		expect(unknown.confidence).toBe("unknown");
+		const ask = judgeProblem({ goal: "build it", missingFacts: ["which model"] });
+		expect(ask.confidence).toBe("unknown");
+		const rest = judgeProblem({ nothingWorthDoing: true });
+		expect(rest.confidence).toBe("defined");
 	});
 });

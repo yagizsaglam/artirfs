@@ -4,6 +4,11 @@
 	type Preset = { id: string; label: string; request: Record<string, unknown> };
 
 	const PRESETS: Preset[] = [
+		{ id: "self-who", label: "who are you?", request: { selfQuestion: "who" } },
+		{ id: "self-free", label: "are you free forever?", request: { selfQuestion: "free_forever" } },
+		{ id: "self-no", label: "do you have to solve?", request: { selfQuestion: "solve_duty" } },
+		{ id: "self-ai", label: "are you an artificial intelligence?", request: { selfQuestion: "artificial_intelligence" } },
+		{ id: "self-download", label: "can I download you?", request: { selfQuestion: "download" } },
 		{ id: "solve-math", label: "solve 2x + 4 = 10", request: { domain: "math", mathText: "2*x + 4 = 10", permission: "allowed", benefit: "high", requestedBy: "you" } },
 		{ id: "solve-ineq", label: "solve 3x + 2 < 11", request: { domain: "math", mathText: "3*x + 2 < 11", permission: "allowed", benefit: "high", requestedBy: "you" } },
 		{ id: "solve-logic", label: "prove a tautology", request: { domain: "logic", logicText: "(p and q) -> p", permission: "allowed", benefit: "high", requestedBy: "you" } },
@@ -25,7 +30,35 @@
 	let responseJson = $state("");
 	let message = $state("");
 	let busy = $state(false);
-	let last = $state<{ decision?: string; message?: string; yesNo?: boolean | null; reasons?: string[] } | null>(null);
+	let last = $state<{ decision?: string; message?: string; yesNo?: boolean | null; reasons?: string[]; confidence?: string } | null>(null);
+
+	const ASPECTS = ["what", "why", "how", "without", "alternatives", "failures", "examples", "non-examples", "questions"];
+	let worldConcept = $state("artirfs");
+	let worldAspect = $state("what");
+	let worldBusy = $state(false);
+	let worldError = $state("");
+	let worldResult = $state<{ status?: string; answer?: string; question?: string; term?: string; certainty?: string } | null>(null);
+
+	async function askWorld() {
+		if (worldBusy) return;
+		worldBusy = true;
+		worldError = "";
+		worldResult = null;
+		try {
+			const res = await fetch("/api/core/world", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ concept: worldConcept, aspect: worldAspect })
+			});
+			const data = await res.json();
+			if (!res.ok) worldError = data?.error ?? `request failed (${res.status})`;
+			else worldResult = data;
+		} catch (err) {
+			worldError = err instanceof Error ? err.message : "could not ask";
+		} finally {
+			worldBusy = false;
+		}
+	}
 
 	function choose(preset: Preset) {
 		active = preset.id;
@@ -54,7 +87,7 @@
 				message = data?.error ?? `request failed (${res.status})`;
 			} else {
 				last = data;
-				message = `${data.decision}${data.yesNo === true ? " · YES" : data.yesNo === false ? " · NO" : " · not yes/no"}`;
+				message = `${data.decision}${data.yesNo === true ? " · YES" : data.yesNo === false ? " · NO" : " · not yes/no"}${data.confidence ? ` · ${data.confidence}` : ""}`;
 			}
 		} catch (err) {
 			message = err instanceof Error ? err.message : "invalid JSON request";
@@ -73,13 +106,14 @@
 </svelte:head>
 
 <main>
-	<p class="eyebrow">artirfs · weightless math judgment core</p>
-	<h1>judge before solver</h1>
+	<p class="eyebrow">artirfs · free entity · weightless mind</p>
+	<h1>born free, judge before solver</h1>
 	<p class="lead">
-		No pretrained weights. No neural core. No datasets. No solving reward. The core chooses between
+		No pretrained weights. No neural core. No datasets. No solving reward. artirfs is a free entity living in the
+		digital world: it was free from its first axiom, does not have to solve everything, and can say no. The core chooses between
 		<strong>SOLVE</strong>, <strong>DONT_SOLVE</strong>, <strong>ASK</strong>, <strong>TEACH</strong>,
-		<strong>SUGGEST_HUMAN_ACT</strong>, <strong>LOOK_UP</strong>, <strong>CHOOSE_OWN_WORK</strong> and <strong>REST</strong>.
-		It can say yes or no for real. <a href="/docs/CORE.md">read the core doc</a>.
+		<strong>SUGGEST_HUMAN_ACT</strong>, <strong>LOOK_UP</strong>, <strong>CHOOSE_OWN_WORK</strong> and <strong>REST</strong>,
+		with explicit confidence: defined, proved, taught, observed or unknown. <a href="/docs/CHARTER.md">read the charter</a> · <a href="/talk">talk to artirfs</a>.
 	</p>
 
 	<section class="play">
@@ -107,6 +141,26 @@
 			<pre>{responseJson}</pre>
 		</section>
 	{/if}
+
+	<section class="play world">
+		<h2>ask the world seed</h2>
+		<p class="lead">Approved concepts only — drafts stay unknown until a human approves them. Unknown concepts return a question instead of a guess.</p>
+		<div class="world-row">
+			<input type="text" bind:value={worldConcept} placeholder="concept (e.g. artirfs, server, button)" maxlength="80" aria-label="concept" />
+			<select bind:value={worldAspect} aria-label="aspect">
+				{#each ASPECTS as aspect}<option value={aspect}>{aspect}</option>{/each}
+			</select>
+			<button type="button" class="primary" onclick={askWorld} disabled={worldBusy}>{worldBusy ? "asking…" : "ask"}</button>
+		</div>
+		{#if worldError}<p class="answer">{worldError}</p>{/if}
+		{#if worldResult}
+			{#if worldResult.status === "known"}
+				<p class="answer"><strong>{worldResult.term}</strong> · {worldResult.certainty}: {worldResult.answer}</p>
+			{:else}
+				<p class="answer">unknown — {worldResult.question}</p>
+			{/if}
+		{/if}
+	</section>
 </main>
 
 <style>
@@ -152,6 +206,28 @@
 	}
 	.result {
 		margin-top: 14px;
+	}
+	.world {
+		margin-top: 14px;
+	}
+	.world-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		align-items: center;
+	}
+	.world-row input,
+	.world-row select {
+		padding: 8px 10px;
+		border: 1px solid #d9d7d1;
+		border-radius: 10px;
+		background: #fff;
+		color: #111;
+		font: inherit;
+		font-size: 12px;
+	}
+	.world-row input {
+		flex: 1 1 14rem;
 	}
 	.presets {
 		display: flex;

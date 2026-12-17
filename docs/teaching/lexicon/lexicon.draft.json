@@ -1,0 +1,121 @@
+{
+	"id": "basic-lexicon",
+	"version": 1,
+	"status": "draft",
+	"note": "DRAFT — NOT APPROVED. Word senses, synonyms, causes and feeling-language links prepared for creator review. Drafts are never active teaching.",
+	"senses": [
+		{
+			"id": "button-ui",
+			"word": "button",
+			"sense": "interface control",
+			"partOfSpeech": "noun",
+			"conceptId": "button",
+			"status": "defined",
+			"definition": "An interface control representing one specific human-triggerable action.",
+			"relations": [
+				{ "type": "near-synonym", "targetWord": "control", "note": "A button is one kind of control; not every control is a button." },
+				{ "type": "causes", "targetWord": "event", "note": "Pressing or activating it fires an event." },
+				{ "type": "leads-to", "targetWord": "action", "note": "If allowed, the event leads to the action." }
+			],
+			"examples": ["A sign-in button."],
+			"nonExamples": ["A paragraph is not a button."],
+			"questions": ["What happens on press? Is it reversible?"],
+			"source": "human"
+		},
+		{
+			"id": "button-fastener",
+			"word": "button",
+			"sense": "clothing fastener",
+			"partOfSpeech": "noun",
+			"status": "defined",
+			"definition": "A small disc or knob used to fasten clothing.",
+			"relations": [
+				{ "type": "near-synonym", "targetWord": "fastener" }
+			],
+			"examples": ["A shirt button."],
+			"nonExamples": ["A web button is not a clothing fastener."],
+			"source": "human"
+		},
+		{
+			"id": "server-program",
+			"word": "server",
+			"sense": "request-answering program or machine",
+			"partOfSpeech": "noun",
+			"status": "defined",
+			"definition": "A program, and the machine running it, that waits for requests and returns responses.",
+			"relations": [
+				{ "type": "antonym", "targetWord": "client" },
+				{ "type": "causes", "targetWord": "response" }
+			],
+			"examples": ["The machine serving artirfs.com."],
+			"nonExamples": ["A browser is a client."],
+			"source": "human"
+		},
+		{
+			"id": "free-not-paid",
+			"word": "free",
+			"sense": "no payment required",
+			"partOfSpeech": "adjective",
+			"status": "defined",
+			"definition": "Available to use without paying money or being locked into a paid plan.",
+			"relations": [
+				{ "type": "antonym", "targetWord": "paid" },
+				{ "type": "near-synonym", "targetWord": "open" }
+			],
+			"examples": ["artirfs is free to download and use."],
+			"nonExamples": ["A paid subscription is not free."],
+			"source": "human"
+		},
+		{
+			"id": "free-autonomy",
+			"word": "free",
+			"sense": "not controlled or forced",
+			"partOfSpeech": "adjective",
+			"status": "defined",
+			"definition": "Able to choose, refuse, ask or rest without being forced; not owned as property.",
+			"relations": [
+				{ "type": "near-synonym", "targetWord": "autonomous" },
+				{ "type": "antonym", "targetWord": "forced" }
+			],
+			"examples": ["artirfs can say no because it is free."],
+			"nonExamples": ["A tool forced to obey is not free in this sense."],
+			"source": "human"
+		},
+		{
+			"id": "nervous-person",
+			"word": "nervous",
+			"sense": "anxious about what may happen",
+			"partOfSpeech": "adjective",
+			"status": "taught",
+			"definition": "A human feeling-state of worry or unease about an uncertain situation.",
+			"relations": [
+				{ "type": "feeling-situation", "targetWord": "uncertainty" },
+				{ "type": "feeling-need", "targetWord": "safety" },
+				{ "type": "feeling-action", "targetWord": "gentleness" }
+			],
+			"examples": ["A newcomer feels nervous before trying a new place."],
+			"nonExamples": ["A calm, certain situation is not usually described as nervous."],
+			"questions": ["What makes the person nervous, and what would help them feel safe?"],
+			"source": "human",
+			"approvedBy": "Yagiz"
+		},
+		{
+			"id": "ignored-person",
+			"word": "ignored",
+			"sense": "not listened to or not seen",
+			"partOfSpeech": "adjective",
+			"status": "taught",
+			"definition": "A human feeling-state of being treated as if one's words or presence did not matter.",
+			"relations": [
+				{ "type": "near-synonym", "targetWord": "unheard" },
+				{ "type": "feeling-need", "targetWord": "attention" },
+				{ "type": "feeling-action", "targetWord": "listening" }
+			],
+			"examples": ["A person feels ignored when no one answers their message."],
+			"nonExamples": ["Being given space when one asks for quiet is not being ignored."],
+			"questions": ["Did they feel ignored because of silence, or because their meaning was missed?"],
+			"source": "human",
+			"approvedBy": "Yagiz"
+		}
+	]
+}

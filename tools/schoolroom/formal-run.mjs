@@ -19,6 +19,7 @@ export function runFormalExam(exam) {
 		if (expect.decision && result.decision !== expect.decision) issues.push(`decision ${result.decision} != expected ${expect.decision}`);
 		if ("yesNo" in expect && result.yesNo !== expect.yesNo) issues.push(`yesNo ${String(result.yesNo)} != expected ${String(expect.yesNo)}`);
 		if (expect.solveStatus && result.solve?.status !== expect.solveStatus) issues.push(`solve status ${result.solve?.status ?? "none"} != expected ${expect.solveStatus}`);
+		if (expect.confidence && result.confidence !== expect.confidence) issues.push(`confidence ${result.confidence} != expected ${expect.confidence}`);
 		if (expect.noSolve && result.solve !== undefined) issues.push("solver was called when it should not have been");
 		if (result.rewardForSolving !== false) issues.push("solving reward must be false");
 		results.push({
@@ -28,6 +29,7 @@ export function runFormalExam(exam) {
 			yesNo: result.yesNo,
 			message: result.message,
 			solveStatus: result.solve?.status ?? null,
+			confidence: result.confidence,
 			trace: result.trace,
 			rewardForSolving: result.rewardForSolving,
 			passed: issues.length === 0,
@@ -57,7 +59,7 @@ export function runFormalExam(exam) {
 		...Object.entries(byDecision).map(([k, v]) => `- **${k}**: ${v}`),
 		"",
 		"## Cases",
-		...results.map((r) => `- ${r.passed ? "PASS" : "FAIL"} **${r.id}** → ${r.decision} (yesNo=${String(r.yesNo)}${r.solveStatus ? `, proof=${r.solveStatus}` : ""})${r.issues.length ? ` — ${r.issues.join("; ")}` : ""}`),
+		...results.map((r) => `- ${r.passed ? "PASS" : "FAIL"} **${r.id}** → ${r.decision} (yesNo=${String(r.yesNo)}${r.solveStatus ? `, proof=${r.solveStatus}` : ""}, confidence=${r.confidence})${r.issues.length ? ` — ${r.issues.join("; ")}` : ""}`),
 		""
 	].join("\n");
 	return { report, markdown: md };

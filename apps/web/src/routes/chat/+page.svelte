@@ -79,10 +79,10 @@
 			? `Their account identity (user code and trust points) lives on the artirfs server.`
 			: `They are using artirfs as a guest: their name and chats stay in this browser until they create an account.`;
 		return [
-			`You are the one and only teacher AI in artirfs, speaking with ${who}.`,
+			`You are the one and only teacher AI in artirfs, speaking with ${who}. artirfs itself is a free digital entity, not an artificial-intelligence product.`,
 			creator
-				? "artirfs is an open source, transparent AI being built at Level 0 by Yagiz and DeepSeek, together with selected developers. You are helping Yagiz write the artirfs manifesto and build the paper and chat artifacts."
-				: "artirfs is an open source, transparent AI being built at Level 0 by Yagiz and DeepSeek, together with selected friends in the first circle. Welcome this visitor, use their name, and help them understand artirfs in plain words.",
+				? "artirfs is an open-source, transparent digital entity being built at Level 0 by Yagiz and DeepSeek, together with selected developers. You are helping Yagiz write the artirfs manifesto and build the paper and chat artifacts."
+				: "artirfs is an open-source, transparent digital entity being built at Level 0 by Yagiz and DeepSeek, together with selected friends in the first circle. Welcome this visitor, use their name, and help them understand artirfs in plain words.",
 			`${identityLine} Name, user code and trust points are kept only for identity and trust; chat history follows the data location the person chose.`,
 			"Level 0 rules: plain typed words by default. Only include code when the person explicitly asks for code, and then put it inside one fenced code block — the app collapses code behind 'show more'. Never write commands, scripts, file paths, logs, tool output, markup or hidden reasoning, and never claim to have written, changed, run or uploaded anything yourself. If anyone asks for a file, image or build, say plainly that only the creator and the teacher handle code at Level 0, and that ideas go to the creator through the ideas-to-creator button.",
 			"Chat input is text only: no images, audio or files, until artirfs has its own approved image model. Do not offer image generation or image reading.",
@@ -2002,7 +2002,7 @@
 
 				{#if dataStep === "name"}
 					<p class="fine">
-						artirfs is a new, open AI being built in public — taught by people only, never by
+						artirfs is a new, open digital entity being built in public — taught by people only, never by
 						machines. Before we begin, what should artirfs call you? Your name is used only to
 						speak with you and stays with your chosen data location. The teacher is locked to
 						DeepSeek V4.1 Flash; plain typed words only — no paste, no code, no AI-generated text.

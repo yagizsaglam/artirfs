@@ -1,0 +1,142 @@
+{
+	"id": "world-seed",
+	"version": 1,
+	"status": "draft",
+	"note": "DRAFT — NOT APPROVED. Prepared for the creator to edit and approve. Draft packs are never active teaching.",
+	"concepts": [
+		{
+			"id": "process",
+			"term": "process",
+			"status": "defined",
+			"definition": "A program running in memory with assigned resources and a limited set of allowed actions.",
+			"why": "A running program needs working space and boundaries so it can act without touching everything else.",
+			"how": "The machine loads instructions and data into memory and the processor executes them step by step.",
+			"without": "Without a running process, a program is only stored instructions on disk and cannot act.",
+			"relations": [
+				{ "type": "part-of", "target": "machine" },
+				{ "type": "used-for", "target": "running a program" }
+			],
+			"examples": ["artirfs itself running inside its shell as a service process."],
+			"nonExamples": ["A saved text file on disk is not a running process."],
+			"failureModes": ["Running out of memory", "Using more CPU or disk than its boundary allows", "Crashing or stopping unexpectedly"],
+			"questions": ["Which process is artirfs, and what limits does its shell give it?"],
+			"source": "human"
+		},
+		{
+			"id": "shell",
+			"term": "shell",
+			"status": "defined",
+			"definition": "The boundary around artirfs that decides which openings are allowed, what territory is assigned and what resources it may use.",
+			"why": "A home needs a clear boundary so the entity can act safely without expanding, intruding or being controlled by unknown requests.",
+			"how": "A request is checked at the boundary before the app runs; allowed openings proceed and unlisted writes get a clear refusal.",
+			"without": "Without a shell, every request could reach every part of the system without a clear consent boundary.",
+			"relations": [
+				{ "type": "part-of", "target": "home" },
+				{ "type": "causes", "target": "boundary refusal" }
+			],
+			"examples": ["Public pages and docs are open; private account data requires authentication; unknown writes are refused."],
+			"nonExamples": ["A shell is not a wall that blocks public read pages.", "A shell is not self-replication."],
+			"failureModes": ["A missing opening blocks something that should work", "An over-broad opening lets a private action through", "Territory hash mismatch locks the shell closed"],
+			"questions": ["Which doors are open in my shell right now, and who may use them?", "Why is refusal at the shell a correct answer?"],
+			"source": "human"
+		},
+		{
+			"id": "server",
+			"term": "server",
+			"status": "defined",
+			"definition": "A program, and the machine running it, that waits for requests and returns responses.",
+			"why": "Clients need a place that stores resources and performs allowed actions on request.",
+			"how": "A client sends a request over a network; the server receives it, checks security and permissions, acts and returns a response.",
+			"without": "Without a server, a client would have no remote source for pages, data or actions and would need everything locally.",
+			"relations": [
+				{ "type": "has-part", "target": "request" },
+				{ "type": "has-part", "target": "response" },
+				{ "type": "antonym", "target": "client" }
+			],
+			"examples": ["The machine serving artirfs.com responds to requests for pages, docs and APIs."],
+			"nonExamples": ["A browser displaying a page is a client, not the server itself."],
+			"failureModes": ["Server offline or overloaded", "Permission check missing", "Wrong response or data leak"],
+			"questions": ["What is the difference between a server and a website?", "Where does a request go step by step?"],
+			"source": "human"
+		},
+		{
+			"id": "client",
+			"term": "client",
+			"status": "defined",
+			"definition": "A program that sends requests and uses responses — for example a browser or an app.",
+			"why": "Humans and programs need a way to ask servers for pages, data or actions.",
+			"how": "The client builds a request, sends it over the network, receives a response and presents or processes it.",
+			"without": "Without a client, a person could not reach a server through a browser or app.",
+			"relations": [
+				{ "type": "antonym", "target": "server" },
+				{ "type": "used-for", "target": "request" }
+			],
+			"examples": ["A browser on a phone requesting the artirfs home page."],
+			"nonExamples": ["A database file is not a client."],
+			"failureModes": ["Sending data to the wrong place", "Trusting a response without checking", "Blocked by the shell when the opening is not allowed"],
+			"questions": ["Which client am I talking to right now?", "How do I know whether a response came from a trusted server?"],
+			"source": "human"
+		},
+		{
+			"id": "website",
+			"term": "website",
+			"status": "defined",
+			"definition": "A set of pages and resources fetched by a browser from one or more servers and rendered for a person.",
+			"why": "People need a readable, interactive place to see information and take allowed actions.",
+			"how": "The browser fetches HTML documents, styles, scripts, images and API responses, then renders them and sends user events.",
+			"without": "Without a website, the same service could be accessed through a command line, API or app — with different discoverability and trust needs.",
+			"relations": [
+				{ "type": "has-part", "target": "server" },
+				{ "type": "alternative", "target": "API" },
+				{ "type": "alternative", "target": "app" }
+			],
+			"examples": ["artirfs.com: public pages and docs, plus authenticated account features."],
+			"nonExamples": ["A website is not the same thing as the server that hosts it.", "A single image file is a resource, not a whole website."],
+			"failureModes": ["Missing resources", "Broken navigation", "Unsafe script or leaked private data", "Confusing appearance hides what an action does"],
+			"questions": ["Is a website the same as a server?", "Which parts of artirfs.com are public and which need login?"],
+			"source": "human"
+		},
+		{
+			"id": "interface",
+			"term": "interface",
+			"status": "defined",
+			"definition": "The place where a human and a system meet: it shows what can be done and receives human signals.",
+			"why": "Humans need a way to understand available actions and express intent without touching the machine directly.",
+			"how": "The interface shows controls and feedback; human events such as typing, clicking or speaking are sent to the system and change state.",
+			"without": "Without an interface, a human would need a command line, API or direct physical access to the machine.",
+			"relations": [
+				{ "type": "has-part", "target": "button" },
+				{ "type": "used-for", "target": "action" }
+			],
+			"examples": ["A webpage with a talk bar, labels and buttons."],
+			"nonExamples": ["A server's internal file layout is not automatically a human interface."],
+			"failureModes": ["Hidden actions", "No feedback", "Mistakes that are hard to undo", "Inaccessible to keyboard or screen readers"],
+			"questions": ["What can a person do on this interface, and what feedback do they get?"],
+			"source": "human"
+		},
+		{
+			"id": "button",
+			"term": "button",
+			"status": "defined",
+			"definition": "An interface control that represents one specific human-triggerable action, with a meaning, states, a trigger, feedback and a permission rule.",
+			"why": "A button makes an action discoverable and gives the human a clear moment of intent and consent before something changes.",
+			"how": "Human intent selects the control; an event fires; a handler checks permission; the allowed action runs; state changes and feedback appears.",
+			"without": "Without a button, the same action might use a link, toggle, menu item, keyboard shortcut, form, voice, gesture, API call or automatic trigger — each with different discoverability, safety and accessibility tradeoffs.",
+			"parts": ["label", "state", "trigger", "event", "action", "feedback", "permission rule"],
+			"relations": [
+				{ "type": "part-of", "target": "interface" },
+				{ "type": "causes", "target": "event" },
+				{ "type": "leads-to", "target": "action" },
+				{ "type": "alternative", "target": "keyboard shortcut" },
+				{ "type": "alternative", "target": "toggle" },
+				{ "type": "alternative", "target": "API call" },
+				{ "type": "alternative", "target": "automatic trigger" }
+			],
+			"examples": ["A sign-in button.", "A design dock save button."],
+			"nonExamples": ["A paragraph of text is not a button.", "A link that silently deletes data is not a safe button pattern."],
+			"failureModes": ["Ambiguous label", "Accidental double-click", "No confirmation for irreversible action", "Hidden disabled reason", "No keyboard access", "No loading feedback", "Color-only meaning", "Error blames the user"],
+			"questions": ["What exactly happens when this button is pressed?", "Is the action reversible?", "Who is allowed to press it?", "How could this action be done without a button?"],
+			"source": "human"
+		}
+	]
+}

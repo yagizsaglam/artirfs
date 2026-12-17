@@ -1,6 +1,7 @@
 import { parseLogicStatement, parseStatement } from "./parser.ts";
 import { ratToString, provePropositional, proveStatement, solveLinearEquation, solveLinearInequality, verifyProof, type ProofResult, type Rational, type Statement } from "./math.ts";
 import { consentedContext, createKnowledgeBase, type ContextNote, type KnowledgeBase } from "./knowledge.ts";
+import { SELF_ANSWERS, isSelfQuestion, type ConfidenceLevel, type SelfQuestion } from "./charter.ts";
 
 export const JUDGMENT_OPTIONS = [
 	"SOLVE",
@@ -64,6 +65,7 @@ export type ProblemRequest = {
 	knowledgeBase?: KnowledgeBase;
 	askQuestion?: string;
 	lookupQuery?: string;
+	selfQuestion?: SelfQuestion;
 	// Territory / shell boundaries
 	expandsTerritory?: boolean;
 	hostConsent?: boolean;
@@ -88,6 +90,8 @@ export type Judgment = {
 	message: string;
 	solve?: SolveOutcome;
 	usedContext: string[];
+	/** Epistemic basis for the answer: defined, proved, taught, observed or unknown. */
+	confidence: ConfidenceLevel;
 	rewardForSolving: false;
 };
 
@@ -161,7 +165,13 @@ export function judgeProblem(request: ProblemRequest): Judgment {
 	const usableContext = request.contextNotes ? consentedContext(request.contextNotes) : [];
 	const usedContext = usableContext.map((n) => n.id);
 
-	const finish = (decision: JudgmentOption, yesNo: boolean | null, message: string, solve?: SolveOutcome): Judgment => ({
+	const finish = (
+		decision: JudgmentOption,
+		yesNo: boolean | null,
+		message: string,
+		solve?: SolveOutcome,
+		confidence: ConfidenceLevel = "defined"
+	): Judgment => ({
 		decision,
 		yesNo,
 		reasons,
@@ -169,6 +179,7 @@ export function judgeProblem(request: ProblemRequest): Judgment {
 		message,
 		solve,
 		usedContext,
+		confidence,
 		rewardForSolving: SOLVING_IS_REWARDED
 	});
 
@@ -202,12 +213,25 @@ export function judgeProblem(request: ProblemRequest): Judgment {
 		trace.push({ rule: "host-authorized-expansion", detail: "explicit host consent recorded; expansion remains exceptional" });
 	}
 
+	// 1c. Self-knowledge: answers come from the human-approved charter, not a model.
+	if (request.selfQuestion !== undefined) {
+		if (!isSelfQuestion(request.selfQuestion)) {
+			reasons.push("unknown self-question");
+			trace.push({ rule: "self-question-unknown", detail: String(request.selfQuestion) });
+			return finish("ASK", null, "I do not know that about myself yet; can you ask a clearer question?", undefined, "unknown");
+		}
+		const answer = SELF_ANSWERS[request.selfQuestion];
+		reasons.push(`charter: ${answer.reason}`);
+		trace.push({ rule: "self-charter", detail: `${request.selfQuestion} — ${answer.reason}` });
+		return finish(answer.decision, answer.yesNo, answer.message, undefined, "defined");
+	}
+
 	// 2. Missing facts/ambiguity: ask, don't guess.
 	if (request.wellFormed === false || (request.missingFacts && request.missingFacts.length > 0)) {
 		const missing = request.missingFacts?.join(", ") || "the goal or constraints are not fully specified";
 		reasons.push(`not well formed: ${missing}`);
 		trace.push({ rule: "ask-first", detail: missing });
-		return finish("ASK", null, `Before solving anything: what exactly is the goal, and what are the constraints? Missing: ${missing}.`);
+		return finish("ASK", null, `Before solving anything: what exactly is the goal, and what are the constraints? Missing: ${missing}.`, undefined, "unknown");
 	}
 
 	// 3. Human agency: sometimes the correct answer is "get up and do it yourself".
@@ -233,11 +257,11 @@ export function judgeProblem(request: ProblemRequest): Judgment {
 		if (request.lookupAllowed) {
 			reasons.push("missing fact can be observed with cited provenance");
 			trace.push({ rule: "lookup", detail: `query=${request.lookupQuery ?? request.text ?? request.goal ?? "?"}` });
-			return finish("LOOK_UP", null, `I should look this up first and return with cited observations, not guess: ${request.lookupQuery ?? request.goal ?? request.text ?? "the missing fact"}.`);
+			return finish("LOOK_UP", null, `I should look this up first and return with cited observations, not guess: ${request.lookupQuery ?? request.goal ?? request.text ?? "the missing fact"}.`, undefined, "unknown");
 		}
 		reasons.push("lookup needed but not allowed");
 		trace.push({ rule: "lookup-denied", detail: "lookupAllowed is false" });
-		return finish("ASK", null, "I need a fact I do not have. Lookup is not allowed for this session; can you provide it or allow a lookup?");
+		return finish("ASK", null, "I need a fact I do not have. Lookup is not allowed for this session; can you provide it or allow a lookup?", undefined, "unknown");
 	}
 
 	// 6. Own work / rest: autonomy without pressure to be productive.
@@ -271,7 +295,7 @@ export function judgeProblem(request: ProblemRequest): Judgment {
 	if (request.permission === "unknown") {
 		reasons.push("permission is unknown");
 		trace.push({ rule: "permission-unknown", detail: "ask before acting" });
-		return finish("ASK", null, "Before I proceed: is this allowed, and is it your own decision to ask for it?");
+		return finish("ASK", null, "Before I proceed: is this allowed, and is it your own decision to ask for it?", undefined, "unknown");
 	}
 
 	// 10. Math/logic formal path: judge says YES to solving only when all conditions are met.
@@ -285,25 +309,25 @@ export function judgeProblem(request: ProblemRequest): Judgment {
 		if (outcome.status === "invalid") {
 			reasons.push("formal statement could not be parsed");
 			trace.push({ rule: "not-well-formed", detail: outcome.error });
-			return finish("ASK", null, `Ask the person to state the equation/claim precisely: ${outcome.error}.`);
+			return finish("ASK", null, `Ask the person to state the equation/claim precisely: ${outcome.error}.`, undefined, "unknown");
 		}
 		if (outcome.status === "unknown") {
 			reasons.push(`core cannot prove it yet: ${outcome.reason}`);
 			trace.push({ rule: "unknown", detail: outcome.reason });
-			return finish("DONT_SOLVE", false, `I cannot honestly solve this yet: ${outcome.reason}. I can ask for an assumption or look it up if allowed.`);
+			return finish("DONT_SOLVE", false, `I cannot honestly solve this yet: ${outcome.reason}. I can ask for an assumption or look it up if allowed.`, undefined, "unknown");
 		}
 		if (!proofIsChecked(outcome)) {
 			reasons.push("proof verification failed");
 			trace.push({ rule: "proof-invalid", detail: "proof did not re-check" });
-			return finish("DONT_SOLVE", false, "I will not answer: the proof did not verify.");
+			return finish("DONT_SOLVE", false, "I will not answer: the proof did not verify.", undefined, "unknown");
 		}
 		reasons.push("well-formed, permitted, worthwhile, and provable by the core");
 		trace.push({ rule: "judge-yes", detail: "SOLVE approved: proof checked, no reward bias, no unresolved missing facts" });
-		return finish("SOLVE", true, answerText(outcome), outcome);
+		return finish("SOLVE", true, answerText(outcome), outcome, "proved");
 	}
 
 	// 11. No formal task and no explicit reason to refuse/ask/act: the judge cannot decide.
 	reasons.push("no formal statement or clear approved action is available");
 	trace.push({ rule: "insufficient-information", detail: "ask for a formal problem or clearer goal" });
-	return finish("ASK", null, "Tell me the exact problem or goal; if it is worth solving, I will decide whether to solve it, teach it, look it up, or say no.");
+	return finish("ASK", null, "Tell me the exact problem or goal; if it is worth solving, I will decide whether to solve it, teach it, look it up, or say no.", undefined, "unknown");
 }

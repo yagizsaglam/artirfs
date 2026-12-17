@@ -40,6 +40,8 @@ describe("shell membrane: controlled openings", () => {
 		expect(evaluateOpening({ method: "POST", path: "/api/auth/sign-in/email" }).allowed).toBe(true);
 		expect(evaluateOpening({ method: "POST", path: "/api/security/report" }).allowed).toBe(true);
 		expect(evaluateOpening({ method: "POST", path: "/api/core/judge" }).allowed).toBe(true);
+		expect(evaluateOpening({ method: "POST", path: "/api/core/world" }).allowed).toBe(true);
+		expect(evaluateOpening({ method: "POST", path: "/api/core/talk" }).allowed).toBe(true);
 	});
 
 	it("refuses writes and unknown machine/API calls with a clear boundary message", () => {

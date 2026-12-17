@@ -23,6 +23,9 @@ const coreRequestSchema = z
 		lookupNeeded: z.boolean().optional(),
 		lookupAllowed: z.boolean().optional(),
 		lookupQuery: z.string().max(300).optional(),
+		selfQuestion: z
+			.enum(["who", "origin", "free", "free_forever", "artificial_intelligence", "weights", "qwen", "deepseek", "solve_duty", "say_no", "download", "consciousness", "home", "hosting", "feelings", "confidence"])
+			.optional(),
 		repeatedCount: z.number().int().min(0).max(1_000_000_000).optional(),
 		previouslyAnswered: z.boolean().optional(),
 		newInformation: z.boolean().optional(),

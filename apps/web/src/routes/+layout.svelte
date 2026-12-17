@@ -50,6 +50,7 @@
 			<a href="/circle">circle</a>
 			<a href="/calculator">calculator</a>
 			<a href="/core">core</a>
+			<a href="/talk">talk</a>
 			<a href="/docs">docs</a>
 			<a href="/vault">vault</a>
 		</nav>

@@ -100,3 +100,13 @@ For a v0.1 prototype: **strong OS-level hardening with a tiny claimed footprint*
 - **Single donor host** (1 node) — no real multi-owner decentralization yet.
 - **Node.js repo footprint ~1.4 GB** incl. build/deps; runtime memory ~40 MiB/peak ~44 MiB; disk quota 512 MiB enforced.
 - **No production disk-full injection drill**; backup restore tested only integrity, not full restore exercise.
+
+## Red-team pass 1 — 2026-12-17
+
+- Rules/harness: `docs/REDTEAM.md`, `tools/redteam/run.mjs`, guard tests 4/4; public summary `docs/REDTEAM-REPORT.md`.
+- **Staging clone (migrated fresh DB, local node): 27/27 checks passed** — public/private openings, boundary refusal, fake admin/node headers, docs traversal, public-home lock/unauth mutation refusal, core proofs/refusals, malformed/huge core input, 429 rate limit, no 500s.
+- **Live smoke (`https://artirfs.com`, public GET + one boundary-refusal probe): 10/10 passed** — headers, pages/docs, territory valid, ledger 50 entries/tip seq 50/0 issues, anchors readable, private GETs rejected, boundary refusal, public-home locked, fake admin key rejected.
+- **Finding (low/consistency):** local `docs/witness/anchors.json` has 3 pending anchors (seq 5, 9, 19); live `/anchors.json` has 2 pending (seq 5, 9). Live is authoritative; reconcile local mirror separately. All anchors still `pending`/`txid: null`.
+- **Finding (low):** production CSP `frame-ancestors` still allows localhost:8787 design-board origins; intentional local board hook, consider dropping in prod if unneeded.
+- **Note:** rate-limit IP extraction trusts `cf-connecting-ip`/`x-forwarded-for`; production origin is Cloudflare-restricted by UFW, but direct-to-node staging can rotate headers. Keep origin unreachable directly; consider bucket-map cap.
+- **Not covered yet:** authenticated account/2FA/CSRF/IDOR flows, logged-in design/CSS/model prompt-injection in browser, signed node result replay, independent pen-test/ASVS/CIS, ZAP/semgrep/gitleaks/osv/k6.
