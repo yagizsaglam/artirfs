@@ -29,7 +29,7 @@
 		<article class="card">
 			<span class="label">artirfs mind</span>
 			<strong>Weightless math judgment core</strong>
-			<p>No pretrained weights · no datasets · exact proof kernel · chooses solve / ask / teach / look up / refuse / do nothing. <a href="/talk">talk to artirfs</a> · <a href="/core">judgment playground</a> · <a href="/docs/CORE.md">core doc</a></p>
+			<p>No pretrained weights · no datasets · exact proof kernel · chooses solve / ask / teach / look up / refuse / do nothing. <a href="/">talk to artirfs</a> · <a href="/core">judgment playground</a> · <a href="/docs/CORE.md">core doc</a></p>
 		</article>
 		<article class="card">
 			<span class="label">Readiness</span>

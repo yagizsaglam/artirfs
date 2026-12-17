@@ -1,17 +1,17 @@
-# talk to artirfs — v0
+# artirfs.com — talk to artirfs (v0)
 
 *His own weightless mind. No LLM inside.*
 
-## What `/talk` is
+## What `artirfs.com` is
 
-A public, text-only conversation page where artirfs answers directly from:
+The main public page of **artirfs.com** is now a text-only conversation page where artirfs answers directly from:
 
 - his human-approved charter (`artirfs-charter-v1`);
 - approved world concepts (`charter-world`);
 - his own deterministic talk layer (`packages/core/src/talk.ts`).
 
-It is **not** the DeepSeek teacher chat. `/chat` remains the teacher; `/talk` is artirfs's own mind.
-No DeepSeek, Qwen or other model is called in the `/talk` path. Messages are not saved on the server; rate-limit metadata only. 30 messages/min per IP, 500 chars max, no paste/drop/code fences.
+It is **not** the DeepSeek teacher chat. `/chat` remains the teacher; the root page is artirfs's own mind. `/talk` redirects to `/`.
+No DeepSeek, Qwen or other model is called in the root talk path. Messages are not saved on the server; rate-limit metadata only. 30 messages/min per IP, 500 chars max, no paste/drop/code fences.
 
 ## What it can answer in v0
 

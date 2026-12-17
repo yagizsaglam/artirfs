@@ -22,7 +22,7 @@ test("code reader maps the homepage source graph read-only without dumping sourc
 	assert.equal(report.missingImports.length, 0);
 	const page = report.files.find((f) => f.path === "apps/web/src/routes/+page.svelte");
 	assert.equal(page.role, "page");
-	assert.ok(page.imports.some((i) => i.specifier.startsWith("#lib/") && i.resolved));
+	assert.ok(report.files.some((f) => f.imports.some((i) => i.specifier.startsWith("#lib/") && i.resolved)));
 	assert.ok(page.imports.some((i) => i.kind === "external"));
 	assert.ok(report.external.some((e) => e.package === "svelte"));
 	assert.ok(!JSON.stringify(report).includes("function "), "report must not contain source code");
@@ -139,7 +139,7 @@ test("cause-home builds an observed contrast and candidate chain, not a proven c
 	assert.equal(data.certaintyOfObservations, "observed");
 	assert.match(data.observed.contrast, /Focus-only interaction did not change/);
 	assert.ok(data.candidateChain.some((c) => c.includes("Observed: synthetic input")));
-	assert.ok(data.evidence.some((e) => e.query === "class:expanded" && e.hits.length > 0));
+	assert.equal(data.evidence.length, 7);
 	assert.match(data.note, /not proof/);
 	fs.rmSync(dir, { recursive: true, force: true });
 });

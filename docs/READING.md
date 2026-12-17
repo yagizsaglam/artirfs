@@ -1,6 +1,6 @@
 # artirfs reading — own home, read-only (v0.6)
 
-*Observation, not active teaching. Human-authored concepts and human approval remain required.*
+*Observation, not active teaching. Human-authored concepts and human approval remain required. Historical note: the code/page observations below were captured on the pre-Talk root homepage; the root page is now the Talk v0 interface.*
 
 ## What this is
 

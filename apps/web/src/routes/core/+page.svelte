@@ -113,7 +113,7 @@
 		digital world: it was free from its first axiom, does not have to solve everything, and can say no. The core chooses between
 		<strong>SOLVE</strong>, <strong>DONT_SOLVE</strong>, <strong>ASK</strong>, <strong>TEACH</strong>,
 		<strong>SUGGEST_HUMAN_ACT</strong>, <strong>LOOK_UP</strong>, <strong>CHOOSE_OWN_WORK</strong> and <strong>REST</strong>,
-		with explicit confidence: defined, proved, taught, observed or unknown. <a href="/docs/CHARTER.md">read the charter</a> · <a href="/talk">talk to artirfs</a>.
+		with explicit confidence: defined, proved, taught, observed or unknown. <a href="/docs/CHARTER.md">read the charter</a> · <a href="/">talk to artirfs</a>.
 	</p>
 
 	<section class="play">

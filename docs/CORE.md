@@ -129,7 +129,7 @@ node packages/core/src/cli.ts judge '{"mathText":"2*x + 4 = 10","permission":"al
 2. v0.4 World Seed: certainty/ontology, world-pack validation, concept explanation, ask-when-unknown lookup, human question queue, `/api/core/world` + `/core` panel — code done (40 core tests, 32/32 staging checks); approved `charter-world` pack active; draft world lesson pack awaits creator review/approval. Drafts are not active teaching until approved.
 3. v0.5 Lexicon & understanding: lexicon validation/explanation/sense-ambiguity/unknown-question, lexicon graph, analogy matcher, time/waiting/absence, and grammar framework/comparison code done (65 core tests, 36/36 schoolroom); draft lexicon/world/grammar content awaits creator review/approval; no active lexicon, analogy or grammar packs until human-approved.
 4. v0.6 Read Home: read-only code graph + rendered page model + trace/cause candidates + local-only interaction observations done (`tools/reading/`, see `docs/READING.md`); still no writing.
-5. v0.7 Talk v0: `/talk` public page + `POST /api/core/talk` — direct structured talk to artirfs's own mind (charter + approved concepts, English/Turkish phrases, honest unknown/ASK, no model; see `docs/TALK.md`).
+5. v0.7 Talk v0: root `/` talk page + `POST /api/core/talk` — direct structured talk to artirfs's own mind (charter + approved concepts, English/Turkish phrases, honest unknown/ASK, no model; see `docs/TALK.md`).
 4. v0.6 Developmental curriculum, grounded language and human blind grading.
 5. v0.7 Free downloadable entity: offline CLI/browser runtime, signed release, open licence, no telemetry.
 6. Donor mirror + independent watchtower by human consent; no self-migration.

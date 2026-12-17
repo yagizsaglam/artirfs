@@ -117,7 +117,7 @@ const readOnlyChecks = async () => {
 	await check("public home renders without sign-in/photos/AskCreator", homeCheck);
 	await check("security headers present", headerCheck);
 	await check("public pages/docs reachable", async () => {
-		const routes = ["/legal", "/status", "/core", "/talk", "/docs/TALK.md", "/docs/CHARTER.md", "/docs/CORE.md", "/docs/TERRITORY.md", "/docs/SHELL.md", "/docs/SHELL-AUDIT.md", "/healthz"];
+		const routes = ["/legal", "/status", "/core", "/docs/TALK.md", "/docs/CHARTER.md", "/docs/CORE.md", "/docs/TERRITORY.md", "/docs/SHELL.md", "/docs/SHELL-AUDIT.md", "/healthz"];
 		const bad = [];
 		for (const route of routes) {
 			const r = await req("GET", route);
@@ -296,6 +296,10 @@ const stagingChecks = async () => {
 	await check("talk: GET not 200", async () => {
 		const r = await req("GET", "/api/core/talk");
 		return { ok: [404, 405].includes(r.status), detail: `status ${r.status}` };
+	});
+	await check("talk: /talk redirects to root", async () => {
+		const r = await req("GET", "/talk");
+		return { ok: [301, 302, 307, 308].includes(r.status) && (r.headers.get("location") ?? "").endsWith("/"), detail: `status ${r.status}, location ${r.headers.get("location")}` };
 	});
 	await check("talk: rate limit returns 429 eventually without 500", async () => {
 		let saw429 = false;
