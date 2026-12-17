@@ -2462,5 +2462,22 @@
 				"sig": "TrUC6thuj7SvVI9IGcZDnZdhjsGjU-igZrA3676XN6jHrIV53iHoJ2xNxh_P5vPUT5_B7pLPHwlAwCpp44U-Bg"
 			}
 		]
+	},
+	{
+		"v": 1,
+		"seq": 64,
+		"prev": "047cdfd3adaa63637933b624e2871ac121154758bcdb5fbc3327aad1a67f9fdc",
+		"time": "2026-12-17T08:17:02.036Z",
+		"kind": "decision",
+		"payload": {
+			"decision": "Talk moved to root artirfs.com; optional local voice model adapter added under R58 (core stays weightless governing mind; CLI Ollama/llama.cpp adapter, loopback-only, external model knowledge, no auto-training, no weights committed/bundled); docs/LOCAL-MODEL.md + download page updated; redteam 40/40 staging + 10/10 live"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "61YHFSrxszQFqBqO-POVe97dcrU_m6B1NfentICNNKHvDdKwG-1hhLbCHVoSt15qefRTbPn2bOamMaVyXdPcDw"
+			}
+		]
 	}
 ]

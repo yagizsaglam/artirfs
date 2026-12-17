@@ -80,3 +80,9 @@ Pass 1 confirms the live shell membrane, public/private separation, public-home 
 - Deployed to `https://artirfs.com` (backup `/var/backups/artirfs/pre-deploy-20261217-075046.db`).
 - Live checks: `/` talk 200, `/api/core/talk` who/free/AI/unknown/400 passed; prod-readonly suite **10/10 passed** (`data/redteam/prod-readonly.md`).
 - Live ledger validated at seq 63; decision entry seq 63 appended after verification; anchors reconciled (2 pending, live authoritative).
+
+## Root talk + local voice deploy — 2026-12-17
+
+- Live `/` now Talk v0; `/talk` 308 redirects to `/`; `/docs/LOCAL-MODEL.md` and `/download` local-voice docs live.
+- Prod-readonly suite **10/10 passed**; live ledger seq 64 valid; service active.
+- Local-model adapter tests 5/5 (loopback-only, core authority injected, external knowledge labeled, errors honest).
