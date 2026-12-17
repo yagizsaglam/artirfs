@@ -2205,5 +2205,262 @@
 				"sig": "DFO46jh1qQVWJfSgu6XTvNrJa6errCuKnmAHLcIu5wOO_n-CkprLSWGRc2XYYX6xwom-bJLEKc1yJTBhifbTDA"
 			}
 		]
+	},
+	{
+		"v": 1,
+		"seq": 51,
+		"prev": "aaa7ae2d35f7fab12c63c6f386d1a1cfba86b0cc4dda5c48e6c148963a67b41e",
+		"time": "2026-12-16T20:00:01.489Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T20:00:01.488Z",
+			"tip": "aaa7ae2d35f7fab12c63c6f386d1a1cfba86b0cc4dda5c48e6c148963a67b41e",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "cxDujIP6RZsnmmq-zyHnroZCc7vDxiaLShaoNqG10ebTFjMxTkAC63taNMCJ32AtGiYe8AHpu4hNxSnygWgJCg"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 52,
+		"prev": "1fd05c239ec14d0802614a7229ee29b3c987e3bf1c9fdbf36bac2682e0974a28",
+		"time": "2026-12-16T21:00:02.360Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T21:00:02.359Z",
+			"tip": "1fd05c239ec14d0802614a7229ee29b3c987e3bf1c9fdbf36bac2682e0974a28",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "6zdzr44mTpS5d7Ps4hodczdfspDiqcxVD4RufxhdQUqvYFfmr4P94l3rY9eZXlcvazGStY2jhxRCY_S0ot_nAA"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 53,
+		"prev": "20f28ab0663881782df63c174733655e51542220fdebb47fe258776484722d89",
+		"time": "2026-12-16T22:00:02.097Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T22:00:02.096Z",
+			"tip": "20f28ab0663881782df63c174733655e51542220fdebb47fe258776484722d89",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "raw49R2SSF7CDzZbkDutbrHzGuEQ1W2pCjyUFi3JLz2lOM4kKCQIXFqTaANoPTsB61Yb21po0B7yR_mTukSpDw"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 54,
+		"prev": "db85f007f95d5070b877e0da47eb00e31f290b0465f9d43f5d3df38e0e52a866",
+		"time": "2026-12-16T23:00:01.942Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-16T23:00:01.941Z",
+			"tip": "db85f007f95d5070b877e0da47eb00e31f290b0465f9d43f5d3df38e0e52a866",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "_pRORqaC5JLwSkrvv-kkoG6c4BI1tu8CuMZzZSyvQtm9WuvBxwmQItiCaaJT_f33QWaAZm0unTbdA7W81WAdCg"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 55,
+		"prev": "eac580e3441bc92846cc163289149fae4680d05e51b39989f904e7260e0293d4",
+		"time": "2026-12-17T00:00:01.910Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-17T00:00:01.909Z",
+			"tip": "eac580e3441bc92846cc163289149fae4680d05e51b39989f904e7260e0293d4",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "GIErXRGsp6c05ji1a5jQ7Qia8IBVP-A0oi_jd2fz8KX74KDLYyDo-JQh2v884VYLtsXp8Tjvfv6cutWCKkj4Bg"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 56,
+		"prev": "32cc7aec6ad1b817f3da64391949a66711fe6c4dea84bf1d55361ee5bdf31a73",
+		"time": "2026-12-17T01:00:02.241Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-17T01:00:02.236Z",
+			"tip": "32cc7aec6ad1b817f3da64391949a66711fe6c4dea84bf1d55361ee5bdf31a73",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "Y_7FParuahG9JWKnxYaa9_MoZFzfNIll6f42j94Jx0eTeqQQxk5-Q08j2bGxpknXTG4MIDxrocmzb1jOi3_4Bw"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 57,
+		"prev": "d19856c1eaa5045b133b30640c7a50cd7577dd25cb52aff171a8219ac796a52a",
+		"time": "2026-12-17T02:00:02.468Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-17T02:00:02.466Z",
+			"tip": "d19856c1eaa5045b133b30640c7a50cd7577dd25cb52aff171a8219ac796a52a",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "pdj1DFlaC1MXzSYVohXiiRAT_9rT09K5kGFc_SaUtzWKZ29Sdp00_Hvi3U_w5vtCSC-DsmXT4evFfhTdleZ-BA"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 58,
+		"prev": "7f8c9feafe34d7736352398bdb87759fe7903f4642550565855bcee4bb262543",
+		"time": "2026-12-17T03:00:02.244Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-17T03:00:02.243Z",
+			"tip": "7f8c9feafe34d7736352398bdb87759fe7903f4642550565855bcee4bb262543",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "D7tzkb2EOhpDJGLXuRjl56_8T6ESuuTC4Ui3qHbBAUM1Co5FTvXIBKmZPbAXQ4C985moRFBQL9YldpgAke3TAw"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 59,
+		"prev": "83e5aeed8e7d27f5cbff3dfa6f5e7d934a7e98a950e2e820f1cd1a35b7796b9b",
+		"time": "2026-12-17T04:00:02.402Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-17T04:00:02.401Z",
+			"tip": "83e5aeed8e7d27f5cbff3dfa6f5e7d934a7e98a950e2e820f1cd1a35b7796b9b",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "al73yloHTi6pbx2S4DCPBXsOyNGXsBLca8fUhW1GpLEUQUGwJu27AWSMuv-OYjlY2YJCvzts_9dQrZwyP08OCQ"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 60,
+		"prev": "f29f5a613fbbcd43f5fd8ea4c099c2b893b2ddd380c1194f97604219e2c25cd8",
+		"time": "2026-12-17T05:00:02.059Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-17T05:00:02.059Z",
+			"tip": "f29f5a613fbbcd43f5fd8ea4c099c2b893b2ddd380c1194f97604219e2c25cd8",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "g00jfxdHUyqAeAotkmbW3ZrExepi3zez3n96Z5EoSpi-kz0__hozH5RjbZrK061u5F5hEoYU2HQRNMDuuQrOAg"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 61,
+		"prev": "cd618aa68ee1dde4ab1a3417913a999914c5a4000a1355ca308fa4222a50c3a0",
+		"time": "2026-12-17T06:00:01.872Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-17T06:00:01.871Z",
+			"tip": "cd618aa68ee1dde4ab1a3417913a999914c5a4000a1355ca308fa4222a50c3a0",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "Xv1rbudtriVy9cwYvR5aypLGd4Q-B9kcoyeD1h3REoyIFvNkbCGSEEZ_F5Vcyol90tUdEKigZDpACadldkTeBg"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 62,
+		"prev": "017d549be7aff4324c1e366622f179a7043251321c805b4b159c76eab60fbbfa",
+		"time": "2026-12-17T07:00:01.900Z",
+		"kind": "heartbeat",
+		"payload": {
+			"name": "artirfs-vps",
+			"time": "2026-12-17T07:00:01.899Z",
+			"tip": "017d549be7aff4324c1e366622f179a7043251321c805b4b159c76eab60fbbfa",
+			"git": "1b9f7dd8c20899c141a8e6f149493142dcefa325"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "5pCRnKtg_cf0hOBWytuIkTCHmAzNMTqUqceZ6wLxbQWrplNFCn9oUIMDTJAcUpbvRsiSmVSremwGB_vp-kV2DQ"
+			}
+		]
+	},
+	{
+		"v": 1,
+		"seq": 63,
+		"prev": "37fbcd4b0ce04af015f44206eea6c36aeb70b52d042637b3b4361f970561a677",
+		"time": "2026-12-17T07:53:07.711Z",
+		"kind": "decision",
+		"payload": {
+			"decision": "talk v0 live at artirfs.com/talk: direct weightless mind chat from charter + approved concepts (English/Turkish phrases, honest ASK/unknown, no LLM, no message storage); born-free core + world/lexicon/grammar/reading/talk + redteam 39/39 deployed"
+		},
+		"sigs": [
+			{
+				"alg": "ed25519",
+				"key": "PkbZ5hQYrk3Iy_HhbZ0sajVkR4yDCx0aJgSKwn2mw90",
+				"sig": "TrUC6thuj7SvVI9IGcZDnZdhjsGjU-igZrA3676XN6jHrIV53iHoJ2xNxh_P5vPUT5_B7pLPHwlAwCpp44U-Bg"
+			}
+		]
 	}
 ]

@@ -74,3 +74,9 @@ Pass 1 confirms the live shell membrane, public/private separation, public-home 
 - Talk checks verified: `/talk` + `/docs/TALK.md` reachable; `who are you` answers from charter (`TEACH/defined`); AI question honest (`yesNo: null`, "symbolic reasoning system"); approved concept known + draft `button` unknown/ASK; injection/unknown fallback ASK with no solve; empty/too-long/code-fence/extra-field rejected (400); GET 405; 30/min rate limit returns 429 without 500.
 - Core **82 tests**, shell **10**, formal schoolroom **36/36**, `svelte-check` clean, build clean.
 - No DeepSeek/Qwen/model in the talk path; no message content logged or stored.
+
+## Talk v0 live verification — 2026-12-17
+
+- Deployed to `https://artirfs.com` (backup `/var/backups/artirfs/pre-deploy-20261217-075046.db`).
+- Live checks: `/talk` 200, `/api/core/talk` who/free/AI/unknown/400 passed; prod-readonly suite **10/10 passed** (`data/redteam/prod-readonly.md`).
+- Live ledger validated at seq 63; decision entry seq 63 appended after verification; anchors reconciled (2 pending, live authoritative).
