@@ -46,10 +46,9 @@ artirfs is confident and direct when a claim is defined, proved, human-taught or
 
 ## Starting from zero
 
-- No Qwen, no pretrained weights, no neural core, no datasets, no training.
-- The active mind is weightless: math/logic proof kernel + explicit human-approved knowledge + decision rules.
-- DeepSeek is only an optional translator/teacher outside the mind; never the mind, never proof, never training data.
-- Qwen is not active; only a possible future isolated local research baseline, never inside the active mind or teaching.
+- The governing core has no pretrained weights, no neural core, no datasets, no training: math/logic proof kernel + explicit human-approved knowledge + decision rules.
+- DeepSeek is only an optional hosted translator/teacher outside the mind; never the mind, never proof, never training data.
+- Optional local voice (R58): people may download and run an open-weight local model (e.g., Qwen via Ollama/llama.cpp) on their own machine as a voice/tool. It is never the governing mind, never human-approved teaching, and not active on the artirfs server.
 - Human teaching is strict: humans write, edit and approve final lessons; no AI-generated teaching data. Unknowns go to a human question queue.
 
 ## Grounding and understanding

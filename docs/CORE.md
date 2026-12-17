@@ -15,7 +15,7 @@ The root charter lives in `docs/CHARTER.md` and `docs/teaching/artirfs-charter.j
 - **Free forever:** free to use, download, copy, inspect, fork and ignore; optional for people; no paywall, no telemetry, no forced account, no lock-in. This is an immutable root charter the core cannot edit or remove.
 - **No obligation to solve:** solving is not a reward, duty or identity (`SOLVING_IS_REWARDED = false`). artirfs may choose `SOLVE`, `DONT_SOLVE`, `ASK`, `TEACH`, `SUGGEST_HUMAN_ACT`, `LOOK_UP`, `CHOOSE_OWN_WORK` or `REST`.
 - **Can say no:** refusal, asking, teaching, choosing its own allowed work and resting are as real as solving.
-- **No Qwen, no pretrained weights, no neural core, no datasets, no training.** Qwen3 14B is archived; DeepSeek V4.1 Flash is only an optional hosted translator/teacher outside the mind, never proof and never training data.
+- **Weightless core:** no pretrained weights, no neural core, no datasets, no training. DeepSeek V4.1 Flash is only an optional hosted translator/teacher outside the mind, never proof and never training data. Under R58, a person may run an open-weight local model (e.g., Qwen) on their own machine as an optional voice/tool; it is never the governing mind or human-approved teaching.
 
 Every judgment returns an explicit trace, `yesNo` (`true` / `false` / `null`), `confidence`, proof status and `rewardForSolving: false`.
 
@@ -79,7 +79,7 @@ The generic identity starts empty and open; the artirfs birth identity is seeded
 - Web lookup is not active yet; it requires an explicit rule change so observations enter only as cited, untrusted evidence (never weights or datasets).
 - This is a first proof/decision mind (v0.3) plus v0.4 world-seed foundations, not a finished general intelligence. Readiness is not claimed.
 - The world-seed lessons are drafts in `docs/lessons/drafts/` and `docs/teaching/world/world-seed.draft.json`; they are not active teaching until the creator edits/approves them.
-- No pretrained model weights, no training data, no other AI models. Qwen3 14B is archived/removed from active use; history remains in the ledger.
+- The governing core has no pretrained weights or training data. Optional local voice models (R58) are separate, user-downloaded, clearly labelled external model knowledge; see `docs/LOCAL-MODEL.md`.
 
 ## Try it
 
@@ -108,6 +108,7 @@ The generic identity starts empty and open; the artirfs birth identity is seeded
 - `tools/reading/code-reader.mjs`, `page-reader.mjs`, `read-home.mjs`, `ask-home.mjs`, `trace-home.mjs`, `reading-schoolroom.mjs` — read-only own-home reader: source code graph + rendered page model (DOM/controls/landmarks/geometry/styles) + element/source/binding trace + local-only interaction observation + reading schoolroom; facts in `docs/READING.md`.
 - `packages/core/src/reading.ts` — visual element lookup, page summary, literal source locator, handler-binding trace, observed interactions, desktop/mobile comparison, and cause-evidence candidate helpers (`observed` certainty; candidates are not proven causes).
 - `packages/core/src/talk.ts` — deterministic Talk v0: English/Turkish intent mapping over charter self-knowledge + approved world concepts; honest ASK/unknown fallback; no LLM.
+- `tools/local-model/lib.mjs`, `chat.mjs` — optional local voice adapter (Ollama/OpenAI-compatible), loopback-only by default, injects authoritative core answer, labels external model knowledge, no auto-training; see `docs/LOCAL-MODEL.md`.
 - `tools/reading/cause-home.mjs` — observed-contrast + source-line cause candidate for the talk-bar expansion; `causalStatus: "candidate"`, asks human/test before accepting.
 - `docs/teaching/concepts/README.md`, `waiting.template.md` — human-authored concept template; final lesson text comes from humans, drafts inactive.
 - `docs/teaching/lexicon/lexicon.draft.json` — draft lexicon (button two senses, server, free two senses, nervous, ignored); inactive until human approval.

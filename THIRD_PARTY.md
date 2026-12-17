@@ -4,7 +4,7 @@
 
 **R37:** every model or dataset we run is recorded here with its license, source, exact file hash, and any changes. The full license text ships in `licenses/`. Nothing runs without a recorded license.
 
-> **2026-12-16 archive notice:** Qwen3 14B is no longer artirfs's brain or gate. artirfs moved to a weightless mathematics-only judgment core ([docs/CORE.md](docs/CORE.md)) with no pretrained weights or neural core. The Qwen entry below is kept as public history; the model is stopped and removed from active server use. No model weights are active in artirfs now.
+> **2026-12-16 archive notice / 2026-12-17 R58 update:** Qwen3 14B is no longer artirfs's governing brain or gate. artirfs moved to a weightless mathematics-only judgment core ([docs/CORE.md](docs/CORE.md)) with no pretrained weights or neural core. Under R58, a person may download and run an open-weight local model (e.g., Qwen via Ollama/llama.cpp) on their own machine as an optional voice/tool; it is never the governing mind, never human-approved teaching or proof, and not active on the artirfs server. The Qwen entry below is kept as public history/license record and is not bundled or distributed by artirfs.
 
 ## Qwen3 14B — archived brain (removed from active use)
 

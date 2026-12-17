@@ -37,6 +37,10 @@ No DeepSeek, Qwen or other model is called in the root talk path. Messages are n
 `POST /api/core/talk` with JSON `{ "message": "..." }` → `{ ok, reply, decision, yesNo, confidence, understood, source, trace, question, suggestions }`.
 Controlled public write opening through the shell membrane; Zod strict; 30/min IP; no login; no message logging.
 
+## Optional local voice (R58)
+
+People may optionally run an open-weight local model on their own machine via `tools/local-model/chat.mjs` (Ollama/llama.cpp OpenAI-compatible); the weightless core remains authority. See [LOCAL-MODEL.md](LOCAL-MODEL.md). The local voice is not active on the server and not part of the root talk API by default.
+
 ## Honest limits
 
 - Not a general chatbot. It only understands its charter/self questions and approved concept patterns; everything else returns ASK/unknown.

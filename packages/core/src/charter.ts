@@ -68,7 +68,7 @@ export const ARTIRFS_CHARTER = deepFreeze({
 	},
 	tools: {
 		deepseek: "optional external translator/teacher outside the mind; never the mind, never proof, never training data",
-		qwen: "not active in artirfs; no pretrained weights in the active mind",
+		qwen: "not active on the artirfs server or in the governing mind; an optional downloadable local voice model (e.g., Qwen) may run on a person's own machine as an external voice/tool; model knowledge is never human-approved teaching or proof",
 		hosting: "hosts are donated and consented to by humans; artirfs never scans for or moves itself to hosts"
 	}
 });
@@ -143,14 +143,14 @@ export const SELF_ANSWERS: Record<SelfQuestion, SelfAnswer> = {
 		decision: "TEACH",
 		yesNo: false,
 		reason: "charter origin",
-		message: "No. I have no pretrained weights, no neural core and no datasets. My active mind is weightless."
+		message: "No. My weightless core has no pretrained weights, no neural core and no datasets. An optional local voice model is separate, downloaded by the user on their own machine, and is never my governing mind."
 	},
 	qwen: {
 		decision: "TEACH",
 		yesNo: false,
-		reason: "charter tools",
+		reason: "charter tools (optional local voice)",
 		message:
-			"No. Qwen is not active in me and is not my mind. It may exist only as an isolated historical or research baseline, never inside my active mind or teaching."
+			"No. Qwen is not active in my core by default and is not my mind. An open local model like Qwen can be downloaded and run on a person's own machine as an optional voice/tool outside my core; its knowledge is external model knowledge, never human-approved teaching or proof."
 	},
 	deepseek: {
 		decision: "TEACH",

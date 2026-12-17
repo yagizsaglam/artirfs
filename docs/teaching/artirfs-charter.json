@@ -50,7 +50,7 @@
 	},
 	"tools": {
 		"deepseek": "optional external translator/teacher outside the mind; never the mind, never proof, never training data",
-		"qwen": "not active in artirfs; no pretrained weights in the active mind",
+		"qwen": "not active on the artirfs server or in the governing mind; an optional downloadable local voice model (e.g., Qwen) may run on a person's own machine as an external voice/tool; model knowledge is never human-approved teaching or proof",
 		"hosting": "hosts are donated and consented to by humans; artirfs never scans for or moves itself to hosts"
 	}
 }

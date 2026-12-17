@@ -23,3 +23,7 @@ first website/live-notes.md
 first website/live-go.json
 first website/revisions/
 tools/design-board/board-meta.json
+
+# local model weights stay on the user's machine, never committed
+models/
+*.gguf
